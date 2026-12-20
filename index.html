@@ -100,7 +100,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.4</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.5</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -160,7 +160,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.4</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.5</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -643,7 +643,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.4)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.5)</span>
               </div>
             </div>
 
@@ -1463,7 +1463,6 @@
       }
 
       async function startWebcam() {
-        stopWebcam();
         const errBox = document.getElementById('cam-error-box');
         const showCamError = (msg) => {
           if (errBox) {
@@ -1474,58 +1473,70 @@
           showToast(msg, 'warn');
           setCamStatusUI(false);
         };
-        if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
-
-        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-          showCamError('Camera requires HTTPS. Open your Netlify https:// link (not a preview or http:// file).');
-          return;
-        }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showCamError('Camera API not supported in this browser view. On iPhone, open the HTTPS link in Safari.');
-          return;
-        }
-
-        setCamBanner('Connecting to camera... Please tap Allow if asked.', 'loading');
-        const selectedId = document.getElementById('cam-device-select')?.value || '';
-        const attempts = [];
-        if (selectedId) {
-          attempts.push({ video: { deviceId: { ideal: selectedId } }, audio: false });
-        }
-        attempts.push({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
-        attempts.push({ video: true, audio: false });
-
-        let stream = null;
-        let lastErr = null;
-        for (const constraints of attempts) {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia(constraints);
-            if (stream) break;
-          } catch (err) {
-            lastErr = err;
-            if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
-          }
-        }
-
-        if (!stream) {
-          const eName = lastErr?.name || 'Error';
-          if (eName === 'NotAllowedError' || eName === 'PermissionDeniedError') {
-            showCamError('Camera permission denied. On iPhone: Settings → Safari → Camera → Allow (then reload the app).');
-          } else if (eName === 'NotFoundError' || eName === 'DevicesNotFoundError') {
-            showCamError('No camera found on this device. You can still test using Simulate Entry.');
-          } else if (eName === 'NotReadableError' || eName === 'TrackStartError') {
-            showCamError('Camera is busy in another app/tab. Close it and tap Start Camera again.');
-          } else {
-            showCamError(`Could not open camera (${eName}: ${lastErr?.message || 'Unknown error'}).`);
-          }
-          return;
-        }
 
         try {
+          if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+
+          // Clear previous tracks silently without overwriting banner or breaking iOS user gesture
+          if (camTimer) { clearInterval(camTimer); camTimer = null; }
+          if (faceTimer) { clearInterval(faceTimer); faceTimer = null; }
+          if (camStream) {
+            try { camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            camStream = null;
+          }
+
+          if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            showCamError('Camera requires HTTPS. Open your GitHub Pages https:// link.');
+            return;
+          }
+          if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+            showCamError('Camera API not available in this browser view. Open in Safari or Chrome.');
+            return;
+          }
+
+          setCamBanner('Connecting to camera... Please tap Allow if prompted.', 'loading');
+
+          const selectedId = document.getElementById('cam-device-select')?.value || '';
+          const attempts = [];
+          if (selectedId) {
+            attempts.push({ video: { deviceId: { ideal: selectedId } }, audio: false });
+          }
+          attempts.push({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
+          attempts.push({ video: true, audio: false });
+
+          let stream = null;
+          let lastErr = null;
+          for (const constraints of attempts) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia(constraints);
+              if (stream) break;
+            } catch (err) {
+              lastErr = err;
+              if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
+            }
+          }
+
+          if (!stream) {
+            const eName = lastErr?.name || 'Error';
+            if (eName === 'NotAllowedError' || eName === 'PermissionDeniedError') {
+              showCamError('Camera permission denied. On iPhone: Settings → Safari → Camera → Allow (then close & reopen app).');
+            } else if (eName === 'NotFoundError' || eName === 'DevicesNotFoundError') {
+              showCamError('No camera found on this device. Test using Simulate Entry.');
+            } else if (eName === 'NotReadableError' || eName === 'TrackStartError') {
+              showCamError('Camera is busy in another app/tab. Close it and tap Start Camera again.');
+            } else {
+              showCamError(`Could not open camera (${eName}: ${lastErr?.message || 'Unknown error'}).`);
+            }
+            return;
+          }
+
           camStream = stream;
           const video = document.getElementById('cam-video');
-          if (!video) return;
+          if (!video) {
+            showCamError('Video element missing in page.');
+            return;
+          }
 
-          // iOS Safari requirement: video MUST be visible & muted/playsinline BEFORE play()
           video.setAttribute('playsinline', '');
           video.setAttribute('webkit-playsinline', '');
           video.muted = true;
@@ -1536,7 +1547,6 @@
           try {
             await video.play();
           } catch (_) {
-            // Retry play once loadedmetadata fires (iOS PWA quirk)
             await new Promise((resolve) => {
               const onReady = () => { video.removeEventListener('loadedmetadata', onReady); resolve(); };
               video.addEventListener('loadedmetadata', onReady);
@@ -1555,47 +1565,47 @@
 
           // Motion detection loop
           const canvas = document.getElementById('cam-canvas');
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          canvas.width = 128;
-          canvas.height = 72;
+          const ctx = canvas ? canvas.getContext('2d', { willReadFrequently: true }) : null;
+          if (canvas && ctx) {
+            canvas.width = 128;
+            canvas.height = 72;
+            camTimer = setInterval(() => {
+              if (!camStream || video.readyState < 2 || !video.videoWidth) return;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const cur = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              if (prevFrameData) {
+                let diffPixels = 0;
+                const total = canvas.width * canvas.height;
+                for (let i = 0; i < cur.length; i += 4) {
+                  const d = Math.abs(cur[i] - prevFrameData[i]) + Math.abs(cur[i + 1] - prevFrameData[i + 1]) + Math.abs(cur[i + 2] - prevFrameData[i + 2]);
+                  if (d > 65) diffPixels++;
+                }
+                const pct = Math.min(100, Math.round((diffPixels / total) * 100));
+                const bar = document.getElementById('cam-meter-bar');
+                const val = document.getElementById('cam-meter-val');
+                const thresh = Number(document.getElementById('cam-sensitivity')?.value) || 12;
+                if (bar) {
+                  bar.style.width = `${pct}%`;
+                  bar.className = `h-full transition-all duration-150 ${pct >= thresh ? 'bg-red-500' : 'bg-cyan-400'}`;
+                }
+                if (val) val.textContent = `${pct}%`;
+                if (pct >= thresh && !(faceModelsLoaded && document.getElementById('cam-face-enabled')?.checked)) {
+                  triggerStudioAlert(`Room motion (${pct}%)`, false, '');
+                }
+              }
+              prevFrameData = new Uint8ClampedArray(cur);
+            }, 350);
+          }
 
-          camTimer = setInterval(() => {
-            if (!camStream || video.readyState < 2 || !video.videoWidth) return;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const cur = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            if (prevFrameData) {
-              let diffPixels = 0;
-              const total = canvas.width * canvas.height;
-              for (let i = 0; i < cur.length; i += 4) {
-                const d = Math.abs(cur[i] - prevFrameData[i]) + Math.abs(cur[i + 1] - prevFrameData[i + 1]) + Math.abs(cur[i + 2] - prevFrameData[i + 2]);
-                if (d > 65) diffPixels++;
-              }
-              const pct = Math.min(100, Math.round((diffPixels / total) * 100));
-              const bar = document.getElementById('cam-meter-bar');
-              const val = document.getElementById('cam-meter-val');
-              const thresh = Number(document.getElementById('cam-sensitivity')?.value) || 12;
-              if (bar) {
-                bar.style.width = `${pct}%`;
-                bar.className = `h-full transition-all duration-150 ${pct >= thresh ? 'bg-red-500' : 'bg-cyan-400'}`;
-              }
-              if (val) val.textContent = `${pct}%`;
-              if (pct >= thresh && !(faceModelsLoaded && document.getElementById('cam-face-enabled')?.checked)) {
-                triggerStudioAlert(`Room motion (${pct}%)`, false, '');
-              }
-            }
-            prevFrameData = new Uint8ClampedArray(cur);
-          }, 350);
-
-          // Try loading Face AI models in background
           if (document.getElementById('cam-face-enabled')?.checked) {
             loadFaceModels();
           }
 
-          // Face recognition overlay loop
           const overlay = document.getElementById('cam-overlay');
           faceTimer = setInterval(async () => {
             if (!camStream || video.readyState < 2 || !video.videoWidth || !overlay) return;
             const octx = overlay.getContext('2d');
+            if (!octx) return;
             if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
               overlay.width = video.videoWidth || 640;
               overlay.height = video.videoHeight || 360;
@@ -1631,8 +1641,8 @@
               }
             } catch (_) {}
           }, 900);
-        } catch (err) {
-          showCamError(`Playback error (${err?.name || 'Error'}: ${err?.message || 'Could not start video'}).`);
+        } catch (fatalErr) {
+          showCamError(`Unexpected error (${fatalErr?.name || 'Error'}: ${fatalErr?.message || String(fatalErr)})`);
         }
       }
 
@@ -1640,15 +1650,17 @@
         if (camTimer) { clearInterval(camTimer); camTimer = null; }
         if (faceTimer) { clearInterval(faceTimer); faceTimer = null; }
         if (camStream) {
-          camStream.getTracks().forEach(t => t.stop());
+          try { camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
           camStream = null;
         }
         prevFrameData = null;
-        const overlay = document.getElementById('cam-overlay');
-        if (overlay) {
-          const octx = overlay.getContext('2d');
-          octx.clearRect(0, 0, overlay.width, overlay.height);
-        }
+        try {
+          const overlay = document.getElementById('cam-overlay');
+          if (overlay) {
+            const octx = overlay.getContext('2d');
+            if (octx) octx.clearRect(0, 0, overlay.width, overlay.height);
+          }
+        } catch (_) {}
         setCamBanner('Status: Camera stopped (Standby). Tap Start Camera to connect.', 'info');
         setCamStatusUI(false);
       }
