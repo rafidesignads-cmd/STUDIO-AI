@@ -102,7 +102,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.0</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.1</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -159,7 +159,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.0</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.1</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -311,6 +311,10 @@
               <button id="btn-dash-watch-remote" class="px-3 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-medium flex items-center gap-1.5 transition">
                 <i data-lucide="tv" class="w-3.5 h-3.5"></i>
                 <span>Watch PC Live</span>
+              </button>
+              <button id="btn-dash-cctv-dim" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition" title="Keep screen awake with dark battery-saving CCTV overlay">
+                <i data-lucide="moon" class="w-3.5 h-3.5 text-amber-300"></i>
+                <span>CCTV Dim</span>
               </button>
               <button data-goto="camera" class="px-3 py-1.5 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium transition">
                 Settings →
@@ -699,7 +703,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.0)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.1)</span>
               </div>
             </div>
 
@@ -774,6 +778,10 @@
               <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
                 <input type="checkbox" id="cam-voice-enabled" checked class="accent-cyan-500 rounded" />
                 <span>Speak alert automatically (chime + voice)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
+                <input type="checkbox" id="cam-wakelock-enabled" checked class="accent-amber-500 rounded" />
+                <span>Keep screen awake (CCTV Wake Lock)</span>
               </label>
               <div class="pt-3 border-t border-studio-border/80 space-y-2">
                 <div class="flex items-center justify-between">
@@ -968,6 +976,18 @@
         <input id="live-text-input" type="text" placeholder="Live text chat — മലയാളത്തിൽ ടൈപ്പ് ചെയ്യൂ..." class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
         <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0 transition">Send</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Alfred-style CCTV Dark Dim / Wake Lock Overlay -->
+  <div id="cctv-dim-overlay" class="hidden fixed inset-0 z-[58] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer">
+    <div class="text-center space-y-3 opacity-35">
+      <div class="flex items-center justify-center gap-2 text-red-500 text-xs font-mono tracking-widest">
+        <span class="w-2 h-2 rounded-full bg-red-600 pulse-ring"></span>
+        <span>CCTV MONITORING</span>
+      </div>
+      <div id="dim-clock" class="text-4xl font-mono font-bold text-slate-300 tabular-nums">--:--</div>
+      <div id="dim-meta" class="text-[11px] text-slate-500">Wake Lock active • Tap anywhere to wake screen</div>
     </div>
   </div>
 
@@ -1564,6 +1584,47 @@
         } catch (_) {}
       }
 
+      let wakeLockSentinel = null;
+      let dimClockTimer = null;
+
+      async function requestWakeLock() {
+        const want = document.getElementById('cam-wakelock-enabled')?.checked ?? true;
+        if (!want || !('wakeLock' in navigator)) return false;
+        try {
+          if (wakeLockSentinel) return true;
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function releaseWakeLock() {
+        try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {}
+      }
+
+      function openCctvDimMode() {
+        const ov = document.getElementById('cctv-dim-overlay');
+        if (!ov) return;
+        ov.classList.remove('hidden');
+        requestWakeLock();
+        const tick = () => {
+          const el = document.getElementById('dim-clock');
+          if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        };
+        tick();
+        if (dimClockTimer) clearInterval(dimClockTimer);
+        dimClockTimer = setInterval(tick, 10000);
+        showToast('CCTV Dim Mode ON — tap screen to return', 'info');
+      }
+
+      function closeCctvDimMode() {
+        const ov = document.getElementById('cctv-dim-overlay');
+        if (ov) ov.classList.add('hidden');
+        if (dimClockTimer) { clearInterval(dimClockTimer); dimClockTimer = null; }
+      }
+
       let syncSource = null;
       let peerHost = null;
       let peerViewer = null;
@@ -1619,6 +1680,7 @@
 
       function startPeerBroadcastHost() {
         stopPeerBroadcastHost();
+        releaseWakeLock();
         const ch = getSharedChannel();
         if (!ch || !camStream || typeof window.Peer === 'undefined') return;
         try {
@@ -1956,6 +2018,7 @@
           setCamBanner(`SUCCESS: Camera connected (${track?.label || currentFacingMode}, ${resTxt})`, 'ok');
           showDashPreviewStream(camStream);
           startPeerBroadcastHost();
+          requestWakeLock();
           showToast('Camera connected & monitoring started', 'ok');
 
           // Motion detection loop
@@ -3106,6 +3169,11 @@
         document.getElementById('btn-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('cam-sync-channel')?.value));
         document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('dash-sync-channel')?.value));
         document.getElementById('btn-dash-watch-remote')?.addEventListener('click', watchRemotePcCamera);
+        document.getElementById('btn-dash-cctv-dim')?.addEventListener('click', openCctvDimMode);
+        document.getElementById('cctv-dim-overlay')?.addEventListener('click', closeCctvDimMode);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && camStream) requestWakeLock();
+        });
         document.getElementById('cam-sync-listen')?.addEventListener('change', connectRemoteAlertListener);
         document.getElementById('cam-cooldown')?.addEventListener('input', (e) => {
           document.getElementById('cam-cool-label').textContent = `${e.target.value}s`;
