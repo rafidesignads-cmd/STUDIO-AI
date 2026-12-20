@@ -8,7 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Studio AI" />
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -96,7 +100,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.2</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.4</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -136,6 +140,10 @@
         <div id="desktop-clock" class="text-xl font-bold tabular-nums tracking-tight mt-0.5">--:--:--</div>
         <div id="desktop-date" class="text-xs text-slate-400 mt-0.5">--</div>
       </div>
+      <button id="btn-app-update-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition" title="Reload latest version &amp; clear cache">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span>Update App</span>
+      </button>
       <button id="btn-open-install-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-medium transition">
         <i data-lucide="download" class="w-3.5 h-3.5"></i>
         <span>Install on PC / iPhone</span>
@@ -152,14 +160,20 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.2</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.4</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
-      <button id="btn-open-install-mobile" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 text-xs font-medium">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-        <span>Install</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-app-update-mobile" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-xs font-medium" title="Check for updates / reload latest version">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Update</span>
+        </button>
+        <button id="btn-open-install-mobile" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 text-xs font-medium">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Install</span>
+        </button>
+      </div>
     </header>
 
     <!-- Scrollable Main -->
@@ -629,7 +643,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.2)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.4)</span>
               </div>
             </div>
 
@@ -833,11 +847,7 @@
           theme_color: '#0b0f19',
           icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
         };
-        try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-          const manifestEl = document.getElementById('pwa-manifest');
-          if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
-        } catch (_) {}
+        // Keep real ./manifest.json link intact for iOS Safari & GitHub Pages standalone mode
       }
 
       let deferredInstallPrompt = null;
@@ -1793,6 +1803,29 @@
         });
 
         // Modals
+        const forceUpdateApp = async () => {
+          showToast('Checking for latest version...', 'info');
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map(k => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map(r => r.unregister()));
+            }
+          } catch (_) {}
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', String(Date.now()));
+            window.location.replace(url.toString());
+          } catch (_) {
+            window.location.reload();
+          }
+        };
+        ['btn-app-update-desktop', 'btn-app-update-mobile'].forEach(id => {
+          document.getElementById(id)?.addEventListener('click', forceUpdateApp);
+        });
         ['btn-open-install-desktop', 'btn-open-install-mobile'].forEach(id => {
           document.getElementById(id)?.addEventListener('click', () => document.getElementById('modal-install').classList.remove('hidden'));
         });
