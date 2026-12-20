@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Studio AI Hub — Personal &amp; Broadcast Assistant</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Studio AI" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.3/dist/face-api.js" defer></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Malayalam', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b0f19',
+              card: '#131926',
+              card2: '#1a2234',
+              border: '#243048',
+              accent: '#3b82f6',
+              accent2: '#06b6d4',
+              live: '#ef4444',
+              ok: '#10b981',
+              warn: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      background: rgba(19, 25, 38, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.12); }
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #243048; border-radius: 9999px; }
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .safe-pt { padding-top: env(safe-area-inset-top, 0px); }
+    .tab-active-desktop {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .tab-active-mobile {
+      color: #60a5fa;
+    }
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.85), transparent);
+      animation: scanMove 2.8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scanMove {
+      0% { top: 6%; opacity: 0.2; }
+      50% { top: 92%; opacity: 0.9; }
+      100% { top: 6%; opacity: 0.2; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row bg-studio-bg text-slate-100 overflow-x-hidden">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 border-r border-studio-border bg-studio-card/70 p-4 justify-between sticky top-0 h-screen">
+    <div class="space-y-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 pt-1">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
+          <i data-lucide="radio" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.2</span></h1>
+          <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="space-y-1.5" id="desktop-nav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="assistant" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span>AI Assistant</span>
+        </button>
+        <button data-tab="vault" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span>Personal Vault</span>
+          <span id="sidebar-vault-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">LOCKED</span>
+        </button>
+        <button data-tab="reminders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+          <span>Reminders &amp; Apps</span>
+          <span id="sidebar-rem-count" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">0</span>
+        </button>
+        <button data-tab="camera" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="video" class="w-4 h-4 shrink-0"></i>
+          <span>Studio Webcam</span>
+          <span id="sidebar-cam-dot" class="ml-auto w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Info -->
+    <div class="space-y-3 pt-4 border-t border-studio-border">
+      <div class="bg-studio-bg/80 rounded-xl p-3 border border-studio-border/70">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400">Studio Clock</div>
+        <div id="desktop-clock" class="text-xl font-bold tabular-nums tracking-tight mt-0.5">--:--:--</div>
+        <div id="desktop-date" class="text-xs text-slate-400 mt-0.5">--</div>
+      </div>
+      <button id="btn-open-install-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-medium transition">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Install on PC / iPhone</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Mobile Top Header -->
+    <header class="md:hidden sticky top-0 z-30 glass border-b border-studio-border px-4 py-3 flex items-center justify-between safe-pt">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shrink-0">
+          <i data-lucide="radio" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.2</span></div>
+          <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
+        </div>
+      </div>
+      <button id="btn-open-install-mobile" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 text-xs font-medium">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Install</span>
+      </button>
+    </header>
+
+    <!-- Scrollable Main -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 pb-24 md:pb-8 max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Welcome to Studio AI</h2>
+            <p class="text-sm text-slate-400 mt-0.5">നിങ്ങളുടെ പേഴ്സണൽ വാളറ്റ്, വർക്ക് റിമൈൻഡറുകൾ, സ്റ്റുഡിയോ വെബ്ക്യാം എഐ കൺട്രോൾ സെന്റർ.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Phase 1 PWA Ready
+            </span>
+          </div>
+        </div>
+
+        <!-- Status Cards Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between cursor-pointer hover:border-blue-500/40 transition" data-goto="reminders">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">Pending Reminders</span>
+              <i data-lucide="bell-ring" class="w-4 h-4 text-blue-400"></i>
+            </div>
+            <div class="mt-3">
+              <div id="dash-rem-count" class="text-2xl font-bold tabular-nums">0</div>
+              <div id="dash-next-rem" class="text-xs text-slate-400 truncate mt-1">No upcoming tasks</div>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between cursor-pointer hover:border-amber-500/40 transition" data-goto="vault">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">Personal Vault</span>
+              <i data-lucide="lock" id="dash-vault-icon" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="mt-3">
+              <div id="dash-vault-status" class="text-lg font-bold text-amber-300">Locked</div>
+              <div class="text-xs text-slate-400 mt-1">AES-256 encrypted</div>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between cursor-pointer hover:border-cyan-500/40 transition" data-goto="camera">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">Studio Sentinel</span>
+              <i data-lucide="video" class="w-4 h-4 text-cyan-400"></i>
+            </div>
+            <div class="mt-3">
+              <div id="dash-cam-status" class="text-lg font-bold text-slate-300">Standby</div>
+              <div id="dash-cam-alerts" class="text-xs text-slate-400 mt-1">0 entry alerts today</div>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between cursor-pointer hover:border-purple-500/40 transition" data-goto="assistant">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">AI Voice Mode</span>
+              <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+            </div>
+            <div class="mt-3">
+              <div id="dash-voice-lang" class="text-lg font-bold text-purple-300">English / ML</div>
+              <div class="text-xs text-slate-400 mt-1">Tap to chat or speak</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Column Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+          <!-- Next Program / Upcoming -->
+          <div class="lg:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-base flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-blue-400"></i>
+                Upcoming Work &amp; Program Schedule
+              </h3>
+              <button data-goto="reminders" class="text-xs text-blue-400 hover:text-blue-300 font-medium">Manage all →</button>
+            </div>
+            <div id="dash-upcoming-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Quick Launch & Connected Status -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              Quick Actions
+            </h3>
+            <div class="grid grid-cols-1 gap-2.5">
+              <button data-goto="camera" class="w-full flex items-center gap-3 p-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 text-left transition">
+                <i data-lucide="camera" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                <div>
+                  <div class="text-sm font-medium text-cyan-200">Connect Camera / Face AI</div>
+                  <div class="text-[11px] text-slate-400">Webcam, Phone Cam &amp; Voice Name Alert</div>
+                </div>
+              </button>
+              <button data-goto="vault" class="w-full flex items-center gap-3 p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-left transition">
+                <i data-lucide="key-round" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <div>
+                  <div class="text-sm font-medium text-amber-200">Unlock Personal Vault</div>
+                  <div class="text-[11px] text-slate-400">Passwords, Aadhaar &amp; PAN</div>
+                </div>
+              </button>
+              <button data-goto="assistant" class="w-full flex items-center gap-3 p-3 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-left transition">
+                <i data-lucide="mic" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <div>
+                  <div class="text-sm font-medium text-purple-200">Ask AI Assistant</div>
+                  <div class="text-[11px] text-slate-400">Voice &amp; text commands</div>
+                </div>
+              </button>
+            </div>
+            <div class="pt-3 border-t border-studio-border/80 flex items-center justify-between text-xs text-slate-400">
+              <span>Mail / Calendar / WhatsApp</span>
+              <button data-goto="reminders" class="text-blue-400 hover:underline">Open links</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Direct Camera Connect Strip -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="scan-face" class="w-5 h-5 text-cyan-400"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm flex items-center gap-2">
+                <span>Live Room Camera &amp; Face Alert</span>
+                <span id="dash-cam-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-studio-border">OFFLINE</span>
+              </div>
+              <p class="text-xs text-slate-400 truncate">Connect PC webcam or phone camera to announce who enters the room by voice.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button id="btn-dash-cam-connect" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              <span>Connect Camera</span>
+            </button>
+            <button data-goto="camera" class="px-3.5 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium transition">
+              Open Monitor →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AI ASSISTANT -->
+      <section id="tab-assistant" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">AI Assistant</h2>
+            <p class="text-sm text-slate-400 mt-0.5">വോയിസ് അല്ലെങ്കിൽ ടെക്സ്റ്റ് വഴി റിമൈൻഡറുകൾ, ക്യാമറ സ്റ്റാറ്റസ്, വാളറ്റ് എന്നിവ നിയന്ത്രിക്കാം.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-xs cursor-pointer">
+              <input type="checkbox" id="ai-tts-toggle" checked class="accent-blue-500 rounded" />
+              <span>Voice Reply</span>
+            </label>
+            <button id="btn-ai-settings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card hover:bg-studio-card2 border border-studio-border text-xs font-medium transition">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+              <span>API Settings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="What is my next program reminder?">Next program?</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Show studio webcam status">Camera status</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Remind me to check news script in 30 minutes">Add quick reminder</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Is my personal vault locked?">Vault status</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="How do I install this app on iPhone and Windows?">Install guide</button>
+        </div>
+
+        <!-- Chat Box -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl flex flex-col h-[58vh] min-h-[380px] overflow-hidden">
+          <div id="ai-messages" class="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin"></div>
+          <form id="ai-form" class="p-3 border-t border-studio-border bg-studio-bg/60 flex items-center gap-2">
+            <button type="button" id="btn-ai-mic" title="Voice input" class="w-10 h-10 rounded-xl bg-studio-card2 hover:bg-blue-600/25 border border-studio-border flex items-center justify-center text-slate-300 hover:text-blue-300 shrink-0 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <input id="ai-input" type="text" placeholder="Ask anything or type a command (e.g. 'Remind me...')" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <button type="submit" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-white shrink-0 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+        <p class="text-[11px] text-slate-500">Phase 1 uses built-in local commands. For full conversational AI replies, add your own Gemini API key in <strong>API Settings</strong> (kept only in your browser).</p>
+      </section>
+
+      <!-- TAB 3: PERSONAL VAULT -->
+      <section id="tab-vault" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Personal Vault</h2>
+            <p class="text-sm text-slate-400 mt-0.5">ആധാർ, പാൻ കാർഡ്, പാസ്‌വേർഡുകൾ എന്നിവ <strong>AES-256</strong> എൻക്രിപ്ഷനോടുകൂടി ലോക്കലായി സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p>
+          </div>
+          <div id="vault-unlocked-actions" class="hidden flex items-center gap-2 flex-wrap">
+            <button id="btn-vault-export" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-studio-card hover:bg-studio-card2 border border-studio-border text-xs font-medium transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export Encrypted</span>
+            </button>
+            <button id="btn-vault-lock" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 text-xs font-medium transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Lock Vault</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Security Warning Banner -->
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-amber-200">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Security Tip:</strong> This browser preview encrypts items with Web Crypto (PBKDF2 + AES-GCM-256) using your Master PIN. For testing, please use <strong>sample/demo data</strong> first. For real Aadhaar/PAN &amp; passwords in production, pair this with an encrypted cloud backup or DigiLocker / Bitwarden.
+          </div>
+        </div>
+
+        <!-- Locked View -->
+        <div id="vault-lock-screen" class="bg-studio-card border border-studio-border rounded-2xl p-6 md:p-8 max-w-md mx-auto text-center space-y-5">
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto">
+            <i data-lucide="lock-keyhole" class="w-7 h-7 text-amber-400"></i>
+          </div>
+          <div>
+            <h3 id="vault-lock-title" class="text-lg font-bold">Unlock Your Vault</h3>
+            <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Enter your Master PIN (4+ digits) to decrypt your items.</p>
+          </div>
+          <form id="vault-pin-form" class="space-y-3">
+            <input id="vault-pin-input" type="password" inputmode="numeric" minlength="4" maxlength="16" placeholder="Enter Master PIN" class="w-full text-center tracking-widest text-lg bg-studio-card2 border border-studio-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" required />
+            <input id="vault-pin-confirm" type="password" inputmode="numeric" minlength="4" maxlength="16" placeholder="Confirm Master PIN" class="hidden w-full text-center tracking-widest text-lg bg-studio-card2 border border-studio-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" />
+            <button type="submit" id="vault-pin-submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">Unlock Vault</button>
+          </form>
+          <p id="vault-pin-error" class="text-xs text-red-400 hidden"></p>
+          <button id="btn-vault-reset" class="text-[11px] text-slate-500 hover:text-red-400 underline hidden">Reset vault (erases encrypted items)</button>
+        </div>
+
+        <!-- Unlocked View -->
+        <div id="vault-unlocked-screen" class="hidden space-y-5">
+          <!-- Add Item Form -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-blue-400"></i>
+                Add Encrypted Item
+              </h3>
+              <button id="btn-vault-demo" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">+ Load Demo Entries</button>
+            </div>
+            <form id="vault-add-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <select id="vault-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                <option value="Password">Password / Login</option>
+                <option value="ID Card">Aadhaar / ID Card</option>
+                <option value="Financial">PAN / Financial</option>
+                <option value="Note">Secure Note</option>
+              </select>
+              <input id="vault-title" type="text" placeholder="Title (e.g. Demo Email)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+              <input id="vault-identifier" type="text" placeholder="ID / Username / Ref" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+              <input id="vault-secret" type="password" placeholder="Password / Number" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+              <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center gap-2 transition">
+                  <i data-lucide="shield-plus" class="w-4 h-4"></i>
+                  Encrypt &amp; Save
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter & Search -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="vault-search" type="text" placeholder="Search vault items..." class="flex-1 bg-studio-card border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-600/20 text-blue-300 border border-blue-500/30 shrink-0" data-cat="ALL">All</button>
+              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Password">Passwords</button>
+              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="ID Card">ID Cards</button>
+              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Financial">Financial</button>
+              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Note">Notes</button>
+            </div>
+          </div>
+
+          <!-- Vault List -->
+          <div id="vault-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REMINDERS & APPS -->
+      <section id="tab-reminders" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Reminders &amp; Connected Apps</h2>
+          <p class="text-sm text-slate-400 mt-0.5">വർക്ക്/പ്രോഗ്രാം റിമൈൻഡറുകൾ സെറ്റ് ചെയ്യുക; Calendar, Gmail, WhatsApp എന്നിവയിലേക്ക് വേഗത്തിൽ എത്തുക.</p>
+        </div>
+
+        <!-- Add Reminder Form -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 md:p-5 space-y-3">
+          <h3 class="font-semibold text-sm flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-400"></i>
+            New Work / Program Reminder
+          </h3>
+          <form id="rem-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="rem-title" type="text" placeholder="Reminder title (e.g. Live News Intro)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <input id="rem-datetime" type="datetime-local" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <select id="rem-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+              <option value="Broadcast">Broadcast / Program</option>
+              <option value="Work">Work / Edit</option>
+              <option value="Personal">Personal</option>
+            </select>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Add Reminder
+            </button>
+          </form>
+        </div>
+
+        <!-- Filter & Reminders List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex gap-1.5">
+              <button class="rem-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-600/20 text-blue-300 border border-blue-500/30" data-filter="pending">Pending</button>
+              <button class="rem-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border" data-filter="done">Completed</button>
+              <button class="rem-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border" data-filter="all">All</button>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" id="rem-voice-alert" checked class="accent-blue-500 rounded" />
+              <span>Speak when due</span>
+            </label>
+          </div>
+          <div id="rem-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Connected Apps (Phase 3 & 4) -->
+        <div class="space-y-3 pt-2">
+          <h3 class="font-semibold text-base flex items-center gap-2">
+            <i data-lucide="plug" class="w-4 h-4 text-cyan-400"></i>
+            Connected Services (Quick Access &amp; Phase 3–4 API Slots)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center"><i data-lucide="calendar" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="font-semibold text-sm">Google Calendar</div>
+                    <div class="text-[11px] text-amber-300">OAuth Pending (Phase 3)</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Sync broadcast schedules &amp; meetings directly once Google OAuth backend is added.</p>
+              <a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-studio-card2 hover:bg-blue-600/20 border border-studio-border text-xs font-medium text-center text-blue-300 transition">Open Google Calendar ↗</a>
+            </div>
+
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center"><i data-lucide="mail" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="font-semibold text-sm">Gmail</div>
+                    <div class="text-[11px] text-amber-300">OAuth Pending (Phase 3)</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Read important work emails &amp; AI summaries after connecting Gmail API securely.</p>
+              <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-studio-card2 hover:bg-red-600/20 border border-studio-border text-xs font-medium text-center text-red-300 transition">Open Gmail ↗</a>
+            </div>
+
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
+                  <div>
+                    <div class="font-semibold text-sm">WhatsApp</div>
+                    <div class="text-[11px] text-amber-300">Cloud API Pending (Phase 4)</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400">Requires WhatsApp Business API webhook for auto-alerts; use quick launch below for now.</p>
+              <a href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-studio-card2 hover:bg-emerald-600/20 border border-studio-border text-xs font-medium text-center text-emerald-300 transition">Open WhatsApp Web ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: STUDIO WEBCAM SENTINEL -->
+      <section id="tab-camera" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Room Camera &amp; Face AI Sentinel</h2>
+            <p class="text-sm text-slate-400 mt-0.5">PC വെബ്ക്യാം അല്ലെങ്കിൽ ഫോൺ ക്യാമറ കണക്ട് ചെയ്യാം. റൂമിലേക്ക് ഒരാൾ വരുമ്പോൾ വോയിസിലൂടെ അറിയിക്കും; സേവ് ചെയ്ത മുഖമാണെങ്കിൽ പേര് വിളിക്കും.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="face-ai-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-studio-border">Face AI: Ready on start</span>
+            <div id="cam-live-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-studio-border">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span>OFFLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera Source Selector Bar -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <i data-lucide="camera" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <select id="cam-device-select" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+              <option value="">Default Camera (Auto-detect PC / Phone)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-cam-flip" class="px-3 py-2 rounded-xl bg-studio-card2 hover:bg-cyan-600/20 border border-studio-border text-xs font-medium text-cyan-300 flex items-center gap-1.5 transition" title="Switch Front / Rear phone camera">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span id="cam-facing-label">Front</span>
+            </button>
+            <button id="btn-cam-refresh-list" class="px-3 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-xs font-medium text-slate-300 flex items-center gap-1.5 transition" title="Refresh camera list">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              <span>Find Cameras</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+          <!-- Video Stage + Face Registry -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-studio-card border border-studio-border rounded-2xl overflow-hidden flex flex-col">
+              <div class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
+                <video id="cam-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover hidden"></video>
+                <canvas id="cam-overlay" class="absolute inset-0 w-full h-full pointer-events-none hidden"></canvas>
+                <canvas id="cam-canvas" class="hidden"></canvas>
+                <div id="cam-scan-line" class="scan-line hidden"></div>
+
+                <!-- Placeholder when off -->
+                <div id="cam-placeholder" class="text-center p-6 space-y-3">
+                  <div class="w-16 h-16 rounded-2xl bg-studio-card2 border border-studio-border flex items-center justify-center mx-auto">
+                    <i data-lucide="video-off" class="w-7 h-7 text-slate-500"></i>
+                  </div>
+                  <div class="text-sm font-medium text-slate-300">Camera is on Standby</div>
+                  <p class="text-xs text-slate-500 max-w-xs mx-auto">Choose your PC webcam or phone camera above and click <strong>Start Camera</strong>. Or test with <strong>Simulate Entry</strong>.</p>
+                <div id="cam-error-box" class="hidden max-w-sm mx-auto text-left bg-red-500/15 border border-red-500/40 rounded-xl p-3 text-[11px] text-red-200 leading-relaxed"></div>
+                </div>
+
+                <!-- Alert Overlay -->
+                <div id="cam-alert-overlay" class="hidden absolute top-3 left-3 right-3 bg-red-600/90 backdrop-blur-sm text-white px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-lg">
+                  <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 pulse-ring"></i>
+                  <span id="cam-alert-text" class="text-sm font-semibold">ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു</span>
+                </div>
+
+                <!-- Motion Meter Overlay -->
+                <div id="cam-meter-wrap" class="hidden absolute bottom-3 left-3 right-3 bg-black/65 backdrop-blur-sm rounded-xl px-3.5 py-2 flex items-center gap-3 border border-white/10">
+                  <span class="text-[11px] font-medium text-slate-300 shrink-0">Motion</span>
+                  <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="cam-meter-bar" class="h-full bg-cyan-400 transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                  <span id="cam-meter-val" class="text-[11px] font-mono text-cyan-300 w-9 text-right">0%</span>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="p-3.5 bg-studio-bg/60 border-t border-studio-border flex flex-wrap items-center gap-2.5">
+                <button id="btn-cam-start" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium flex items-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  Start Camera
+                </button>
+                <button id="btn-cam-stop" class="hidden px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium flex items-center gap-2 transition">
+                  <i data-lucide="square" class="w-4 h-4"></i>
+                  Stop
+                </button>
+                <button id="btn-cam-sim" class="px-3.5 py-2.5 rounded-xl bg-studio-card2 hover:bg-amber-500/20 border border-studio-border text-amber-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition">
+                  <i data-lucide="user-check" class="w-4 h-4"></i>
+                  Simulate Entry
+                </button>
+                <button id="btn-cam-test-voice" class="px-3.5 py-2.5 rounded-xl bg-studio-card2 hover:bg-blue-500/20 border border-studio-border text-blue-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition ml-auto">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  Test Voice
+                </button>
+              </div>
+              <!-- Always-visible Camera Status / Diagnostic Banner -->
+              <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.2)</span>
+              </div>
+            </div>
+
+            <!-- Known Faces Registry -->
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-semibold text-sm flex items-center gap-2">
+                    <i data-lucide="scan-face" class="w-4 h-4 text-emerald-400"></i>
+                    Known Faces (ആളുകളെ തിരിച്ചറിഞ്ഞ് പേര് വിളിക്കാൻ)
+                  </h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Add a person's name + photo or capture from live camera. Stored locally in your browser.</p>
+                </div>
+                <button id="btn-load-face-models" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-medium shrink-0 transition">
+                  Load Face AI
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="face-name-input" type="text" placeholder="Person Name (e.g. Rafi)" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+                <button id="btn-face-capture" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Capture Live Face</span>
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload Photo</span>
+                  <input id="face-photo-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+
+              <div id="known-faces-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Controls & Log -->
+          <div class="space-y-4 flex flex-col">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3.5">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+                Sentinel &amp; Voice Settings
+              </h3>
+              <label class="flex items-center gap-2 text-xs text-emerald-300 cursor-pointer">
+                <input type="checkbox" id="cam-face-enabled" checked class="accent-emerald-500 rounded" />
+                <span>Enable Face Recognition (Call by Name)</span>
+              </label>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Motion Sensitivity</span>
+                  <span id="cam-sens-label" class="font-mono text-cyan-300">Medium (12%)</span>
+                </div>
+                <input id="cam-sensitivity" type="range" min="4" max="35" value="12" class="w-full accent-cyan-500" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Voice Alert Language</label>
+                <select id="cam-voice-lang" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                  <option value="ml-IN" selected>Malayalam ("ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു")</option>
+                  <option value="en-US">English ("Someone entered the room")</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Unknown Person Voice Message</label>
+                <input id="cam-voice-msg" type="text" value="ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Alert Cooldown</span>
+                  <span id="cam-cool-label" class="font-mono text-slate-300">8s</span>
+                </div>
+                <input id="cam-cooldown" type="range" min="3" max="30" value="8" class="w-full accent-cyan-500" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
+                <input type="checkbox" id="cam-voice-enabled" checked class="accent-cyan-500 rounded" />
+                <span>Speak alert automatically</span>
+              </label>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex-1 flex flex-col min-h-[210px]">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="font-semibold text-sm">Live Entry Activity Log</h3>
+                <button id="btn-cam-clear-log" class="text-[11px] text-slate-400 hover:text-red-400">Clear</button>
+              </div>
+              <div id="cam-log-list" class="space-y-2 overflow-y-auto max-h-60 scrollbar-thin text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass border-t border-studio-border flex items-center justify-around px-1 pt-2 pb-2 safe-pb" id="mobile-nav">
+    <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Home</span>
+    </button>
+    <button data-tab="assistant" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span>AI</span>
+    </button>
+    <button data-tab="vault" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="shield-check" class="w-5 h-5"></i>
+      <span>Vault</span>
+    </button>
+    <button data-tab="reminders" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+      <span>Tasks</span>
+    </button>
+    <button data-tab="camera" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="video" class="w-5 h-5"></i>
+      <span>Cam</span>
+    </button>
+  </nav>
+
+  <!-- Install Guide Modal -->
+  <div id="modal-install" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-card border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-blue-400"></i>
+          Install as App (PWA)
+        </h3>
+        <button data-close-modal="modal-install" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-studio-bg border border-studio-border">
+          <div class="font-semibold text-blue-300 mb-1">Windows Desktop (Chrome / Edge)</div>
+          Host this HTML file on HTTPS (e.g. GitHub Pages / Netlify / Vercel), open it in Chrome or Edge, then click the <strong>Install app</strong> icon in the address bar (or Menu → Save and share → Install page as app).
+        </div>
+        <div class="p-3 rounded-xl bg-studio-bg border border-studio-border">
+          <div class="font-semibold text-cyan-300 mb-1">iPhone (Safari)</div>
+          Open the hosted HTTPS URL in <strong>Safari</strong>, tap the <strong>Share</strong> button, and choose <strong>Add to Home Screen</strong>. It will open fullscreen like a native iPhone app.
+        </div>
+      </div>
+      <button id="btn-pwa-prompt" class="hidden w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium">Install Now</button>
+      <button data-close-modal="modal-install" class="w-full py-2.5 rounded-xl bg-studio-card2 hover:bg-slate-700 text-slate-200 text-sm font-medium">Got it</button>
+    </div>
+  </div>
+
+  <!-- AI API Settings Modal -->
+  <div id="modal-ai-settings" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-card border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+          AI Settings (Optional Phase 2)
+        </h3>
+        <button data-close-modal="modal-ai-settings" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-400">Without an API key, Studio AI runs smart local commands (reminders, camera status, vault status, install guide). To enable full AI chat replies directly, paste a Gemini API key below (stored only in your browser).</p>
+      <div class="space-y-2">
+        <label class="text-xs text-slate-300 font-medium block">Gemini API Key (optional)</label>
+        <input id="ai-api-key-input" type="password" placeholder="AIza..." class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium">Save</button>
+        <button id="btn-clear-ai-key" class="px-4 py-2.5 rounded-xl bg-studio-card2 hover:bg-red-500/20 text-red-300 text-sm font-medium border border-studio-border">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe Storage ----------
+      const storage = {
+        get(key, fallback = null) {
+          try {
+            const v = localStorage.getItem(key);
+            return v === null ? fallback : JSON.parse(v);
+          } catch (_) { return fallback; }
+        },
+        set(key, val) {
+          try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+          catch (_) { return false; }
+        },
+        remove(key) {
+          try { localStorage.removeItem(key); } catch (_) {}
+        }
+      };
+
+      // ---------- PWA Dynamic Manifest & Icon ----------
+      function setupPWAMetadata() {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0b0f19"/><rect x="16" y="16" width="160" height="160" rx="34" fill="#1d4ed8"/><circle cx="96" cy="96" r="24" fill="#ffffff"/><path d="M56 56a56.6 56.6 0 0 0 0 80M136 56a56.6 56.6 0 0 1 0 80" stroke="#67e8f9" stroke-width="10" stroke-linecap="round" fill="none"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = iconUrl;
+
+        const manifest = {
+          name: 'Studio AI Hub',
+          short_name: 'Studio AI',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0b0f19',
+          theme_color: '#0b0f19',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        try {
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          const manifestEl = document.getElementById('pwa-manifest');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+        } catch (_) {}
+      }
+
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('btn-pwa-prompt');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      // ---------- Toast & Speech ----------
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const colors = {
+          info: 'bg-studio-card border-blue-500/40 text-slate-100',
+          ok: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100',
+          warn: 'bg-amber-950/90 border-amber-500/40 text-amber-100',
+          err: 'bg-red-950/90 border-red-500/40 text-red-100'
+        };
+        el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-xl backdrop-blur-md transition ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
+      }
+
+      function speakText(text, lang = 'en-US') {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+          if (match) u.voice = match;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function copyText(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(() => showToast('Copied to clipboard', 'ok')).catch(() => fallbackCopy(str));
+        } else {
+          fallbackCopy(str);
+        }
+      }
+      function fallbackCopy(str) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Copied to clipboard', 'ok');
+        } catch (_) {
+          showToast('Copy failed', 'err');
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      // ---------- Navigation ----------
+      let activeTab = 'dashboard';
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(el => {
+          el.classList.toggle('hidden', el.id !== `tab-${tab}`);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('tab-active-desktop', b.dataset.tab === tab);
+        });
+        document.querySelectorAll('.nav-btn-m').forEach(b => {
+          b.classList.toggle('tab-active-mobile', b.dataset.tab === tab);
+          b.classList.toggle('text-slate-400', b.dataset.tab !== tab);
+        });
+        if (tab === 'dashboard') updateDashboard();
+        if (tab === 'reminders') renderReminders();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Clock ----------
+      function updateClock() {
+        const now = new Date();
+        const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const tm = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const d = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const dc = document.getElementById('desktop-clock');
+        const dd = document.getElementById('desktop-date');
+        const mc = document.getElementById('mobile-clock');
+        if (dc) dc.textContent = t;
+        if (dd) dd.textContent = d;
+        if (mc) mc.textContent = tm;
+      }
+
+      // ---------- Reminders State ----------
+      function defaultReminders() {
+        const now = Date.now();
+        const toLocal = (ms) => {
+          const dt = new Date(ms);
+          dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+          return dt.toISOString().slice(0, 16);
+        };
+        return [
+          { id: 'r1', title: 'Sample: Evening News Bulletin Prep', datetime: toLocal(now + 2 * 3600 * 1000), category: 'Broadcast', done: false, notified: false },
+          { id: 'r2', title: 'Sample: Backup Studio Edit Files', datetime: toLocal(now + 5 * 3600 * 1000), category: 'Work', done: false, notified: false }
+        ];
+      }
+
+      let reminders = storage.get('studio_ai_reminders', null);
+      if (!Array.isArray(reminders)) {
+        reminders = defaultReminders();
+        storage.set('studio_ai_reminders', reminders);
+      }
+      let remFilter = 'pending';
+
+      function saveReminders() {
+        storage.set('studio_ai_reminders', reminders);
+        renderReminders();
+        updateDashboard();
+      }
+
+      function renderReminders() {
+        const list = document.getElementById('rem-list');
+        if (!list) return;
+        const sorted = [...reminders].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+        const filtered = sorted.filter(r => {
+          if (remFilter === 'pending') return !r.done;
+          if (remFilter === 'done') return r.done;
+          return true;
+        });
+
+        const pendingCount = reminders.filter(r => !r.done).length;
+        const badge = document.getElementById('sidebar-rem-count');
+        if (badge) badge.textContent = String(pendingCount);
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="bg-studio-card border border-studio-border rounded-2xl p-6 text-center text-sm text-slate-400">No reminders in this view.</div>`;
+          return;
+        }
+
+        const catColors = {
+          Broadcast: 'bg-red-500/15 text-red-300 border-red-500/30',
+          Work: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+          Personal: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        };
+
+        list.innerHTML = filtered.map(r => {
+          const dt = new Date(r.datetime);
+          const isOverdue = !r.done && !isNaN(dt) && dt.getTime() < Date.now();
+          const dtStr = isNaN(dt) ? r.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="bg-studio-card border ${isOverdue ? 'border-red-500/50' : 'border-studio-border'} rounded-2xl p-3.5 flex items-center gap-3">
+              <button class="rem-toggle w-6 h-6 rounded-lg border ${r.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 hover:border-blue-400'} flex items-center justify-center shrink-0 transition" data-id="${escapeHtml(r.id)}" aria-label="Toggle done">
+                ${r.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-medium ${r.done ? 'line-through text-slate-500' : 'text-white'} truncate">${escapeHtml(r.title)}</div>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                  <span class="text-[11px] ${isOverdue ? 'text-red-400 font-semibold' : 'text-slate-400'}">${escapeHtml(dtStr)}${isOverdue ? ' • Due' : ''}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full border ${catColors[r.category] || catColors.Work}">${escapeHtml(r.category)}</span>
+                </div>
+              </div>
+              <button class="rem-delete p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition" data-id="${escapeHtml(r.id)}" aria-label="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function checkDueReminders() {
+        const now = Date.now();
+        let changed = false;
+        const speakDue = document.getElementById('rem-voice-alert')?.checked;
+        reminders.forEach(r => {
+          if (!r.done && !r.notified) {
+            const t = new Date(r.datetime).getTime();
+            if (!isNaN(t) && t <= now) {
+              r.notified = true;
+              changed = true;
+              showToast(`Reminder due: ${r.title}`, 'warn');
+              if (speakDue) speakText(`Reminder: ${r.title}`, 'en-US');
+            }
+          }
+        });
+        if (changed) storage.set('studio_ai_reminders', reminders);
+      }
+
+      // ---------- Personal Vault (Web Crypto PBKDF2 + AES-GCM-256) ----------
+      const VAULT_META_KEY = 'studio_ai_vault_meta';
+      const VAULT_DATA_KEY = 'studio_ai_vault_enc';
+      let vaultKey = null;
+      let vaultItems = [];
+      let vaultFilterCat = 'ALL';
+      let vaultRevealedIds = new Set();
+
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      function bufToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+      function b64ToBuf(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      async function deriveAesKey(pin, saltBuf) {
+        const baseKey = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptJson(obj, key) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+        return { iv: bufToB64(iv), data: bufToB64(cipher) };
+      }
+
+      async function decryptJson(payload, key) {
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b64ToBuf(payload.iv)) }, key, b64ToBuf(payload.data));
+        return JSON.parse(dec.decode(plain));
+      }
+
+      function refreshVaultUI() {
+        const meta = storage.get(VAULT_META_KEY, null);
+        const lockScreen = document.getElementById('vault-lock-screen');
+        const unlockedScreen = document.getElementById('vault-unlocked-screen');
+        const unlockedActions = document.getElementById('vault-unlocked-actions');
+        const title = document.getElementById('vault-lock-title');
+        const sub = document.getElementById('vault-lock-subtitle');
+        const confirmInp = document.getElementById('vault-pin-confirm');
+        const submitBtn = document.getElementById('vault-pin-submit');
+        const resetBtn = document.getElementById('btn-vault-reset');
+        const sidebarBadge = document.getElementById('sidebar-vault-badge');
+
+        const isUnlocked = vaultKey !== null;
+        if (lockScreen) lockScreen.classList.toggle('hidden', isUnlocked);
+        if (unlockedScreen) unlockedScreen.classList.toggle('hidden', !isUnlocked);
+        if (unlockedActions) unlockedActions.classList.toggle('hidden', !isUnlocked);
+
+        if (sidebarBadge) {
+          sidebarBadge.textContent = isUnlocked ? 'OPEN' : 'LOCKED';
+          sidebarBadge.className = `ml-auto text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`;
+        }
+
+        if (!isUnlocked) {
+          if (!meta) {
+            if (title) title.textContent = 'Create Vault Master PIN';
+            if (sub) sub.textContent = 'Set a 4–16 digit PIN to encrypt your local Personal Vault (AES-256).';
+            if (confirmInp) { confirmInp.classList.remove('hidden'); confirmInp.required = true; }
+            if (submitBtn) submitBtn.textContent = 'Create & Unlock Vault';
+            if (resetBtn) resetBtn.classList.add('hidden');
+          } else {
+            if (title) title.textContent = 'Unlock Your Vault';
+            if (sub) sub.textContent = 'Enter your Master PIN to decrypt your items.';
+            if (confirmInp) { confirmInp.classList.add('hidden'); confirmInp.required = false; }
+            if (submitBtn) submitBtn.textContent = 'Unlock Vault';
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          }
+        } else {
+          renderVaultItems();
+        }
+        updateDashboard();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function saveVaultEncrypted() {
+        if (!vaultKey) return;
+        const payload = await encryptJson(vaultItems, vaultKey);
+        storage.set(VAULT_DATA_KEY, payload);
+      }
+
+      function renderVaultItems() {
+        const list = document.getElementById('vault-items-list');
+        if (!list) return;
+        const q = (document.getElementById('vault-search')?.value || '').trim().toLowerCase();
+        const filtered = vaultItems.filter(it => {
+          const matchCat = vaultFilterCat === 'ALL' || it.category === vaultFilterCat;
+          const matchQ = !q || it.title.toLowerCase().includes(q) || (it.identifier || '').toLowerCase().includes(q) || it.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="md:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-6 text-center text-sm text-slate-400">Your encrypted vault is empty. Add an item above or click <strong>+ Load Demo Entries</strong>.</div>`;
+          return;
+        }
+
+        const badgeStyles = {
+          'Password': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+          'ID Card': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          'Financial': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          'Note': 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+        };
+
+        list.innerHTML = filtered.map(it => {
+          const shown = vaultRevealedIds.has(it.id);
+          const displaySecret = shown ? escapeHtml(it.secret) : '•'.repeat(Math.min(12, Math.max(6, (it.secret || '').length)));
+          return `
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-white truncate">${escapeHtml(it.title)}</div>
+                  <div class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(it.identifier || 'No ID/username')}</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full border shrink-0 ${badgeStyles[it.category] || badgeStyles.Note}">${escapeHtml(it.category)}</span>
+              </div>
+              <div class="flex items-center gap-2 bg-studio-bg border border-studio-border rounded-xl px-3 py-2">
+                <span class="text-xs font-mono text-slate-200 flex-1 truncate">${displaySecret}</span>
+                <button class="vault-reveal text-slate-400 hover:text-white p-1" data-id="${escapeHtml(it.id)}" title="${shown ? 'Hide' : 'Reveal'}">
+                  <i data-lucide="${shown ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                </button>
+                <button class="vault-copy text-slate-400 hover:text-blue-400 p-1" data-id="${escapeHtml(it.id)}" title="Copy secret">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button class="vault-del text-slate-400 hover:text-red-400 p-1" data-id="${escapeHtml(it.id)}" title="Delete">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Studio Webcam + Face Recognition AI Sentinel ----------
+      const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.3/model/';
+      let camStream = null;
+      let camTimer = null;
+      let faceTimer = null;
+      let prevFrameData = null;
+      let lastAlertTime = 0;
+      let currentFacingMode = 'user';
+      let faceModelsLoaded = false;
+      let faceModelsLoading = false;
+
+      let camAlerts = storage.get('studio_ai_cam_logs', []);
+      if (!Array.isArray(camAlerts)) camAlerts = [];
+
+      let knownFaces = storage.get('studio_ai_known_faces', []);
+      if (!Array.isArray(knownFaces)) knownFaces = [];
+
+      function getAnnouncementForPerson(personName) {
+        const lang = document.getElementById('cam-voice-lang')?.value || 'ml-IN';
+        if (personName) {
+          return lang === 'ml-IN'
+            ? `ദേ, റൂമിലേക്ക് ${personName} വന്നിരിക്കുന്നു`
+            : `${personName} has entered the room`;
+        }
+        return document.getElementById('cam-voice-msg')?.value?.trim()
+          || (lang === 'ml-IN' ? 'ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു' : 'Someone has entered the room');
+      }
+
+      function setFaceBadge(text, style = 'idle') {
+        const badge = document.getElementById('face-ai-badge');
+        if (!badge) return;
+        const styles = {
+          idle: 'bg-slate-800 text-slate-400 border-studio-border',
+          loading: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          ready: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          err: 'bg-red-500/15 text-red-300 border-red-500/30'
+        };
+        badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${styles[style] || styles.idle}`;
+        badge.textContent = text;
+      }
+
+      async function loadFaceModels() {
+        if (faceModelsLoaded) return true;
+        if (faceModelsLoading) return false;
+        if (typeof window.faceapi === 'undefined') {
+          setFaceBadge('Face AI: Motion Fallback', 'err');
+          showToast('Face AI library unavailable — using motion detection.', 'warn');
+          return false;
+        }
+        try {
+          faceModelsLoading = true;
+          setFaceBadge('Face AI: Loading models...', 'loading');
+          await Promise.all([
+            window.faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+            window.faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+            window.faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)
+          ]);
+          faceModelsLoaded = true;
+          faceModelsLoading = false;
+          setFaceBadge('Face AI: ACTIVE', 'ready');
+          showToast('Face recognition models loaded!', 'ok');
+          return true;
+        } catch (err) {
+          faceModelsLoading = false;
+          setFaceBadge('Face AI: Load failed (Motion mode)', 'err');
+          showToast('Could not load Face AI models — using motion alerts.', 'warn');
+          return false;
+        }
+      }
+
+      function saveKnownFaces() {
+        storage.set('studio_ai_known_faces', knownFaces);
+        renderKnownFaces();
+      }
+
+      function renderKnownFaces() {
+        const list = document.getElementById('known-faces-list');
+        if (!list) return;
+        if (knownFaces.length === 0) {
+          list.innerHTML = `<div class="sm:col-span-2 text-xs text-slate-500 text-center py-4 bg-studio-bg rounded-xl border border-studio-border/80">No saved faces yet. Enter a name above and capture from camera or upload a photo.</div>`;
+          return;
+        }
+        list.innerHTML = knownFaces.map(f => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-studio-bg border border-studio-border/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${f.thumb ? `<img src="${f.thumb}" alt="${escapeHtml(f.name)}" class="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0" />` : `<div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml(f.name.slice(0, 2).toUpperCase())}</div>`}
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-white truncate">${escapeHtml(f.name)}</div>
+                <div class="text-[10px] text-emerald-400">${Array.isArray(f.descriptor) ? 'Face enrolled' : 'Demo profile'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button class="face-test-btn px-2 py-1 rounded-lg bg-studio-card2 hover:bg-blue-600/25 text-blue-300 text-[10px] font-medium border border-studio-border" data-name="${escapeHtml(f.name)}" title="Test voice call">Test</button>
+              <button class="face-del-btn p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10" data-id="${escapeHtml(f.id)}" title="Remove">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function enrollFaceFromElement(mediaEl, rawName) {
+        const name = (rawName || '').trim();
+        if (!name) {
+          showToast('Please enter a person name first.', 'warn');
+          return;
+        }
+        const ok = await loadFaceModels();
+        if (!ok) return;
+        try {
+          showToast(`Scanning face for ${name}...`, 'info');
+          const det = await window.faceapi
+            .detectSingleFace(mediaEl, new window.faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+          if (!det) {
+            showToast('No clear face detected. Try better lighting or closer framing.', 'warn');
+            return;
+          }
+          // Make small avatar thumbnail
+          let thumb = '';
+          try {
+            const c = document.createElement('canvas');
+            c.width = 72; c.height = 72;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(mediaEl, 0, 0, 72, 72);
+            thumb = c.toDataURL('image/jpeg', 0.7);
+          } catch (_) {}
+
+          knownFaces.push({
+            id: 'f_' + Date.now(),
+            name,
+            descriptor: Array.from(det.descriptor),
+            thumb
+          });
+          saveKnownFaces();
+          const nameInp = document.getElementById('face-name-input');
+          if (nameInp) nameInp.value = '';
+          showToast(`Saved face for "${name}"!`, 'ok');
+        } catch (err) {
+          showToast('Face enrollment failed. Try another photo.', 'err');
+        }
+      }
+
+      function findBestFaceMatch(descriptor) {
+        if (!knownFaces.length || !window.faceapi) return null;
+        let best = null;
+        let minDist = 0.56;
+        for (const f of knownFaces) {
+          if (!Array.isArray(f.descriptor) || f.descriptor.length !== 128) continue;
+          const dist = window.faceapi.euclideanDistance(descriptor, f.descriptor);
+          if (dist < minDist) {
+            minDist = dist;
+            best = { name: f.name, distance: dist };
+          }
+        }
+        return best;
+      }
+
+      async function populateCameraDevices() {
+        const sel = document.getElementById('cam-device-select');
+        if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter(d => d.kind === 'videoinput');
+          const prevVal = sel.value;
+          sel.innerHTML = `<option value="">Default Camera (Auto-detect PC / Phone)</option>` +
+            cams.map((c, idx) => `<option value="${escapeHtml(c.deviceId)}">${escapeHtml(c.label || `Camera ${idx + 1}`)}</option>`).join('');
+          if (prevVal && cams.some(c => c.deviceId === prevVal)) sel.value = prevVal;
+        } catch (_) {}
+      }
+
+      function renderCamLogs() {
+        const list = document.getElementById('cam-log-list');
+        if (!list) return;
+        if (camAlerts.length === 0) {
+          list.innerHTML = `<div class="text-slate-500 text-center py-6">No room entry alerts recorded yet.</div>`;
+          return;
+        }
+        list.innerHTML = camAlerts.slice(0, 30).map(l => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-studio-bg border border-studio-border/80">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full ${l.recognized ? 'bg-emerald-400' : (l.sim ? 'bg-amber-400' : 'bg-red-500')} shrink-0"></span>
+              <span class="truncate text-slate-200">${escapeHtml(l.label)}</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtml(l.time)}</span>
+          </div>
+        `).join('');
+      }
+
+      function triggerStudioAlert(label, isSim = false, personName = '') {
+        const now = Date.now();
+        const cooldownMs = (Number(document.getElementById('cam-cooldown')?.value) || 8) * 1000;
+        if (!isSim && now - lastAlertTime < cooldownMs) return;
+        lastAlertTime = now;
+
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        camAlerts.unshift({ label, time: timeStr, sim: isSim, recognized: Boolean(personName) });
+        if (camAlerts.length > 50) camAlerts.pop();
+        storage.set('studio_ai_cam_logs', camAlerts);
+        renderCamLogs();
+        updateDashboard();
+
+        const msg = getAnnouncementForPerson(personName);
+        const lang = document.getElementById('cam-voice-lang')?.value || 'ml-IN';
+        const overlay = document.getElementById('cam-alert-overlay');
+        const alertText = document.getElementById('cam-alert-text');
+        if (alertText) alertText.textContent = msg;
+        if (overlay) {
+          overlay.className = `absolute top-3 left-3 right-3 ${personName ? 'bg-emerald-600/95' : 'bg-red-600/90'} backdrop-blur-sm text-white px-4 py-2.5 rounded-xl flex items-center gap-2.5 shadow-lg`;
+          overlay.classList.remove('hidden');
+          setTimeout(() => overlay.classList.add('hidden'), 4500);
+        }
+        showToast(msg, personName ? 'ok' : 'err');
+        if (document.getElementById('cam-voice-enabled')?.checked) {
+          speakText(msg, lang);
+        }
+      }
+
+      function setCamStatusUI(active) {
+        const badge = document.getElementById('cam-live-badge');
+        const dashPill = document.getElementById('dash-cam-pill');
+        const dashBtn = document.getElementById('btn-dash-cam-connect');
+        const dot = document.getElementById('sidebar-cam-dot');
+        const startBtn = document.getElementById('btn-cam-start');
+        const stopBtn = document.getElementById('btn-cam-stop');
+        const video = document.getElementById('cam-video');
+        const overlay = document.getElementById('cam-overlay');
+        const placeholder = document.getElementById('cam-placeholder');
+        const scanLine = document.getElementById('cam-scan-line');
+        const meterWrap = document.getElementById('cam-meter-wrap');
+
+        if (badge) {
+          badge.innerHTML = active
+            ? `<span class="w-2 h-2 rounded-full bg-red-500 pulse-ring"></span><span>LIVE SENTINEL</span>`
+            : `<span class="w-2 h-2 rounded-full bg-slate-500"></span><span>OFFLINE</span>`;
+          badge.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${active ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-slate-800 text-slate-400 border-studio-border'}`;
+        }
+        if (dashPill) {
+          dashPill.textContent = active ? 'LIVE' : 'OFFLINE';
+          dashPill.className = `text-[10px] px-2 py-0.5 rounded-full border ${active ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-slate-800 text-slate-400 border-studio-border'}`;
+        }
+        if (dashBtn) {
+          dashBtn.innerHTML = active
+            ? `<i data-lucide="square" class="w-3.5 h-3.5"></i><span>Stop Camera</span>`
+            : `<i data-lucide="video" class="w-3.5 h-3.5"></i><span>Connect Camera</span>`;
+          dashBtn.className = `px-3.5 py-2 rounded-xl text-white text-xs font-medium flex items-center gap-1.5 transition ${active ? 'bg-red-600 hover:bg-red-500' : 'bg-cyan-600 hover:bg-cyan-500'}`;
+        }
+        if (dot) dot.className = `ml-auto w-2 h-2 rounded-full ${active ? 'bg-red-500 pulse-ring' : 'bg-slate-500'}`;
+        if (startBtn) startBtn.classList.toggle('hidden', active);
+        if (stopBtn) stopBtn.classList.toggle('hidden', !active);
+        if (video) video.classList.toggle('hidden', !active);
+        if (overlay) overlay.classList.toggle('hidden', !active);
+        if (placeholder) placeholder.classList.toggle('hidden', active);
+        if (scanLine) scanLine.classList.toggle('hidden', !active);
+        if (meterWrap) meterWrap.classList.toggle('hidden', !active);
+        updateDashboard();
+      }
+
+      function setCamBanner(msg, type = 'info') {
+        const bar = document.getElementById('cam-status-banner');
+        const txt = document.getElementById('cam-status-banner-text');
+        if (!bar || !txt) return;
+        const styles = {
+          info: 'bg-studio-card2/80 text-slate-300 border-studio-border',
+          loading: 'bg-amber-500/15 text-amber-200 border-amber-500/35',
+          ok: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/35',
+          err: 'bg-red-500/15 text-red-200 border-red-500/40'
+        };
+        bar.className = `px-3.5 py-2.5 border-t text-xs flex items-center gap-2 ${styles[type] || styles.info}`;
+        txt.textContent = msg;
+      }
+
+      async function startWebcam() {
+        stopWebcam();
+        const errBox = document.getElementById('cam-error-box');
+        const showCamError = (msg) => {
+          if (errBox) {
+            errBox.textContent = msg;
+            errBox.classList.remove('hidden');
+          }
+          setCamBanner('ERROR: ' + msg, 'err');
+          showToast(msg, 'warn');
+          setCamStatusUI(false);
+        };
+        if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+
+        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          showCamError('Camera requires HTTPS. Open your Netlify https:// link (not a preview or http:// file).');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCamError('Camera API not supported in this browser view. On iPhone, open the HTTPS link in Safari.');
+          return;
+        }
+
+        setCamBanner('Connecting to camera... Please tap Allow if asked.', 'loading');
+        const selectedId = document.getElementById('cam-device-select')?.value || '';
+        const attempts = [];
+        if (selectedId) {
+          attempts.push({ video: { deviceId: { ideal: selectedId } }, audio: false });
+        }
+        attempts.push({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
+        attempts.push({ video: true, audio: false });
+
+        let stream = null;
+        let lastErr = null;
+        for (const constraints of attempts) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+            if (stream) break;
+          } catch (err) {
+            lastErr = err;
+            if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
+          }
+        }
+
+        if (!stream) {
+          const eName = lastErr?.name || 'Error';
+          if (eName === 'NotAllowedError' || eName === 'PermissionDeniedError') {
+            showCamError('Camera permission denied. On iPhone: Settings → Safari → Camera → Allow (then reload the app).');
+          } else if (eName === 'NotFoundError' || eName === 'DevicesNotFoundError') {
+            showCamError('No camera found on this device. You can still test using Simulate Entry.');
+          } else if (eName === 'NotReadableError' || eName === 'TrackStartError') {
+            showCamError('Camera is busy in another app/tab. Close it and tap Start Camera again.');
+          } else {
+            showCamError(`Could not open camera (${eName}: ${lastErr?.message || 'Unknown error'}).`);
+          }
+          return;
+        }
+
+        try {
+          camStream = stream;
+          const video = document.getElementById('cam-video');
+          if (!video) return;
+
+          // iOS Safari requirement: video MUST be visible & muted/playsinline BEFORE play()
+          video.setAttribute('playsinline', '');
+          video.setAttribute('webkit-playsinline', '');
+          video.muted = true;
+          video.defaultMuted = true;
+          video.srcObject = camStream;
+          setCamStatusUI(true);
+
+          try {
+            await video.play();
+          } catch (_) {
+            // Retry play once loadedmetadata fires (iOS PWA quirk)
+            await new Promise((resolve) => {
+              const onReady = () => { video.removeEventListener('loadedmetadata', onReady); resolve(); };
+              video.addEventListener('loadedmetadata', onReady);
+              setTimeout(resolve, 1200);
+            });
+            await video.play().catch(() => {});
+          }
+
+          prevFrameData = null;
+          populateCameraDevices();
+          const track = camStream.getVideoTracks()[0];
+          const settings = track?.getSettings ? track.getSettings() : {};
+          const resTxt = (settings.width && settings.height) ? `${settings.width}x${settings.height}` : 'active';
+          setCamBanner(`SUCCESS: Camera connected (${track?.label || currentFacingMode}, ${resTxt})`, 'ok');
+          showToast('Camera connected & monitoring started', 'ok');
+
+          // Motion detection loop
+          const canvas = document.getElementById('cam-canvas');
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          canvas.width = 128;
+          canvas.height = 72;
+
+          camTimer = setInterval(() => {
+            if (!camStream || video.readyState < 2 || !video.videoWidth) return;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const cur = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            if (prevFrameData) {
+              let diffPixels = 0;
+              const total = canvas.width * canvas.height;
+              for (let i = 0; i < cur.length; i += 4) {
+                const d = Math.abs(cur[i] - prevFrameData[i]) + Math.abs(cur[i + 1] - prevFrameData[i + 1]) + Math.abs(cur[i + 2] - prevFrameData[i + 2]);
+                if (d > 65) diffPixels++;
+              }
+              const pct = Math.min(100, Math.round((diffPixels / total) * 100));
+              const bar = document.getElementById('cam-meter-bar');
+              const val = document.getElementById('cam-meter-val');
+              const thresh = Number(document.getElementById('cam-sensitivity')?.value) || 12;
+              if (bar) {
+                bar.style.width = `${pct}%`;
+                bar.className = `h-full transition-all duration-150 ${pct >= thresh ? 'bg-red-500' : 'bg-cyan-400'}`;
+              }
+              if (val) val.textContent = `${pct}%`;
+              if (pct >= thresh && !(faceModelsLoaded && document.getElementById('cam-face-enabled')?.checked)) {
+                triggerStudioAlert(`Room motion (${pct}%)`, false, '');
+              }
+            }
+            prevFrameData = new Uint8ClampedArray(cur);
+          }, 350);
+
+          // Try loading Face AI models in background
+          if (document.getElementById('cam-face-enabled')?.checked) {
+            loadFaceModels();
+          }
+
+          // Face recognition overlay loop
+          const overlay = document.getElementById('cam-overlay');
+          faceTimer = setInterval(async () => {
+            if (!camStream || video.readyState < 2 || !video.videoWidth || !overlay) return;
+            const octx = overlay.getContext('2d');
+            if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
+              overlay.width = video.videoWidth || 640;
+              overlay.height = video.videoHeight || 360;
+            }
+            octx.clearRect(0, 0, overlay.width, overlay.height);
+            if (!faceModelsLoaded || !document.getElementById('cam-face-enabled')?.checked) return;
+
+            try {
+              const detections = await window.faceapi
+                .detectAllFaces(video, new window.faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 }))
+                .withFaceLandmarks()
+                .withFaceDescriptors();
+
+              if (detections && detections.length > 0) {
+                detections.forEach(det => {
+                  const box = det.detection.box;
+                  const match = findBestFaceMatch(det.descriptor);
+                  const label = match ? match.name : 'Unknown Person';
+                  octx.strokeStyle = match ? '#10b981' : '#ef4444';
+                  octx.lineWidth = 3;
+                  octx.strokeRect(box.x, box.y, box.width, box.height);
+                  octx.fillStyle = match ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.85)';
+                  octx.fillRect(box.x, Math.max(0, box.y - 24), Math.max(110, label.length * 9 + 16), 24);
+                  octx.fillStyle = '#ffffff';
+                  octx.font = 'bold 13px Inter, sans-serif';
+                  octx.fillText(label, box.x + 8, Math.max(16, box.y - 7));
+                  if (match) {
+                    triggerStudioAlert(`Recognized: ${match.name}`, false, match.name);
+                  } else {
+                    triggerStudioAlert('Unknown person entered', false, '');
+                  }
+                });
+              }
+            } catch (_) {}
+          }, 900);
+        } catch (err) {
+          showCamError(`Playback error (${err?.name || 'Error'}: ${err?.message || 'Could not start video'}).`);
+        }
+      }
+
+      function stopWebcam() {
+        if (camTimer) { clearInterval(camTimer); camTimer = null; }
+        if (faceTimer) { clearInterval(faceTimer); faceTimer = null; }
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+        }
+        prevFrameData = null;
+        const overlay = document.getElementById('cam-overlay');
+        if (overlay) {
+          const octx = overlay.getContext('2d');
+          octx.clearRect(0, 0, overlay.width, overlay.height);
+        }
+        setCamBanner('Status: Camera stopped (Standby). Tap Start Camera to connect.', 'info');
+        setCamStatusUI(false);
+      }
+
+      // ---------- AI Assistant Chat ----------
+      const aiHistory = [
+        { role: 'ai', text: 'നമസ്കാരം! ഞാൻ നിങ്ങളുടെ Studio AI Assistant ആണ്. Next program reminder, webcam status, vault status എന്നിവ ചോദിക്കാം — അല്ലെങ്കിൽ "Remind me to ..." എന്ന് പറഞ്ഞ് പുതിയ റിമൈൻഡർ ചേർക്കാം.' }
+      ];
+
+      function renderAiMessages() {
+        const box = document.getElementById('ai-messages');
+        if (!box) return;
+        box.innerHTML = aiHistory.map(m => {
+          const isUser = m.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${isUser ? 'bg-blue-600 text-white rounded-br-md' : 'bg-studio-card2 border border-studio-border text-slate-100 rounded-bl-md'}">${escapeHtml(m.text)}</div>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function handleAiQuery(prompt) {
+        const q = prompt.trim();
+        if (!q) return;
+        aiHistory.push({ role: 'user', text: q });
+        renderAiMessages();
+
+        const lower = q.toLowerCase();
+        let reply = '';
+
+        // Smart local commands first
+        if (lower.startsWith('remind me') || lower.includes('add quick reminder') || lower.includes('add reminder')) {
+          const minutes = lower.includes('30') ? 30 : (lower.includes('15') ? 15 : 60);
+          const cleanTitle = q.replace(/remind me( to)?/i, '').replace(/in \d+ minutes?/i, '').trim() || 'Studio Task';
+          const dt = new Date(Date.now() + minutes * 60000);
+          dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
+          reminders.push({
+            id: 'r_' + Date.now(),
+            title: cleanTitle,
+            datetime: dt.toISOString().slice(0, 16),
+            category: 'Broadcast',
+            done: false,
+            notified: false
+          });
+          saveReminders();
+          reply = `Done! Added reminder "${cleanTitle}" in ${minutes} minutes.`;
+        } else if (lower.includes('next program') || lower.includes('reminder') || lower.includes('schedule')) {
+          const pending = reminders.filter(r => !r.done).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+          if (pending.length === 0) {
+            reply = 'You have no pending reminders right now.';
+          } else {
+            const nxt = pending[0];
+            const dt = new Date(nxt.datetime);
+            reply = `Next up: "${nxt.title}" (${nxt.category}) at ${isNaN(dt) ? nxt.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}. Total pending: ${pending.length}.`;
+          }
+        } else if (lower.includes('camera') || lower.includes('webcam') || lower.includes('studio')) {
+          reply = `Studio Webcam Sentinel is currently ${camStream ? 'LIVE and monitoring' : 'on STANDBY'}. Today's log has ${camAlerts.length} entry alerts. Open the Studio Webcam tab to start or simulate an alert.`;
+        } else if (lower.includes('vault') || lower.includes('password') || lower.includes('aadhaar') || lower.includes('pan')) {
+          reply = `Your Personal Vault is currently ${vaultKey ? 'UNLOCKED' : 'LOCKED'} and protected with AES-256 encryption. For safety, I never read out passwords or ID numbers inside chat.`;
+        } else if (lower.includes('install') || lower.includes('iphone') || lower.includes('windows')) {
+          reply = 'Host this file on HTTPS. On Windows Chrome/Edge, click Install app in the address bar. On iPhone Safari, tap Share → Add to Home Screen.';
+        } else {
+          // Optional Gemini API call if user saved a key
+          const apiKey = storage.get('studio_ai_gemini_key', '');
+          if (apiKey) {
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+              });
+              const data = await res.json();
+              reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Could not parse AI response. Check your API key.';
+            } catch (e) {
+              reply = 'Could not reach the Gemini API right now. Please check your key or internet connection.';
+            }
+          } else {
+            reply = 'I understood your message! In Phase 1, I can manage reminders ("Remind me to..."), check your next program, camera status, or vault lock status. Add a Gemini API key in API Settings for full AI conversations.';
+          }
+        }
+
+        aiHistory.push({ role: 'ai', text: reply });
+        renderAiMessages();
+        if (document.getElementById('ai-tts-toggle')?.checked) {
+          speakText(reply, 'en-US');
+        }
+      }
+
+      // ---------- Dashboard Update ----------
+      function updateDashboard() {
+        const pending = reminders.filter(r => !r.done).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+        const remCount = document.getElementById('dash-rem-count');
+        const nextRem = document.getElementById('dash-next-rem');
+        if (remCount) remCount.textContent = String(pending.length);
+        if (nextRem) nextRem.textContent = pending.length ? pending[0].title : 'No upcoming tasks';
+
+        const vStatus = document.getElementById('dash-vault-status');
+        const vIcon = document.getElementById('dash-vault-icon');
+        if (vStatus) {
+          vStatus.textContent = vaultKey ? `Open (${vaultItems.length})` : 'Locked';
+          vStatus.className = `text-lg font-bold ${vaultKey ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+        if (vIcon) {
+          vIcon.setAttribute('data-lucide', vaultKey ? 'unlock' : 'lock');
+          vIcon.className = `w-4 h-4 ${vaultKey ? 'text-emerald-400' : 'text-amber-400'}`;
+        }
+
+        const cStatus = document.getElementById('dash-cam-status');
+        const cAlerts = document.getElementById('dash-cam-alerts');
+        if (cStatus) {
+          cStatus.textContent = camStream ? 'LIVE' : 'Standby';
+          cStatus.className = `text-lg font-bold ${camStream ? 'text-red-400' : 'text-slate-300'}`;
+        }
+        if (cAlerts) cAlerts.textContent = `${camAlerts.length} entry alert${camAlerts.length === 1 ? '' : 's'} logged`;
+
+        const upList = document.getElementById('dash-upcoming-list');
+        if (upList) {
+          if (pending.length === 0) {
+            upList.innerHTML = `<div class="text-sm text-slate-400 py-4 text-center">All caught up! Add a new work or program reminder.</div>`;
+          } else {
+            upList.innerHTML = pending.slice(0, 4).map(r => {
+              const dt = new Date(r.datetime);
+              const dtStr = isNaN(dt) ? r.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              return `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-studio-bg border border-studio-border/80">
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-white truncate">${escapeHtml(r.title)}</div>
+                    <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(dtStr)}</div>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0">${escapeHtml(r.category)}</span>
+                </div>`;
+            }).join('');
+          }
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Wire Events ----------
+      document.addEventListener('DOMContentLoaded', () => {
+        setupPWAMetadata();
+        updateClock();
+        setInterval(updateClock, 1000);
+        setInterval(checkDueReminders, 15000);
+
+        // Nav clicks
+        document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        document.querySelectorAll('[data-goto]').forEach(el => {
+          el.addEventListener('click', () => switchTab(el.dataset.goto));
+        });
+
+        // Modals
+        ['btn-open-install-desktop', 'btn-open-install-mobile'].forEach(id => {
+          document.getElementById(id)?.addEventListener('click', () => document.getElementById('modal-install').classList.remove('hidden'));
+        });
+        document.getElementById('btn-pwa-prompt')?.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('btn-pwa-prompt').classList.add('hidden');
+        });
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
+        });
+
+        // AI Settings Modal
+        document.getElementById('btn-ai-settings')?.addEventListener('click', () => {
+          const inp = document.getElementById('ai-api-key-input');
+          if (inp) inp.value = storage.get('studio_ai_gemini_key', '');
+          document.getElementById('modal-ai-settings').classList.remove('hidden');
+        });
+        document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
+          const val = document.getElementById('ai-api-key-input').value.trim();
+          storage.set('studio_ai_gemini_key', val);
+          document.getElementById('modal-ai-settings').classList.add('hidden');
+          showToast(val ? 'Gemini API key saved locally' : 'Key cleared (local mode)', 'ok');
+        });
+        document.getElementById('btn-clear-ai-key')?.addEventListener('click', () => {
+          storage.remove('studio_ai_gemini_key');
+          document.getElementById('ai-api-key-input').value = '';
+          showToast('API key removed', 'info');
+        });
+
+        // AI Form & Mic
+        document.getElementById('ai-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('ai-input');
+          const txt = inp.value;
+          inp.value = '';
+          handleAiQuery(txt);
+        });
+        document.querySelectorAll('.ai-chip').forEach(ch => {
+          ch.addEventListener('click', () => handleAiQuery(ch.dataset.prompt));
+        });
+        document.getElementById('btn-ai-mic')?.addEventListener('click', () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            showToast('Voice input not supported in this browser.', 'warn');
+            return;
+          }
+          try {
+            const rec = new SR();
+            rec.lang = 'en-US';
+            rec.onstart = () => showToast('Listening...', 'info');
+            rec.onresult = (ev) => {
+              const t = ev.results?.[0]?.[0]?.transcript || '';
+              if (t) handleAiQuery(t);
+            };
+            rec.onerror = () => showToast('Microphone blocked or unavailable.', 'warn');
+            rec.start();
+          } catch (_) {
+            showToast('Could not start voice recognition.', 'warn');
+          }
+        });
+
+        // Reminders
+        const dtInp = document.getElementById('rem-datetime');
+        if (dtInp) {
+          const d = new Date(Date.now() + 3600000);
+          d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+          dtInp.value = d.toISOString().slice(0, 16);
+        }
+        document.getElementById('rem-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('rem-title').value.trim();
+          const datetime = document.getElementById('rem-datetime').value;
+          const category = document.getElementById('rem-cat').value;
+          if (!title || !datetime) return;
+          reminders.push({ id: 'r_' + Date.now(), title, datetime, category, done: false, notified: false });
+          document.getElementById('rem-title').value = '';
+          saveReminders();
+          showToast('Reminder added', 'ok');
+        });
+        document.querySelectorAll('.rem-filter').forEach(btn => {
+          btn.addEventListener('click', () => {
+            remFilter = btn.dataset.filter;
+            document.querySelectorAll('.rem-filter').forEach(b => {
+              const on = b.dataset.filter === remFilter;
+              b.className = `rem-filter px-3 py-1.5 rounded-xl text-xs font-medium border ${on ? 'bg-blue-600/20 text-blue-300 border-blue-500/30' : 'bg-studio-card text-slate-300 border-studio-border'}`;
+            });
+            renderReminders();
+          });
+        });
+        document.getElementById('rem-list')?.addEventListener('click', (e) => {
+          const tog = e.target.closest('.rem-toggle');
+          const del = e.target.closest('.rem-delete');
+          if (tog) {
+            const item = reminders.find(r => r.id === tog.dataset.id);
+            if (item) { item.done = !item.done; saveReminders(); }
+          } else if (del) {
+            reminders = reminders.filter(r => r.id !== del.dataset.id);
+            saveReminders();
+            showToast('Reminder removed', 'info');
+          }
+        });
+
+        // Vault Events
+        document.getElementById('vault-pin-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('vault-pin-error');
+          errEl.classList.add('hidden');
+          const pin = document.getElementById('vault-pin-input').value;
+          const confirmPin = document.getElementById('vault-pin-confirm').value;
+          const meta = storage.get(VAULT_META_KEY, null);
+
+          if (!window.crypto || !crypto.subtle) {
+            errEl.textContent = 'Web Crypto requires HTTPS or localhost.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (!meta) {
+            if (pin !== confirmPin) {
+              errEl.textContent = 'PINs do not match.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const key = await deriveAesKey(pin, salt);
+            const check = await encryptJson({ ok: true }, key);
+            storage.set(VAULT_META_KEY, { salt: bufToB64(salt), check });
+            vaultKey = key;
+            vaultItems = [];
+            await saveVaultEncrypted();
+            document.getElementById('vault-pin-input').value = '';
+            document.getElementById('vault-pin-confirm').value = '';
+            showToast('Encrypted vault created!', 'ok');
+            refreshVaultUI();
+          } else {
+            try {
+              const key = await deriveAesKey(pin, b64ToBuf(meta.salt));
+              await decryptJson(meta.check, key);
+              vaultKey = key;
+              const encData = storage.get(VAULT_DATA_KEY, null);
+              vaultItems = encData ? await decryptJson(encData, key) : [];
+              document.getElementById('vault-pin-input').value = '';
+              showToast('Vault unlocked', 'ok');
+              refreshVaultUI();
+            } catch (_) {
+              errEl.textContent = 'Incorrect Master PIN. Try again.';
+              errEl.classList.remove('hidden');
+            }
+          }
+        });
+
+        document.getElementById('btn-vault-lock')?.addEventListener('click', () => {
+          vaultKey = null;
+          vaultItems = [];
+          vaultRevealedIds.clear();
+          refreshVaultUI();
+          showToast('Vault locked', 'info');
+        });
+        document.getElementById('btn-vault-reset')?.addEventListener('click', () => {
+          storage.remove(VAULT_META_KEY);
+          storage.remove(VAULT_DATA_KEY);
+          vaultKey = null;
+          vaultItems = [];
+          vaultRevealedIds.clear();
+          refreshVaultUI();
+          showToast('Vault reset complete', 'warn');
+        });
+        document.getElementById('btn-vault-export')?.addEventListener('click', () => {
+          const backup = { meta: storage.get(VAULT_META_KEY), data: storage.get(VAULT_DATA_KEY) };
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'studio-ai-vault-encrypted-backup.json';
+          a.click();
+          showToast('Encrypted backup downloaded', 'ok');
+        });
+        document.getElementById('vault-add-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const category = document.getElementById('vault-cat').value;
+          const title = document.getElementById('vault-title').value.trim();
+          const identifier = document.getElementById('vault-identifier').value.trim();
+          const secret = document.getElementById('vault-secret').value;
+          if (!title || !secret) return;
+          vaultItems.unshift({ id: 'v_' + Date.now(), category, title, identifier, secret });
+          await saveVaultEncrypted();
+          document.getElementById('vault-title').value = '';
+          document.getElementById('vault-identifier').value = '';
+          document.getElementById('vault-secret').value = '';
+          renderVaultItems();
+          updateDashboard();
+          showToast('Encrypted & saved to vault', 'ok');
+        });
+        document.getElementById('btn-vault-demo')?.addEventListener('click', async () => {
+          if (!vaultKey) return;
+          const demos = [
+            { id: 'v_d1_' + Date.now(), category: 'ID Card', title: 'Sample Aadhaar Card', identifier: 'XXXX-XXXX-0000 (Demo)', secret: '0000 0000 0000' },
+            { id: 'v_d2_' + Date.now(), category: 'Financial', title: 'Sample PAN Card', identifier: 'ABCDE0000F (Demo)', secret: 'ABCDE0000F' },
+            { id: 'v_d3_' + Date.now(), category: 'Password', title: 'Sample Studio Login', identifier: 'demo@studio.local', secret: 'DemoPass#2026' }
+          ];
+          vaultItems = [...demos, ...vaultItems];
+          await saveVaultEncrypted();
+          renderVaultItems();
+          updateDashboard();
+          showToast('Demo entries added', 'ok');
+        });
+        document.getElementById('vault-search')?.addEventListener('input', renderVaultItems);
+        document.querySelectorAll('.vault-filter').forEach(btn => {
+          btn.addEventListener('click', () => {
+            vaultFilterCat = btn.dataset.cat;
+            document.querySelectorAll('.vault-filter').forEach(b => {
+              const on = b.dataset.cat === vaultFilterCat;
+              b.className = `vault-filter px-3 py-1.5 rounded-xl text-xs font-medium border shrink-0 ${on ? 'bg-blue-600/20 text-blue-300 border-blue-500/30' : 'bg-studio-card text-slate-300 border-studio-border'}`;
+            });
+            renderVaultItems();
+          });
+        });
+        document.getElementById('vault-items-list')?.addEventListener('click', async (e) => {
+          const rev = e.target.closest('.vault-reveal');
+          const cpy = e.target.closest('.vault-copy');
+          const del = e.target.closest('.vault-del');
+          if (rev) {
+            const id = rev.dataset.id;
+            if (vaultRevealedIds.has(id)) vaultRevealedIds.delete(id); else vaultRevealedIds.add(id);
+            renderVaultItems();
+          } else if (cpy) {
+            const item = vaultItems.find(x => x.id === cpy.dataset.id);
+            if (item) copyText(item.secret);
+          } else if (del) {
+            vaultItems = vaultItems.filter(x => x.id !== del.dataset.id);
+            await saveVaultEncrypted();
+            renderVaultItems();
+            updateDashboard();
+            showToast('Vault item deleted', 'info');
+          }
+        });
+
+        // Webcam & Face Recognition Events
+        document.getElementById('btn-cam-start')?.addEventListener('click', startWebcam);
+        document.getElementById('btn-cam-stop')?.addEventListener('click', () => { stopWebcam(); showToast('Camera stopped', 'info'); });
+        document.getElementById('btn-dash-cam-connect')?.addEventListener('click', () => {
+          if (camStream) {
+            stopWebcam();
+            showToast('Camera stopped', 'info');
+          } else {
+            switchTab('camera');
+            startWebcam();
+          }
+        });
+        document.getElementById('btn-cam-flip')?.addEventListener('click', () => {
+          currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+          const lbl = document.getElementById('cam-facing-label');
+          if (lbl) lbl.textContent = currentFacingMode === 'user' ? 'Front' : 'Rear';
+          const sel = document.getElementById('cam-device-select');
+          if (sel) sel.value = '';
+          if (camStream) startWebcam();
+        });
+        document.getElementById('btn-cam-refresh-list')?.addEventListener('click', async () => {
+          await populateCameraDevices();
+          showToast('Camera list refreshed', 'info');
+        });
+        document.getElementById('cam-device-select')?.addEventListener('change', () => {
+          if (camStream) startWebcam();
+        });
+        document.getElementById('btn-cam-sim')?.addEventListener('click', () => triggerStudioAlert('Simulated room entry', true, ''));
+        document.getElementById('btn-cam-test-voice')?.addEventListener('click', () => {
+          const msg = getAnnouncementForPerson('');
+          const lang = document.getElementById('cam-voice-lang')?.value || 'ml-IN';
+          speakText(msg, lang);
+          showToast('Playing test voice alert', 'info');
+        });
+        document.getElementById('btn-load-face-models')?.addEventListener('click', loadFaceModels);
+        document.getElementById('btn-face-capture')?.addEventListener('click', () => {
+          const video = document.getElementById('cam-video');
+          if (!camStream || !video || video.readyState < 2) {
+            showToast('Start the camera first to capture a live face.', 'warn');
+            return;
+          }
+          enrollFaceFromElement(video, document.getElementById('face-name-input')?.value);
+        });
+        document.getElementById('face-photo-upload')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const nameVal = document.getElementById('face-name-input')?.value?.trim() || file.name.replace(/\.[^.]+$/, '');
+          const img = new Image();
+          img.onload = () => {
+            enrollFaceFromElement(img, nameVal);
+            URL.revokeObjectURL(img.src);
+          };
+          img.src = URL.createObjectURL(file);
+          e.target.value = '';
+        });
+        document.getElementById('known-faces-list')?.addEventListener('click', (e) => {
+          const del = e.target.closest('.face-del-btn');
+          const test = e.target.closest('.face-test-btn');
+          if (del) {
+            knownFaces = knownFaces.filter(f => f.id !== del.dataset.id);
+            saveKnownFaces();
+            showToast('Saved face removed', 'info');
+          } else if (test) {
+            triggerStudioAlert(`Test recognized: ${test.dataset.name}`, true, test.dataset.name);
+          }
+        });
+        document.getElementById('cam-sensitivity')?.addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          const lbl = v <= 8 ? 'High' : v <= 18 ? 'Medium' : 'Low';
+          document.getElementById('cam-sens-label').textContent = `${lbl} (${v}%)`;
+        });
+        document.getElementById('cam-cooldown')?.addEventListener('input', (e) => {
+          document.getElementById('cam-cool-label').textContent = `${e.target.value}s`;
+        });
+        document.getElementById('cam-voice-lang')?.addEventListener('change', (e) => {
+          const msgInp = document.getElementById('cam-voice-msg');
+          if (!msgInp) return;
+          if (e.target.value === 'ml-IN') {
+            msgInp.value = 'ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു';
+          } else {
+            msgInp.value = 'Someone has entered the room';
+          }
+        });
+        document.getElementById('btn-cam-clear-log')?.addEventListener('click', () => {
+          camAlerts = [];
+          storage.set('studio_ai_cam_logs', camAlerts);
+          renderCamLogs();
+          updateDashboard();
+          showToast('Activity log cleared', 'info');
+        });
+
+        // Initial render
+        renderAiMessages();
+        renderReminders();
+        renderCamLogs();
+        renderKnownFaces();
+        populateCameraDevices();
+        refreshVaultUI();
+        switchTab('dashboard');
+      });
+    })();
+  </script>
+</body>
+</html>
