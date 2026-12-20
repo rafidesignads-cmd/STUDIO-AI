@@ -18,6 +18,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.3/dist/face-api.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -101,7 +102,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.9</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.0</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -145,10 +146,7 @@
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
         <span>Update App</span>
       </button>
-      <button id="btn-open-install-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-medium transition">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-        <span>Install on PC / iPhone</span>
-      </button>
+
     </div>
   </aside>
 
@@ -161,7 +159,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.9</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.0</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -170,10 +168,7 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Update</span>
         </button>
-        <button id="btn-open-install-mobile" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 text-xs font-medium">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Install</span>
-        </button>
+
       </div>
     </header>
 
@@ -292,28 +287,71 @@
           </div>
         </div>
 
-        <!-- Dashboard Direct Camera Connect Strip -->
-        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="scan-face" class="w-5 h-5 text-cyan-400"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="font-semibold text-sm flex items-center gap-2">
-                <span>Live Room Camera &amp; Face Alert</span>
-                <span id="dash-cam-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-studio-border">OFFLINE</span>
+        <!-- Dashboard Live Camera Preview & Alert Hub (PC <-> iPhone) -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-studio-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="scan-face" class="w-4 h-4 text-cyan-400"></i>
               </div>
-              <p class="text-xs text-slate-400 truncate">Connect PC webcam or phone camera to announce who enters the room by voice.</p>
+              <div class="min-w-0">
+                <div class="font-semibold text-sm flex items-center gap-2 flex-wrap">
+                  <span>Live Room Camera Preview</span>
+                  <span id="dash-cam-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-studio-border">OFFLINE</span>
+                  <span id="dash-stream-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-studio-border">STREAM OFF</span>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">PC ക്യാമറ ലൈവ് പ്രിവ്യൂ ഇവിടെ കാണാം; ആരെങ്കിലും വന്നാൽ വോയിസ് + ടെക്സ്റ്റ് അലർട്ട് ലഭിക്കും.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button id="btn-dash-cam-connect" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                <span>Start PC Camera</span>
+              </button>
+              <button id="btn-dash-watch-remote" class="px-3 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                <span>Watch PC Live</span>
+              </button>
+              <button data-goto="camera" class="px-3 py-1.5 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium transition">
+                Settings →
+              </button>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <button id="btn-dash-cam-connect" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium flex items-center gap-1.5 transition">
-              <i data-lucide="video" class="w-3.5 h-3.5"></i>
-              <span>Connect Camera</span>
-            </button>
-            <button data-goto="camera" class="px-3.5 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium transition">
-              Open Monitor →
-            </button>
+
+          <!-- Live Alert Highlight Banner on Dashboard -->
+          <div id="dash-live-alert-banner" class="hidden px-4 py-2.5 bg-red-600/90 text-white text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 pulse-ring"></i>
+            <span id="dash-live-alert-text" class="flex-1">ദേ, റൂമിലേക്ക് ഒരാൾ വന്നിരിക്കുന്നു</span>
+            <span id="dash-live-alert-time" class="font-mono text-[10px] opacity-90"></span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
+            <!-- Live Preview Video Stage -->
+            <div class="lg:col-span-2 relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
+              <video id="dash-preview-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover hidden"></video>
+              <div id="dash-preview-placeholder" class="text-center p-5 space-y-2">
+                <i data-lucide="video-off" class="w-8 h-8 text-slate-600 mx-auto"></i>
+                <div class="text-xs font-medium text-slate-300">No Live Feed Yet</div>
+                <p class="text-[11px] text-slate-500 max-w-xs mx-auto">On <strong>PC</strong> tap <strong>Start PC Camera</strong>. On <strong>iPhone</strong> enter the same Channel ID below &amp; tap <strong>Watch PC Live</strong>.</p>
+              </div>
+            </div>
+
+            <!-- Channel Connect + Latest Alerts Sidebar -->
+            <div class="p-4 border-t lg:border-t-0 lg:border-l border-studio-border/80 flex flex-col justify-between gap-3 bg-studio-bg/40">
+              <div class="space-y-2">
+                <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">PC ↔ iPhone Channel ID</label>
+                <div class="flex gap-1.5">
+                  <input id="dash-sync-channel" type="text" placeholder="e.g. rafi-studio-9482" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+                  <button id="btn-dash-sync-save" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium shrink-0">Save</button>
+                </div>
+                <div class="text-[10px] text-slate-400">Status: <span id="dash-sync-state" class="font-semibold text-slate-300">Not connected</span></div>
+              </div>
+
+              <div class="space-y-2 flex-1 min-h-0">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Recent Room Alerts</div>
+                <div id="dash-recent-alerts" class="space-y-1.5 text-xs max-h-36 overflow-y-auto scrollbar-thin"></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -661,7 +699,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.9)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.0)</span>
               </div>
             </div>
 
@@ -1527,6 +1565,144 @@
       }
 
       let syncSource = null;
+      let peerHost = null;
+      let peerViewer = null;
+      let activeRemoteCall = null;
+      let activeMediaCalls = [];
+
+      function getSharedChannel() {
+        return (storage.get('studio_ai_sync_channel', '') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      function setStreamPill(text, style = 'idle') {
+        const pill = document.getElementById('dash-stream-pill');
+        if (!pill) return;
+        const map = {
+          idle: 'bg-slate-800 text-slate-400 border-studio-border',
+          wait: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+          live: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+          err: 'bg-red-500/20 text-red-300 border-red-500/30'
+        };
+        pill.className = `text-[10px] px-2 py-0.5 rounded-full border ${map[style] || map.idle}`;
+        pill.textContent = text;
+      }
+
+      function showDashPreviewStream(stream) {
+        const v = document.getElementById('dash-preview-video');
+        const ph = document.getElementById('dash-preview-placeholder');
+        if (!v) return;
+        if (stream) {
+          v.setAttribute('playsinline', '');
+          v.setAttribute('webkit-playsinline', '');
+          v.muted = true;
+          v.srcObject = stream;
+          v.classList.remove('hidden');
+          if (ph) ph.classList.add('hidden');
+          v.play().catch(() => {});
+        } else {
+          v.srcObject = null;
+          v.classList.add('hidden');
+          if (ph) ph.classList.remove('hidden');
+        }
+      }
+
+      function showDashAlertBanner(msg) {
+        const banner = document.getElementById('dash-live-alert-banner');
+        const txt = document.getElementById('dash-live-alert-text');
+        const tm = document.getElementById('dash-live-alert-time');
+        if (!banner || !txt) return;
+        txt.textContent = msg;
+        if (tm) tm.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 6000);
+      }
+
+      function startPeerBroadcastHost() {
+        stopPeerBroadcastHost();
+        const ch = getSharedChannel();
+        if (!ch || !camStream || typeof window.Peer === 'undefined') return;
+        try {
+          const hostId = `studioai-cam-${ch}`;
+          peerHost = new window.Peer(hostId);
+          peerHost.on('open', () => {
+            setStreamPill('BROADCASTING', 'live');
+          });
+          peerHost.on('connection', (conn) => {
+            conn.on('data', (d) => {
+              if (d === 'WATCH' && camStream && peerHost) {
+                try {
+                  const call = peerHost.call(conn.peer, camStream);
+                  if (call) activeMediaCalls.push(call);
+                } catch (_) {}
+              }
+            });
+          });
+          peerHost.on('error', () => {
+            setStreamPill('STREAM RETRY', 'wait');
+          });
+        } catch (_) {}
+      }
+
+      function stopPeerBroadcastHost() {
+        activeMediaCalls.forEach(c => { try { c.close(); } catch (_) {} });
+        activeMediaCalls = [];
+        if (peerHost) { try { peerHost.destroy(); } catch (_) {} peerHost = null; }
+        if (!activeRemoteCall) setStreamPill('STREAM OFF', 'idle');
+      }
+
+      function watchRemotePcCamera() {
+        const ch = getSharedChannel();
+        if (!ch) {
+          showToast('ആദ്യം ഒരു Channel ID നൽകി Save ചെയ്യൂ.', 'warn');
+          return;
+        }
+        if (typeof window.Peer === 'undefined') {
+          showToast('Streaming library loading... 2 സെക്കൻഡ് കഴിഞ്ഞ് വീണ്ടും ടാപ്പ് ചെയ്യൂ.', 'warn');
+          return;
+        }
+        stopRemoteViewer();
+        setStreamPill('CONNECTING...', 'wait');
+        try {
+          peerViewer = new window.Peer();
+          peerViewer.on('open', () => {
+            const targetId = `studioai-cam-${ch}`;
+            const conn = peerViewer.connect(targetId);
+            conn.on('open', () => {
+              conn.send('WATCH');
+            });
+            conn.on('error', () => {
+              setStreamPill('PC OFFLINE', 'err');
+              showToast('PC ക്യാമറ കണ്ടെത്താൻ കഴിഞ്ഞില്ല — PC-യിൽ Start Camera & same Channel ID ഉറപ്പാക്കുക.', 'warn');
+            });
+          });
+          peerViewer.on('call', (call) => {
+            call.answer();
+            activeRemoteCall = call;
+            call.on('stream', (remoteStream) => {
+              showDashPreviewStream(remoteStream);
+              setStreamPill('WATCHING PC LIVE', 'live');
+              showToast('PC ലൈവ് ക്യാമറ കണക്റ്റായി!', 'ok');
+            });
+            call.on('close', () => {
+              stopRemoteViewer();
+            });
+          });
+          peerViewer.on('error', () => {
+            setStreamPill('PC OFFLINE', 'err');
+          });
+        } catch (_) {
+          setStreamPill('STREAM ERR', 'err');
+        }
+      }
+
+      function stopRemoteViewer() {
+        if (activeRemoteCall) { try { activeRemoteCall.close(); } catch (_) {} activeRemoteCall = null; }
+        if (peerViewer) { try { peerViewer.destroy(); } catch (_) {} peerViewer = null; }
+        if (!camStream) showDashPreviewStream(null);
+        setStreamPill('STREAM OFF', 'idle');
+      }
+
+      
       function sendRemoteAlert(msg) {
         const ch = (storage.get('studio_ai_sync_channel', '') || '').trim();
         const sendOn = document.getElementById('cam-sync-send')?.checked;
@@ -1547,6 +1723,7 @@
         const dot = document.getElementById('sync-status-dot');
         if (!ch) {
           if (dot) { dot.textContent = 'OFF'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400'; }
+          const ds = document.getElementById('dash-sync-state'); if (ds) { ds.textContent = 'Not connected'; ds.className = 'font-semibold text-slate-400'; }
           return;
         }
         if (!listenOn) {
@@ -1557,6 +1734,7 @@
           syncSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(ch)}/sse`);
           syncSource.onopen = () => {
             if (dot) { dot.textContent = 'LIVE SYNC'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300'; }
+            const ds = document.getElementById('dash-sync-state'); if (ds) { ds.textContent = `Connected (${ch})`; ds.className = 'font-semibold text-emerald-400'; }
           };
           syncSource.onmessage = (ev) => {
             try {
@@ -1570,6 +1748,7 @@
               storage.set('studio_ai_cam_logs', camAlerts);
               renderCamLogs();
               updateDashboard();
+              showDashAlertBanner(txt);
               showToast(`📱 ${txt}`, 'warn');
               playAlertChime();
               if (document.getElementById('cam-voice-enabled')?.checked) {
@@ -1607,6 +1786,7 @@
           overlay.classList.remove('hidden');
           setTimeout(() => overlay.classList.add('hidden'), 4500);
         }
+        showDashAlertBanner(msg);
         showToast(msg, personName ? 'ok' : 'err');
         playAlertChime();
         sendRemoteAlert(msg);
@@ -1767,11 +1947,15 @@
         const savedCh = storage.get('studio_ai_sync_channel', '') || '';
         const chInp = document.getElementById('cam-sync-channel');
         if (chInp && savedCh) chInp.value = savedCh;
+        const dChInp = document.getElementById('dash-sync-channel');
+        if (dChInp && savedCh) dChInp.value = savedCh;
         connectRemoteAlertListener();
           const track = camStream.getVideoTracks()[0];
           const settings = track?.getSettings ? track.getSettings() : {};
           const resTxt = (settings.width && settings.height) ? `${settings.width}x${settings.height}` : 'active';
           setCamBanner(`SUCCESS: Camera connected (${track?.label || currentFacingMode}, ${resTxt})`, 'ok');
+          showDashPreviewStream(camStream);
+          startPeerBroadcastHost();
           showToast('Camera connected & monitoring started', 'ok');
 
           // Motion detection loop
@@ -1872,6 +2056,8 @@
             if (octx) octx.clearRect(0, 0, overlay.width, overlay.height);
           }
         } catch (_) {}
+        stopPeerBroadcastHost();
+        showDashPreviewStream(null);
         setCamBanner('Status: Camera stopped (Standby). Tap Start Camera to connect.', 'info');
         setCamStatusUI(false);
       }
@@ -2527,6 +2713,19 @@
             }).join('');
           }
         }
+        const dashRecent = document.getElementById('dash-recent-alerts');
+        if (dashRecent) {
+          if (camAlerts.length === 0) {
+            dashRecent.innerHTML = `<div class="text-slate-500 py-3 text-center">No alerts yet</div>`;
+          } else {
+            dashRecent.innerHTML = camAlerts.slice(0, 4).map(a => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border/80">
+                <span class="truncate text-slate-200 text-[11px]">${escapeHtml(a.label)}</span>
+                <span class="font-mono text-[9px] text-slate-400 shrink-0">${escapeHtml(a.time)}</span>
+              </div>
+            `).join('');
+          }
+        }
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2893,13 +3092,20 @@
           const lbl = v <= 6 ? 'High' : v <= 14 ? 'Medium' : 'Low';
           document.getElementById('cam-sens-label').textContent = `${lbl} (${v}%)`;
         });
-        document.getElementById('btn-sync-save')?.addEventListener('click', () => {
-          const ch = (document.getElementById('cam-sync-channel')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        const saveSharedChannel = (raw) => {
+          const ch = (raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
           storage.set('studio_ai_sync_channel', ch);
-          document.getElementById('cam-sync-channel').value = ch;
+          const a = document.getElementById('cam-sync-channel');
+          const b = document.getElementById('dash-sync-channel');
+          if (a) a.value = ch;
+          if (b) b.value = ch;
           connectRemoteAlertListener();
-          showToast(ch ? `Remote Sync connected: ${ch}` : 'Remote Sync turned off', ch ? 'ok' : 'info');
-        });
+          if (camStream && ch) startPeerBroadcastHost();
+          showToast(ch ? `Channel connected: ${ch}` : 'Channel turned off', ch ? 'ok' : 'info');
+        };
+        document.getElementById('btn-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('cam-sync-channel')?.value));
+        document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('dash-sync-channel')?.value));
+        document.getElementById('btn-dash-watch-remote')?.addEventListener('click', watchRemotePcCamera);
         document.getElementById('cam-sync-listen')?.addEventListener('change', connectRemoteAlertListener);
         document.getElementById('cam-cooldown')?.addEventListener('input', (e) => {
           document.getElementById('cam-cool-label').textContent = `${e.target.value}s`;
