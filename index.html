@@ -100,7 +100,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.5</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.6</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -160,7 +160,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.5</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.6</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -321,44 +321,57 @@
       <section id="tab-assistant" class="tab-panel hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold tracking-tight">AI Assistant</h2>
-            <p class="text-sm text-slate-400 mt-0.5">വോയിസ് അല്ലെങ്കിൽ ടെക്സ്റ്റ് വഴി റിമൈൻഡറുകൾ, ക്യാമറ സ്റ്റാറ്റസ്, വാളറ്റ് എന്നിവ നിയന്ത്രിക്കാം.</p>
+            <h2 class="text-2xl font-bold tracking-tight">Gemini AI അസിസ്റ്റന്റ്</h2>
+            <p class="text-sm text-slate-400 mt-0.5">മലയാളത്തിൽ സംസാരിക്കാനും ടൈപ്പ് ചെയ്യാനും ജെമിനി എഐ കണക്ട് ചെയ്തിട്ടുണ്ട്.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-xs cursor-pointer">
-              <input type="checkbox" id="ai-tts-toggle" checked class="accent-blue-500 rounded" />
-              <span>Voice Reply</span>
+            <select id="ai-lang-select" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500">
+              <option value="ml-IN" selected>മലയാളം (ML)</option>
+              <option value="en-US">English (EN)</option>
+            </select>
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card border border-studio-border text-xs cursor-pointer">
+              <input type="checkbox" id="ai-tts-toggle" checked class="accent-purple-500 rounded" />
+              <span>വോയിസ് മറുപടി</span>
             </label>
-            <button id="btn-ai-settings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card hover:bg-studio-card2 border border-studio-border text-xs font-medium transition">
-              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-              <span>API Settings</span>
+            <button id="btn-ai-settings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/35 text-purple-200 text-xs font-medium transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <span>Gemini API</span>
             </button>
           </div>
         </div>
 
-        <!-- Quick Prompts -->
+        <!-- Gemini API Status Strip -->
+        <div id="ai-api-status-bar" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span id="ai-api-status-text">Gemini API കീ ഇതുവരെ ചേർത്തിട്ടില്ല — സ്മാർട്ട് ലോക്കൽ കമാൻഡുകൾ പ്രവർത്തിക്കും.</span>
+          </div>
+          <button id="btn-ai-open-key-bar" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-100 font-medium shrink-0 transition">API കീ ചേർക്കൂ</button>
+        </div>
+
+        <!-- Quick Prompts (Malayalam) -->
         <div class="flex flex-wrap gap-2">
-          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="What is my next program reminder?">Next program?</button>
-          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Show studio webcam status">Camera status</button>
-          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Remind me to check news script in 30 minutes">Add quick reminder</button>
-          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="Is my personal vault locked?">Vault status</button>
-          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-300 transition" data-prompt="How do I install this app on iPhone and Windows?">Install guide</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-200 transition" data-prompt="അടുത്ത പ്രോഗ്രാം റിമൈൻഡർ എന്താണ്?">അടുത്ത പ്രോഗ്രാം?</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-200 transition" data-prompt="സ്റ്റുഡിയോ ക്യാമറ സ്റ്റാറ്റസ് പറയൂ">ക്യാമറ സ്റ്റാറ്റസ്</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-200 transition" data-prompt="30 മിനിറ്റിനുള്ളിൽ ന്യൂസ് സ്ക്രിപ്റ്റ് ചെക്ക് ചെയ്യാൻ ഓർമ്മിപ്പിക്കുക">റിമൈൻഡർ ചേർക്കുക</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-200 transition" data-prompt="എന്റെ പേഴ്സണൽ വാൾട്ട് ലോക്ക് ആണോ?">വാൾട്ട് സ്റ്റാറ്റസ്</button>
+          <button class="ai-chip px-3 py-1.5 rounded-full text-xs bg-studio-card hover:bg-studio-card2 border border-studio-border text-slate-200 transition" data-prompt="iPhone-ലും PC-യിലും ആപ്പ് എങ്ങനെ ഇൻസ്റ്റാൾ ചെയ്യാം?">ഇൻസ്റ്റാൾ ഗൈഡ്</button>
         </div>
 
         <!-- Chat Box -->
-        <div class="bg-studio-card border border-studio-border rounded-2xl flex flex-col h-[58vh] min-h-[380px] overflow-hidden">
+        <div class="bg-studio-card border border-studio-border rounded-2xl flex flex-col h-[56vh] min-h-[370px] overflow-hidden">
           <div id="ai-messages" class="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin"></div>
           <form id="ai-form" class="p-3 border-t border-studio-border bg-studio-bg/60 flex items-center gap-2">
-            <button type="button" id="btn-ai-mic" title="Voice input" class="w-10 h-10 rounded-xl bg-studio-card2 hover:bg-blue-600/25 border border-studio-border flex items-center justify-center text-slate-300 hover:text-blue-300 shrink-0 transition">
+            <button type="button" id="btn-ai-mic" title="മലയാളത്തിൽ സംസാരിക്കൂ" class="w-10 h-10 rounded-xl bg-studio-card2 hover:bg-purple-600/25 border border-studio-border flex items-center justify-center text-slate-300 hover:text-purple-300 shrink-0 transition">
               <i data-lucide="mic" class="w-4 h-4"></i>
             </button>
-            <input id="ai-input" type="text" placeholder="Ask anything or type a command (e.g. 'Remind me...')" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
-            <button type="submit" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-white shrink-0 transition">
+            <input id="ai-input" type="text" placeholder="മലയാളത്തിൽ എന്തെങ്കിലും ചോദിക്കൂ..." class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
+            <button type="submit" class="w-10 h-10 rounded-xl bg-purple-600 hover:bg-purple-500 flex items-center justify-center text-white shrink-0 transition">
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
           </form>
         </div>
-        <p class="text-[11px] text-slate-500">Phase 1 uses built-in local commands. For full conversational AI replies, add your own Gemini API key in <strong>API Settings</strong> (kept only in your browser).</p>
+        <p class="text-[11px] text-slate-500">സുരക്ഷ: നിങ്ങളുടെ Gemini API കീ ഒരിക്കലും public GitHub കോഡിൽ ഇടരുത്—<strong>Gemini API</strong> ബട്ടണിൽ പേസ്റ്റ് ചെയ്താൽ അത് നിങ്ങളുടെ ഫോണിൽ/PC-യിൽ മാത്രം സുരക്ഷിതമായി സേവ് ആകും.</p>
       </section>
 
       <!-- TAB 3: PERSONAL VAULT -->
@@ -643,7 +656,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.5)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.6)</span>
               </div>
             </div>
 
@@ -791,17 +804,27 @@
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-          AI Settings (Optional Phase 2)
+          Gemini AI API സെറ്റിംഗ്സ്
         </h3>
         <button data-close-modal="modal-ai-settings" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-xs text-slate-400">Without an API key, Studio AI runs smart local commands (reminders, camera status, vault status, install guide). To enable full AI chat replies directly, paste a Gemini API key below (stored only in your browser).</p>
-      <div class="space-y-2">
-        <label class="text-xs text-slate-300 font-medium block">Gemini API Key (optional)</label>
-        <input id="ai-api-key-input" type="password" placeholder="AIza..." class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+      <p class="text-xs text-slate-400 leading-relaxed"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-purple-400 underline">Google AI Studio</a>-ൽ നിന്ന് നിങ്ങളുടെ സൗജന്യ <strong>Gemini API Key</strong> കോപ്പി ചെയ്ത് താഴെ പേസ്റ്റ് ചെയ്യുക. ഈ കീ നിങ്ങളുടെ ഡിവൈസിൽ (browser localStorage) മാത്രമേ സേവ് ആകൂ—GitHub-ൽ പബ്ലിക് ആകില്ല.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-300 font-medium block mb-1">Gemini API Key</label>
+          <input id="ai-api-key-input" type="password" placeholder="AIza..." class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Model</label>
+          <select id="ai-model-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / New Keys)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy)</option>
+          </select>
+        </div>
       </div>
       <div class="flex gap-2">
-        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium">Save</button>
+        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium">സേവ് ചെയ്യുക</button>
         <button id="btn-clear-ai-key" class="px-4 py-2.5 rounded-xl bg-studio-card2 hover:bg-red-500/20 text-red-300 text-sm font-medium border border-studio-border">Clear</button>
       </div>
     </div>
@@ -1665,10 +1688,30 @@
         setCamStatusUI(false);
       }
 
-      // ---------- AI Assistant Chat ----------
+      // ---------- AI Assistant Chat (Malayalam + Gemini API) ----------
       const aiHistory = [
-        { role: 'ai', text: 'നമസ്കാരം! ഞാൻ നിങ്ങളുടെ Studio AI Assistant ആണ്. Next program reminder, webcam status, vault status എന്നിവ ചോദിക്കാം — അല്ലെങ്കിൽ "Remind me to ..." എന്ന് പറഞ്ഞ് പുതിയ റിമൈൻഡർ ചേർക്കാം.' }
+        { role: 'ai', text: 'നമസ്കാരം! ഞാൻ നിങ്ങളുടെ Studio AI (Gemini) അസിസ്റ്റന്റ് ആണ്. മലയാളത്തിൽ എന്ത് വേണമെങ്കിലും ചോദിക്കാം—റിമൈൻഡർ ചേർക്കാനോ, അടുത്ത പ്രോഗ്രാം അറിയാനോ, ക്യാമറ/വാൾട്ട് സ്റ്റാറ്റസ് പരിശോധിക്കാനോ സഹായിക്കാം.' }
       ];
+
+      function updateAiApiBanner() {
+        const key = (storage.get('studio_ai_gemini_key', '') || '').trim();
+        const model = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
+        const bar = document.getElementById('ai-api-status-bar');
+        const txt = document.getElementById('ai-api-status-text');
+        const btn = document.getElementById('btn-ai-open-key-bar');
+        if (!bar || !txt || !btn) return;
+        if (key) {
+          bar.className = 'bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-200';
+          txt.textContent = `Gemini AI കണക്റ്റഡ് ആണ് (${model}) — മലയാളം മറുപടികൾ സജീവം.`;
+          btn.textContent = 'കീ മാറ്റുക';
+          btn.className = 'px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 font-medium shrink-0 transition';
+        } else {
+          bar.className = 'bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200';
+          txt.textContent = 'Gemini API കീ ഇതുവരെ ചേർത്തിട്ടില്ല — സ്മാർട്ട് ലോക്കൽ കമാൻഡുകൾ പ്രവർത്തിക്കും.';
+          btn.textContent = 'API കീ ചേർക്കൂ';
+          btn.className = 'px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-100 font-medium shrink-0 transition';
+        }
+      }
 
       function renderAiMessages() {
         const box = document.getElementById('ai-messages');
@@ -1677,7 +1720,7 @@
           const isUser = m.role === 'user';
           return `
             <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${isUser ? 'bg-blue-600 text-white rounded-br-md' : 'bg-studio-card2 border border-studio-border text-slate-100 rounded-bl-md'}">${escapeHtml(m.text)}</div>
+              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${isUser ? 'bg-purple-600 text-white rounded-br-md' : 'bg-studio-card2 border border-studio-border text-slate-100 rounded-bl-md'}">${escapeHtml(m.text)}</div>
             </div>`;
         }).join('');
         box.scrollTop = box.scrollHeight;
@@ -1686,16 +1729,25 @@
       async function handleAiQuery(prompt) {
         const q = prompt.trim();
         if (!q) return;
+        const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
+        const isMl = lang === 'ml-IN';
+
         aiHistory.push({ role: 'user', text: q });
+        updateAiApiBanner();
         renderAiMessages();
 
         const lower = q.toLowerCase();
         let reply = '';
 
-        // Smart local commands first
-        if (lower.startsWith('remind me') || lower.includes('add quick reminder') || lower.includes('add reminder')) {
-          const minutes = lower.includes('30') ? 30 : (lower.includes('15') ? 15 : 60);
-          const cleanTitle = q.replace(/remind me( to)?/i, '').replace(/in \d+ minutes?/i, '').trim() || 'Studio Task';
+        // Smart local commands (Malayalam & English)
+        if (lower.startsWith('remind me') || lower.includes('ഓർമ്മിപ്പിക്കുക') || lower.includes('റിമൈൻഡർ ചേർ') || lower.includes('add reminder') || lower.includes('add quick reminder')) {
+          const minMatch = q.match(/(\d+)/);
+          const minutes = minMatch ? Math.min(720, Math.max(1, parseInt(minMatch[1], 10))) : 30;
+          const cleanTitle = q
+            .replace(/remind me( to)?/i, '')
+            .replace(/ഓർമ്മിപ്പിക്കുക|റിമൈൻഡർ ചേർക്കുക|റിമൈൻഡർ ചേർ/g, '')
+            .replace(/\d+\s*(മിനിറ്റിനുള്ളിൽ|മിനിറ്റ്|minutes?|mins?)/ig, '')
+            .trim() || (isMl ? 'സ്റ്റുഡിയോ ടാസ്ക്' : 'Studio Task');
           const dt = new Date(Date.now() + minutes * 60000);
           dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
           reminders.push({
@@ -1707,46 +1759,75 @@
             notified: false
           });
           saveReminders();
-          reply = `Done! Added reminder "${cleanTitle}" in ${minutes} minutes.`;
-        } else if (lower.includes('next program') || lower.includes('reminder') || lower.includes('schedule')) {
+          reply = isMl
+            ? `ശരി! ${minutes} മിനിറ്റിനുള്ളിൽ "${cleanTitle}" എന്ന റിമൈൻഡർ ചേർത്തു.`
+            : `Done! Added reminder "${cleanTitle}" in ${minutes} minutes.`;
+        } else if (lower.includes('next program') || lower.includes('അടുത്ത പ്രോഗ്രാം') || lower.includes('റിമൈൻഡർ') || lower.includes('reminder') || lower.includes('schedule')) {
           const pending = reminders.filter(r => !r.done).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
           if (pending.length === 0) {
-            reply = 'You have no pending reminders right now.';
+            reply = isMl ? 'ഇപ്പോൾ പെൻഡിംഗ് റിമൈൻഡറുകൾ ഒന്നുമില്ല.' : 'You have no pending reminders right now.';
           } else {
             const nxt = pending[0];
             const dt = new Date(nxt.datetime);
-            reply = `Next up: "${nxt.title}" (${nxt.category}) at ${isNaN(dt) ? nxt.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}. Total pending: ${pending.length}.`;
+            const dtText = isNaN(dt) ? nxt.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            reply = isMl
+              ? `അടുത്ത പ്രോഗ്രാം: "${nxt.title}" (${nxt.category}) — സമയം: ${dtText}. ആകെ ${pending.length} റിമൈൻഡറുകൾ ഉണ്ട്.`
+              : `Next up: "${nxt.title}" (${nxt.category}) at ${dtText}. Total pending: ${pending.length}.`;
           }
-        } else if (lower.includes('camera') || lower.includes('webcam') || lower.includes('studio')) {
-          reply = `Studio Webcam Sentinel is currently ${camStream ? 'LIVE and monitoring' : 'on STANDBY'}. Today's log has ${camAlerts.length} entry alerts. Open the Studio Webcam tab to start or simulate an alert.`;
-        } else if (lower.includes('vault') || lower.includes('password') || lower.includes('aadhaar') || lower.includes('pan')) {
-          reply = `Your Personal Vault is currently ${vaultKey ? 'UNLOCKED' : 'LOCKED'} and protected with AES-256 encryption. For safety, I never read out passwords or ID numbers inside chat.`;
-        } else if (lower.includes('install') || lower.includes('iphone') || lower.includes('windows')) {
-          reply = 'Host this file on HTTPS. On Windows Chrome/Edge, click Install app in the address bar. On iPhone Safari, tap Share → Add to Home Screen.';
+        } else if (lower.includes('camera') || lower.includes('webcam') || lower.includes('ക്യാമറ') || lower.includes('വെബ്ക്യാം')) {
+          reply = isMl
+            ? `സ്റ്റുഡിയോ ക്യാമറ ഇപ്പോൾ ${camStream ? 'ലൈവ് ആയി പ്രവർത്തിക്കുന്നുണ്ട്' : 'ഓഫ്‌ലൈൻ (Standby) ആണ്'}. ഇന്ന് ${camAlerts.length} എൻട്രി അലർട്ടുകൾ ലോഗ് ചെയ്തിട്ടുണ്ട്.`
+            : `Studio Webcam Sentinel is currently ${camStream ? 'LIVE and monitoring' : 'on STANDBY'}. Today's log has ${camAlerts.length} entry alerts.`;
+        } else if (lower.includes('vault') || lower.includes('വാൾട്ട്') || lower.includes('password') || lower.includes('aadhaar') || lower.includes('pan')) {
+          reply = isMl
+            ? `നിങ്ങളുടെ പേഴ്സണൽ വാൾട്ട് ഇപ്പോൾ ${vaultKey ? 'തുറന്നിരിക്കുകയാണ് (UNLOCKED)' : 'ലോക്ക് ചെയ്തിരിക്കുകയാണ് (LOCKED)'}. സുരക്ഷയ്ക്കായി പാസ്‌വേർഡുകളോ കാർഡ് നമ്പറുകളോ ചാറ്റിൽ വായിക്കില്ല.`
+            : `Your Personal Vault is currently ${vaultKey ? 'UNLOCKED' : 'LOCKED'} and protected with AES-256 encryption. For safety, I never read out passwords or ID numbers inside chat.`;
+        } else if (lower.includes('install') || lower.includes('ഇൻസ്റ്റാൾ') || lower.includes('iphone') || lower.includes('windows')) {
+          reply = isMl
+            ? 'iPhone-ൽ Safari-യിൽ ലിങ്ക് തുറന്ന് Share → Add to Home Screen നൽകുക. Windows Chrome-ൽ Menu → Save and share → Install page as app നൽകുക.'
+            : 'On iPhone Safari, tap Share → Add to Home Screen. On Windows Chrome, click Menu → Save and share → Install page as app.';
         } else {
-          // Optional Gemini API call if user saved a key
-          const apiKey = storage.get('studio_ai_gemini_key', '');
+          // Real Gemini API call
+          const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
+          const model = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
           if (apiKey) {
             try {
-              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              const sysText = isMl
+                ? 'You are Studio AI Hub, Rafi\'s personal studio and daily assistant. ALWAYS reply in clear, natural, concise Malayalam (മലയാളം). Keep answers helpful and easy to read aloud.'
+                : 'You are Studio AI Hub, Rafi\'s personal studio and daily assistant. Reply clearly and concisely in English.';
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: q }] }] })
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: sysText }] },
+                  contents: [{ role: 'user', parts: [{ text: q }] }]
+                })
               });
               const data = await res.json();
-              reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Could not parse AI response. Check your API key.';
+              if (!res.ok) {
+                const errMsg = data?.error?.message || `HTTP ${res.status}`;
+                reply = isMl
+                  ? `Gemini API എറർ (${model}): ${errMsg}. API Settings-ൽ കീയോ മോഡലോ പരിശോധിക്കുക.`
+                  : `Gemini API error (${model}): ${errMsg}. Check your key or model in API Settings.`;
+              } else {
+                reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || (isMl ? 'മറുപടി ലഭിച്ചില്ല. API കീ പരിശോധിക്കുക.' : 'No response received. Check your API key.');
+              }
             } catch (e) {
-              reply = 'Could not reach the Gemini API right now. Please check your key or internet connection.';
+              reply = isMl
+                ? 'Gemini API-യുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് കണക്ഷനും API കീയും പരിശോധിക്കുക.'
+                : 'Could not reach the Gemini API right now. Please check your internet connection and API key.';
             }
           } else {
-            reply = 'I understood your message! In Phase 1, I can manage reminders ("Remind me to..."), check your next program, camera status, or vault lock status. Add a Gemini API key in API Settings for full AI conversations.';
+            reply = isMl
+              ? 'പൂർണ്ണമായ മലയാളം Gemini AI മറുപടികൾക്ക് മുകളിലെ "Gemini API" ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് നിങ്ങളുടെ സൗജന്യ Google AI Studio API കീ ചേർക്കൂ. അതുവരെ "അടുത്ത പ്രോഗ്രാം?", "ക്യാമറ സ്റ്റാറ്റസ്", "വാൾട്ട് സ്റ്റാറ്റസ്" തുടങ്ങിയ കമാൻഡുകൾ ഉപയോഗിക്കാം.'
+              : 'Add your free Gemini API key under "Gemini API" above for full AI conversations. Right now you can use quick commands like "next program", "camera status", or "remind me...".';
           }
         }
 
         aiHistory.push({ role: 'ai', text: reply });
         renderAiMessages();
         if (document.getElementById('ai-tts-toggle')?.checked) {
-          speakText(reply, 'en-US');
+          speakText(reply, lang);
         }
       }
 
@@ -1853,21 +1934,29 @@
         });
 
         // AI Settings Modal
-        document.getElementById('btn-ai-settings')?.addEventListener('click', () => {
+        const openAiSettings = () => {
           const inp = document.getElementById('ai-api-key-input');
+          const mod = document.getElementById('ai-model-select');
           if (inp) inp.value = storage.get('studio_ai_gemini_key', '');
+          if (mod) mod.value = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
           document.getElementById('modal-ai-settings').classList.remove('hidden');
-        });
+        };
+        document.getElementById('btn-ai-settings')?.addEventListener('click', openAiSettings);
+        document.getElementById('btn-ai-open-key-bar')?.addEventListener('click', openAiSettings);
         document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
           const val = document.getElementById('ai-api-key-input').value.trim();
+          const modVal = document.getElementById('ai-model-select').value;
           storage.set('studio_ai_gemini_key', val);
+          storage.set('studio_ai_gemini_model', modVal);
           document.getElementById('modal-ai-settings').classList.add('hidden');
-          showToast(val ? 'Gemini API key saved locally' : 'Key cleared (local mode)', 'ok');
+          updateAiApiBanner();
+          showToast(val ? 'Gemini API കീ സേവ് ചെയ്തു!' : 'Key cleared (local mode)', 'ok');
         });
         document.getElementById('btn-clear-ai-key')?.addEventListener('click', () => {
           storage.remove('studio_ai_gemini_key');
           document.getElementById('ai-api-key-input').value = '';
-          showToast('API key removed', 'info');
+          updateAiApiBanner();
+          showToast('API കീ നീക്കം ചെയ്തു', 'info');
         });
 
         // AI Form & Mic
@@ -1889,7 +1978,7 @@
           }
           try {
             const rec = new SR();
-            rec.lang = 'en-US';
+            rec.lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
             rec.onstart = () => showToast('Listening...', 'info');
             rec.onresult = (ev) => {
               const t = ev.results?.[0]?.[0]?.transcript || '';
