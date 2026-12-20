@@ -101,7 +101,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.8</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.9</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -161,7 +161,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.8</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v2.9</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -661,7 +661,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.8)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v2.9)</span>
               </div>
             </div>
 
@@ -711,9 +711,9 @@
               <div>
                 <div class="flex justify-between text-xs mb-1">
                   <span class="text-slate-400">Motion Sensitivity</span>
-                  <span id="cam-sens-label" class="font-mono text-cyan-300">Medium (12%)</span>
+                  <span id="cam-sens-label" class="font-mono text-cyan-300">High (4%)</span>
                 </div>
-                <input id="cam-sensitivity" type="range" min="4" max="35" value="12" class="w-full accent-cyan-500" />
+                <input id="cam-sensitivity" type="range" min="1" max="30" value="4" class="w-full accent-cyan-500" />
               </div>
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Voice Alert Language</label>
@@ -735,8 +735,30 @@
               </div>
               <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
                 <input type="checkbox" id="cam-voice-enabled" checked class="accent-cyan-500 rounded" />
-                <span>Speak alert automatically</span>
+                <span>Speak alert automatically (chime + voice)</span>
               </label>
+              <div class="pt-3 border-t border-studio-border/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    PC → iPhone Live Alert Sync
+                  </label>
+                  <span id="sync-status-dot" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">OFF</span>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed">PC-യിലും iPhone-ലും <strong>ഒരേ രഹസ്യ Channel പേര്</strong> നൽകിയാൽ PC ക്യാമറയിലെ അലർട്ട് ഉടൻ iPhone-ൽ വോയിസും ടെക്സ്റ്റുമായി വരും (ntfy.sh വഴി).</p>
+                <div class="flex gap-1.5">
+                  <input id="cam-sync-channel" type="text" placeholder="e.g. rafi-studio-9482" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+                  <button id="btn-sync-save" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium shrink-0">Connect</button>
+                </div>
+                <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="cam-sync-send" checked class="accent-cyan-500 rounded" />
+                  <span>Send alerts from this device</span>
+                </label>
+                <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="cam-sync-listen" checked class="accent-cyan-500 rounded" />
+                  <span>Receive alerts on this device</span>
+                </label>
+              </div>
             </div>
 
             <!-- Activity Log -->
@@ -1483,6 +1505,85 @@
         `).join('');
       }
 
+      function playAlertChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = currentAudioCtx || new AC();
+          currentAudioCtx = ctx;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.29);
+        } catch (_) {}
+      }
+
+      let syncSource = null;
+      function sendRemoteAlert(msg) {
+        const ch = (storage.get('studio_ai_sync_channel', '') || '').trim();
+        const sendOn = document.getElementById('cam-sync-send')?.checked;
+        if (!ch || !sendOn) return;
+        try {
+          fetch(`https://ntfy.sh/${encodeURIComponent(ch)}`, {
+            method: 'POST',
+            headers: { 'Title': 'Studio AI Alert', 'Priority': 'high', 'Tags': 'rotating_light' },
+            body: msg
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      function connectRemoteAlertListener() {
+        if (syncSource) { try { syncSource.close(); } catch (_) {} syncSource = null; }
+        const ch = (storage.get('studio_ai_sync_channel', '') || '').trim();
+        const listenOn = document.getElementById('cam-sync-listen')?.checked;
+        const dot = document.getElementById('sync-status-dot');
+        if (!ch) {
+          if (dot) { dot.textContent = 'OFF'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400'; }
+          return;
+        }
+        if (!listenOn) {
+          if (dot) { dot.textContent = 'SEND ONLY'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300'; }
+          return;
+        }
+        try {
+          syncSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(ch)}/sse`);
+          syncSource.onopen = () => {
+            if (dot) { dot.textContent = 'LIVE SYNC'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300'; }
+          };
+          syncSource.onmessage = (ev) => {
+            try {
+              const payload = JSON.parse(ev.data);
+              if (payload.event !== 'message' || !payload.message) return;
+              if (Date.now() - lastAlertTime < 2200) return;
+              const txt = payload.message;
+              const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+              camAlerts.unshift({ label: `Remote: ${txt}`, time: timeStr, sim: false, recognized: true });
+              if (camAlerts.length > 50) camAlerts.pop();
+              storage.set('studio_ai_cam_logs', camAlerts);
+              renderCamLogs();
+              updateDashboard();
+              showToast(`📱 ${txt}`, 'warn');
+              playAlertChime();
+              if (document.getElementById('cam-voice-enabled')?.checked) {
+                const lang = document.getElementById('cam-voice-lang')?.value || 'ml-IN';
+                speakText(txt, lang);
+              }
+            } catch (_) {}
+          };
+          syncSource.onerror = () => {
+            if (dot) { dot.textContent = 'RETRYING'; dot.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300'; }
+          };
+        } catch (_) {}
+      }
+
       function triggerStudioAlert(label, isSim = false, personName = '') {
         const now = Date.now();
         const cooldownMs = (Number(document.getElementById('cam-cooldown')?.value) || 8) * 1000;
@@ -1507,6 +1608,8 @@
           setTimeout(() => overlay.classList.add('hidden'), 4500);
         }
         showToast(msg, personName ? 'ok' : 'err');
+        playAlertChime();
+        sendRemoteAlert(msg);
         if (document.getElementById('cam-voice-enabled')?.checked) {
           speakText(msg, lang);
         }
@@ -1661,6 +1764,10 @@
 
           prevFrameData = null;
           populateCameraDevices();
+        const savedCh = storage.get('studio_ai_sync_channel', '') || '';
+        const chInp = document.getElementById('cam-sync-channel');
+        if (chInp && savedCh) chInp.value = savedCh;
+        connectRemoteAlertListener();
           const track = camStream.getVideoTracks()[0];
           const settings = track?.getSettings ? track.getSettings() : {};
           const resTxt = (settings.width && settings.height) ? `${settings.width}x${settings.height}` : 'active';
@@ -1682,19 +1789,19 @@
                 const total = canvas.width * canvas.height;
                 for (let i = 0; i < cur.length; i += 4) {
                   const d = Math.abs(cur[i] - prevFrameData[i]) + Math.abs(cur[i + 1] - prevFrameData[i + 1]) + Math.abs(cur[i + 2] - prevFrameData[i + 2]);
-                  if (d > 65) diffPixels++;
+                  if (d > 42) diffPixels++;
                 }
                 const pct = Math.min(100, Math.round((diffPixels / total) * 100));
                 const bar = document.getElementById('cam-meter-bar');
                 const val = document.getElementById('cam-meter-val');
-                const thresh = Number(document.getElementById('cam-sensitivity')?.value) || 12;
+                const thresh = Number(document.getElementById('cam-sensitivity')?.value) || 4;
                 if (bar) {
                   bar.style.width = `${pct}%`;
                   bar.className = `h-full transition-all duration-150 ${pct >= thresh ? 'bg-red-500' : 'bg-cyan-400'}`;
                 }
                 if (val) val.textContent = `${pct}%`;
-                if (pct >= thresh && !(faceModelsLoaded && document.getElementById('cam-face-enabled')?.checked)) {
-                  triggerStudioAlert(`Room motion (${pct}%)`, false, '');
+                if (pct >= thresh) {
+                  triggerStudioAlert(`Room motion detected (${pct}%)`, false, '');
                 }
               }
               prevFrameData = new Uint8ClampedArray(cur);
@@ -2783,9 +2890,17 @@
         });
         document.getElementById('cam-sensitivity')?.addEventListener('input', (e) => {
           const v = Number(e.target.value);
-          const lbl = v <= 8 ? 'High' : v <= 18 ? 'Medium' : 'Low';
+          const lbl = v <= 6 ? 'High' : v <= 14 ? 'Medium' : 'Low';
           document.getElementById('cam-sens-label').textContent = `${lbl} (${v}%)`;
         });
+        document.getElementById('btn-sync-save')?.addEventListener('click', () => {
+          const ch = (document.getElementById('cam-sync-channel')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+          storage.set('studio_ai_sync_channel', ch);
+          document.getElementById('cam-sync-channel').value = ch;
+          connectRemoteAlertListener();
+          showToast(ch ? `Remote Sync connected: ${ch}` : 'Remote Sync turned off', ch ? 'ok' : 'info');
+        });
+        document.getElementById('cam-sync-listen')?.addEventListener('change', connectRemoteAlertListener);
         document.getElementById('cam-cooldown')?.addEventListener('input', (e) => {
           document.getElementById('cam-cool-label').textContent = `${e.target.value}s`;
         });
