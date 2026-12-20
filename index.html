@@ -102,7 +102,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.1</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.2</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -159,7 +159,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.1</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.2</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -703,7 +703,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.1)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.2)</span>
               </div>
             </div>
 
@@ -782,6 +782,10 @@
               <label class="flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
                 <input type="checkbox" id="cam-wakelock-enabled" checked class="accent-amber-500 rounded" />
                 <span>Keep screen awake (CCTV Wake Lock)</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-emerald-300 cursor-pointer">
+                <input type="checkbox" id="cam-snapshot-enabled" checked class="accent-emerald-500 rounded" />
+                <span>Auto-capture Snapshot photo on entry</span>
               </label>
               <div class="pt-3 border-t border-studio-border/80 space-y-2">
                 <div class="flex items-center justify-between">
@@ -988,6 +992,26 @@
       </div>
       <div id="dim-clock" class="text-4xl font-mono font-bold text-slate-300 tabular-nums">--:--</div>
       <div id="dim-meta" class="text-[11px] text-slate-500">Wake Lock active • Tap anywhere to wake screen</div>
+    </div>
+  </div>
+
+  <!-- Snapshot Viewer Modal -->
+  <div id="modal-snapshot" class="hidden fixed inset-0 z-[59] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-card border border-studio-border rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-studio-border flex items-center justify-between">
+        <div>
+          <h3 id="snap-modal-title" class="text-sm font-bold text-white">Entry Snapshot</h3>
+          <div id="snap-modal-time" class="text-[11px] text-slate-400 font-mono"></div>
+        </div>
+        <button data-close-modal="modal-snapshot" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-black flex items-center justify-center">
+        <img id="snap-modal-img" src="" alt="CCTV Snapshot" class="w-full max-h-[65vh] object-contain" />
+      </div>
+      <div class="p-3 flex items-center justify-end gap-2 bg-studio-bg/60">
+        <a id="snap-modal-download" href="#" download="studio-snapshot.jpg" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium">Download Photo</a>
+        <button data-close-modal="modal-snapshot" class="px-3.5 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-studio-border">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1552,10 +1576,10 @@
           list.innerHTML = `<div class="text-slate-500 text-center py-6">No room entry alerts recorded yet.</div>`;
           return;
         }
-        list.innerHTML = camAlerts.slice(0, 30).map(l => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-studio-bg border border-studio-border/80">
+        list.innerHTML = camAlerts.slice(0, 30).map((l, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-studio-bg border border-studio-border/80">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full ${l.recognized ? 'bg-emerald-400' : (l.sim ? 'bg-amber-400' : 'bg-red-500')} shrink-0"></span>
+              ${l.snap ? `<img src="${l.snap}" data-snap-idx="${idx}" alt="snap" class="snap-thumb w-11 h-7 rounded-md object-cover border border-cyan-500/40 cursor-pointer shrink-0 hover:opacity-80" />` : `<span class="w-2 h-2 rounded-full ${l.recognized ? 'bg-emerald-400' : (l.sim ? 'bg-amber-400' : 'bg-red-500')} shrink-0"></span>`}
               <span class="truncate text-slate-200">${escapeHtml(l.label)}</span>
             </div>
             <span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtml(l.time)}</span>
@@ -1825,14 +1849,56 @@
         } catch (_) {}
       }
 
+      function captureSnapshotDataUrl() {
+        const on = document.getElementById('cam-snapshot-enabled')?.checked ?? true;
+        if (!on) return '';
+        const video = document.getElementById('cam-video');
+        if (!camStream || !video || video.readyState < 2 || !video.videoWidth) return '';
+        try {
+          const c = document.createElement('canvas');
+          c.width = 320;
+          c.height = Math.round((video.videoHeight / video.videoWidth) * 320) || 180;
+          c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', 0.65);
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function openSnapshotModal(idx) {
+        const item = camAlerts[idx];
+        if (!item || !item.snap) return;
+        const img = document.getElementById('snap-modal-img');
+        const t = document.getElementById('snap-modal-title');
+        const tm = document.getElementById('snap-modal-time');
+        const dl = document.getElementById('snap-modal-download');
+        if (img) img.src = item.snap;
+        if (t) t.textContent = item.label || 'Entry Snapshot';
+        if (tm) tm.textContent = item.time || '';
+        if (dl) {
+          dl.href = item.snap;
+          dl.download = `studio-alert-${String(item.time || 'snap').replace(/[^0-9]/g, '') || idx}.jpg`;
+        }
+        document.getElementById('modal-snapshot')?.classList.remove('hidden');
+      }
+
       function triggerStudioAlert(label, isSim = false, personName = '') {
         const now = Date.now();
         const cooldownMs = (Number(document.getElementById('cam-cooldown')?.value) || 8) * 1000;
         if (!isSim && now - lastAlertTime < cooldownMs) return;
         lastAlertTime = now;
 
+        const snap = isSim ? '' : captureSnapshotDataUrl();
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        camAlerts.unshift({ label, time: timeStr, sim: isSim, recognized: Boolean(personName) });
+        camAlerts.unshift({ label, time: timeStr, sim: isSim, recognized: Boolean(personName), snap });
+        // Keep snapshots bounded so localStorage never fills up
+        let snapCount = 0;
+        for (const a of camAlerts) {
+          if (a.snap) {
+            snapCount++;
+            if (snapCount > 12) a.snap = '';
+          }
+        }
         if (camAlerts.length > 50) camAlerts.pop();
         storage.set('studio_ai_cam_logs', camAlerts);
         renderCamLogs();
@@ -2781,9 +2847,12 @@
           if (camAlerts.length === 0) {
             dashRecent.innerHTML = `<div class="text-slate-500 py-3 text-center">No alerts yet</div>`;
           } else {
-            dashRecent.innerHTML = camAlerts.slice(0, 4).map(a => `
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border/80">
-                <span class="truncate text-slate-200 text-[11px]">${escapeHtml(a.label)}</span>
+            dashRecent.innerHTML = camAlerts.slice(0, 4).map((a, idx) => `
+              <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-studio-card border border-studio-border/80">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${a.snap ? `<img src="${a.snap}" data-snap-idx="${idx}" alt="snap" class="snap-thumb w-9 h-6 rounded object-cover border border-cyan-500/40 cursor-pointer shrink-0" />` : ''}
+                  <span class="truncate text-slate-200 text-[11px]">${escapeHtml(a.label)}</span>
+                </div>
                 <span class="font-mono text-[9px] text-slate-400 shrink-0">${escapeHtml(a.time)}</span>
               </div>
             `).join('');
@@ -3186,6 +3255,10 @@
           } else {
             msgInp.value = 'Someone has entered the room';
           }
+        });
+        document.addEventListener('click', (e) => {
+          const th = e.target.closest('.snap-thumb');
+          if (th && th.dataset.snapIdx !== undefined) openSnapshotModal(Number(th.dataset.snapIdx));
         });
         document.getElementById('btn-cam-clear-log')?.addEventListener('click', () => {
           camAlerts = [];
