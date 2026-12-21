@@ -668,6 +668,14 @@
               <option value="Work">Work / Edit</option>
               <option value="Personal">Personal</option>
             </select>
+            <select id="rem-repeat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+              <option value="none">ആവർത്തനമില്ല (ഒരു തവണ)</option>
+              <option value="daily">ദിവസവും</option>
+              <option value="weekdays">തിങ്കൾ–വെള്ളി</option>
+              <option value="weekly">ആഴ്ചതോറും</option>
+              <option value="monthly">മാസംതോറും</option>
+            </select>
+            <input id="rem-until" type="date" title="ആവർത്തനം അവസാനിക്കുന്ന തീയതി (വേണ്ടെങ്കിൽ ഒഴിവാക്കാം)" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               Add Reminder
@@ -1647,6 +1655,7 @@
                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                   <span class="text-[11px] ${isOverdue ? 'text-red-400 font-semibold' : 'text-slate-400'}">${escapeHtml(dtStr)}${isOverdue ? ' • Due' : ''}</span>
                   <span class="text-[10px] px-2 py-0.5 rounded-full border ${catColors[r.category] || catColors.Work}">${escapeHtml(r.category)}</span>
+                  ${r.repeat && r.repeat !== 'none' ? `<span class="text-[10px] px-2 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-300">🔁 ${escapeHtml(repeatLabel(r))}</span>` : ''}
                 </div>
               </div>
               <button class="rem-delete p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition" data-id="${escapeHtml(r.id)}" aria-label="Delete">
@@ -1665,10 +1674,16 @@
           if (!r.done && !r.notified) {
             const t = new Date(r.datetime).getTime();
             if (!isNaN(t) && t <= now) {
-              r.notified = true;
               changed = true;
               showToast(`Reminder due: ${r.title}`, 'warn');
-              if (speakDue) speakText(`Reminder: ${r.title}`, 'en-US');
+              notifyReminder(r);
+              if (speakDue !== false) speakReminderAloud(r.title);
+              if (r.repeat && r.repeat !== 'none') {
+                const nx = nextRepeatIso(r);
+                if (nx) { r.datetime = nx; r.notified = false; } else { r.notified = true; r.done = true; }
+              } else {
+                r.notified = true;
+              }
             }
           }
         });
@@ -2644,6 +2659,10 @@
 
       let speechUnlocked = false;
       function unlockSpeechIOS() {
+        try {
+          if (!currentAudioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) currentAudioCtx = new AC(); }
+          if (currentAudioCtx && currentAudioCtx.state === 'suspended') currentAudioCtx.resume();
+        } catch (_) {}
         if (!('speechSynthesis' in window)) return;
         try {
           if (speechUnlocked) return;
@@ -2786,16 +2805,19 @@
         try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
         const pending = reminders.filter(r => !r.done)
           .sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).slice(0, 15)
-          .map(r => `- id=${r.id} | ${r.title} | ${r.datetime} | ${r.category}`).join('\n') || '(none)';
+          .map(r => `- id=${r.id} | ${r.title} | ${r.datetime} | ${r.category}${r.repeat && r.repeat !== 'none' ? ' | repeats ' + r.repeat + (r.until ? ' until ' + r.until : '') : ''}`).join('\n') || '(none)';
+        const projText = projects.slice(0, 15).map(p => `- id=${p.id} | ${p.name} | ${p.pr} | ${p.pct}%`).join('\n') || '(none)';
         const lines = [
           "You are Maya (മായ), Rafi's personal studio and daily assistant, living inside his Studio AI dashboard (Windows app + phone). Rafi is a video editor (reels). Be warm, quick and practical, like a real person on a live call.",
           `Current local date/time: ${nowLocalIso(now)} (${wk}), timezone ${tz || 'local'}. Use it to resolve words like today, tomorrow, tonight, next Monday.`,
           'The user message may come from speech recognition or audio, so names, numbers and Malayalam words can be slightly wrong. Infer the intended meaning. If a critical number (card/ID/phone) is unclear, ask the user to repeat it instead of guessing.',
-          'ACTIONS: You have tools. When the user asks you to set a reminder, call add_reminder (one call per reminder, even if they list many in one message). Use list_reminders / complete_reminder / delete_reminder to manage them, add_project for projects, save_vault_item to store passwords, Aadhaar/ID, PAN, bank / debit / credit card details or secure notes, and web_search for current facts. Never say an action is done unless the tool result says ok:true; if a tool fails, say so and explain what is needed.',
+          'ACTIONS: You can operate the WHOLE app with tools: reminders (add one-time, daily, weekdays, weekly, monthly or for N days; list; change; complete; delete), projects (add, list, update progress/priority, delete), the encrypted vault (save, list titles, change a password/number, delete, show on screen, lock, change Master PIN), daily tracker hours, ledger income/expense, family location pins, quick notes, opening tabs, and web search. When the user asks for something you can do with a tool, DO it with the tool, never just describe how. Never say an action is done unless the tool result says ok:true; if a tool fails, say so and what is needed. The user cannot unlock the vault by voice: they must type the Master PIN themselves.',
+          'REMINDERS: "every day / ദിവസവും" -> repeat=daily. "for 5 days / 5 ദിവസം" -> repeat=daily with repeat_days=5. "Monday to Friday" -> weekdays. "every week" -> weekly. One-off on a given date -> datetime_local only. Multiple different reminders -> one add_reminder call each.',
           'For reminders: if the user gives no time, ask once. If they say only a day (e.g. tomorrow), use 09:00. If a bare clock time has already passed today, use the next occurrence. Category: Broadcast for programs/news, Work for edits/client work, Personal otherwise.',
           'VAULT: save_vault_item opens a confirmation dialog for the user, and the vault must be unlocked first. Put the main secret (password / full number) in secret, and the username / bank name / card name in identifier; extra details like expiry go into secret after " | ". NEVER repeat or read back passwords, card numbers, Aadhaar, PAN, CVV or PINs in your reply. If the user dictates a CVV or ATM PIN, mention once, briefly, that it is safer not to store those.',
           'After using tools, confirm in one short natural sentence what you did (title and time for reminders).',
           `Pending reminders right now:\n${pending}`,
+          `Projects:\n${projText}`,
           `Vault: ${vaultKey ? 'UNLOCKED (' + vaultItems.length + ' items)' : 'LOCKED'}. Camera sentinel: ${camStream ? 'live' : 'standby'}.`
         ];
         if (isMl) {
@@ -2821,7 +2843,10 @@
               type: 'object',
               properties: {
                 title: { type: 'string', description: 'Short reminder title, in the language the user speaks.' },
-                datetime_local: { type: 'string', description: 'Absolute local time as YYYY-MM-DDTHH:MM (24-hour).' },
+                datetime_local: { type: 'string', description: 'Absolute local time as YYYY-MM-DDTHH:MM (24-hour). Any date is allowed.' },
+                repeat: { type: 'string', enum: ['none', 'daily', 'weekdays', 'weekly', 'monthly'], description: 'Repeat pattern. daily = every day; weekdays = Mon-Fri.' },
+                repeat_days: { type: 'integer', description: 'Repeat for this many days in total, counting the first day (e.g. 7 = a week of daily reminders).' },
+                repeat_until_date: { type: 'string', description: 'Last date of the repeat, YYYY-MM-DD. Omit to repeat forever.' },
                 minutes_from_now: { type: 'integer', description: 'Use instead of datetime_local for relative times such as in 30 minutes.' },
                 category: { type: 'string', enum: ['Broadcast', 'Work', 'Personal'] }
               },
@@ -2870,12 +2895,196 @@
             }
           },
           {
+            name: 'update_reminder',
+            description: 'Change an existing reminder (title, time, repeat, category), found by id or part of its title.',
+            parameters: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' }, title_contains: { type: 'string' },
+                new_title: { type: 'string' },
+                datetime_local: { type: 'string', description: 'New local time YYYY-MM-DDTHH:MM.' },
+                repeat: { type: 'string', enum: ['none', 'daily', 'weekdays', 'weekly', 'monthly'] },
+                repeat_until_date: { type: 'string', description: 'YYYY-MM-DD' },
+                category: { type: 'string', enum: ['Broadcast', 'Work', 'Personal'] }
+              }
+            }
+          },
+          {
+            name: 'list_vault_items',
+            description: 'List vault items (title, category, identifier only; never secrets). Vault must be unlocked.',
+            parameters: { type: 'object', properties: {} }
+          },
+          {
+            name: 'update_vault_item',
+            description: 'Change a vault item, e.g. set a new password/number (secret), title, identifier or category. Asks the user to confirm.',
+            parameters: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' }, title_contains: { type: 'string' },
+                new_title: { type: 'string' }, identifier: { type: 'string' },
+                secret: { type: 'string', description: 'The NEW password / number.' },
+                category: { type: 'string', enum: ['Password', 'ID Card', 'Financial', 'Note'] }
+              }
+            }
+          },
+          {
+            name: 'delete_vault_item',
+            description: 'Delete a vault item after the user confirms.',
+            parameters: { type: 'object', properties: { id: { type: 'string' }, title_contains: { type: 'string' } } }
+          },
+          {
+            name: 'reveal_vault_item',
+            description: 'Show a vault item secret ON SCREEN ONLY (after confirmation) and open the vault tab. Never read it aloud.',
+            parameters: { type: 'object', properties: { id: { type: 'string' }, title_contains: { type: 'string' } } }
+          },
+          {
+            name: 'lock_vault',
+            description: 'Lock the vault now.',
+            parameters: { type: 'object', properties: {} }
+          },
+          {
+            name: 'change_master_pin',
+            description: 'Change the vault Master PIN (4-16 digits). Vault must be unlocked; the user must confirm.',
+            parameters: { type: 'object', properties: { new_pin: { type: 'string' } }, required: ['new_pin'] }
+          },
+          {
+            name: 'list_projects',
+            description: 'List projects with progress.',
+            parameters: { type: 'object', properties: {} }
+          },
+          {
+            name: 'update_project',
+            description: 'Update a project progress (0-100), priority or name.',
+            parameters: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' }, name_contains: { type: 'string' },
+                progress: { type: 'integer' },
+                priority: { type: 'string', enum: ['HIGH', 'MEDIUM', 'LOW'] },
+                new_name: { type: 'string' }
+              }
+            }
+          },
+          {
+            name: 'delete_project',
+            description: 'Delete a project.',
+            parameters: { type: 'object', properties: { id: { type: 'string' }, name_contains: { type: 'string' } } }
+          },
+          {
+            name: 'log_tracker',
+            description: 'Log hours in the daily tracker (Work, Practice or Gym).',
+            parameters: {
+              type: 'object',
+              properties: {
+                category: { type: 'string', enum: ['Work', 'Practice', 'Gym'] },
+                hours: { type: 'number' },
+                date: { type: 'string', description: 'YYYY-MM-DD, default today' }
+              },
+              required: ['category', 'hours']
+            }
+          },
+          {
+            name: 'add_ledger_entry',
+            description: 'Add a money entry to the ledger: DEBIT = expense, CREDIT = income.',
+            parameters: {
+              type: 'object',
+              properties: {
+                type: { type: 'string', enum: ['DEBIT', 'CREDIT'] },
+                amount: { type: 'number' }, due: { type: 'number', description: 'Pending due amount, default 0' },
+                member: { type: 'string', description: 'Person, default Rafi' },
+                category: { type: 'string' }, payee: { type: 'string' }, note: { type: 'string' },
+                date: { type: 'string', description: 'YYYY-MM-DD, default today' }
+              },
+              required: ['type', 'amount']
+            }
+          },
+          {
+            name: 'ledger_summary',
+            description: 'Totals of income/expense/dues for a month and the last entries.',
+            parameters: { type: 'object', properties: { month: { type: 'string', description: 'YYYY-MM, default this month' } } }
+          },
+          {
+            name: 'add_family_pin',
+            description: 'Pin a family member location.',
+            parameters: { type: 'object', properties: { name: { type: 'string' }, location: { type: 'string' } }, required: ['name', 'location'] }
+          },
+          {
+            name: 'append_quick_note',
+            description: 'Append text to the Quick Notes box.',
+            parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] }
+          },
+          {
+            name: 'open_tab',
+            description: 'Open a tab of the app.',
+            parameters: { type: 'object', properties: { tab: { type: 'string', enum: ['dashboard', 'assistant', 'vault', 'reminders', 'camera', 'ledger', 'tools'] } }, required: ['tab'] }
+          },
+          {
             name: 'web_search',
             description: 'Search the web for current information.',
             parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
           }
         ]
       }];
+
+      function repeatLabel(r) {
+        const m = { daily: 'ദിവസവും', weekdays: 'തിങ്കൾ–വെള്ളി', weekly: 'ആഴ്ചതോറും', monthly: 'മാസംതോറും' };
+        return (m[r.repeat] || '') + (r.until ? ` → ${r.until}` : '');
+      }
+      function nextRepeatIso(r) {
+        const base = new Date(r.datetime);
+        if (isNaN(base)) return null;
+        const d = new Date(base);
+        const step = () => {
+          if (r.repeat === 'daily') d.setDate(d.getDate() + 1);
+          else if (r.repeat === 'weekly') d.setDate(d.getDate() + 7);
+          else if (r.repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+          else if (r.repeat === 'weekdays') { do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6); }
+          else return false;
+          return true;
+        };
+        let guard = 0;
+        do { if (!step()) return null; guard++; } while (d.getTime() <= Date.now() && guard < 800);
+        const iso = nowLocalIso(d);
+        if (r.until && iso.slice(0, 10) > r.until) return null;
+        return iso;
+      }
+      function speakReminderAloud(title) {
+        try {
+          const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
+          const sp = startSpeaker(lang, null);
+          sp.push(lang === 'ml-IN' ? `റിമൈൻഡർ: ${title}.` : `Reminder: ${title}.`);
+          sp.finish();
+        } catch (_) {}
+      }
+      function notifyReminder(r) {
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('⏰ ' + r.title, { body: r.category || '' });
+        } catch (_) {}
+      }
+      function ensureNotifyPermission() {
+        try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (_) {}
+      }
+
+      function findVaultByArgs(args) {
+        const id = (args.id || '').trim();
+        if (id) { const it = vaultItems.find(x => x.id === id); return it ? { it } : { error: 'No vault item with that id.' }; }
+        const t = (args.title_contains || '').trim().toLowerCase();
+        if (!t) return { error: 'Give an id or part of the title.' };
+        const hits = vaultItems.filter(x => (x.title || '').toLowerCase().includes(t));
+        if (!hits.length) return { error: 'No vault item matches that text.' };
+        if (hits.length > 1) return { error: 'More than one match: ' + hits.map(h => h.title).join('; ') + '. Ask which one.' };
+        return { it: hits[0] };
+      }
+      function findProjectByArgs(args) {
+        const id = (args.id || '').trim();
+        if (id) { const p = projects.find(x => x.id === id); return p ? { p } : { error: 'No project with that id.' }; }
+        const t = (args.name_contains || '').trim().toLowerCase();
+        if (!t) return { error: 'Give an id or part of the name.' };
+        const hits = projects.filter(x => (x.name || '').toLowerCase().includes(t));
+        if (!hits.length) return { error: 'No project matches that text.' };
+        if (hits.length > 1) return { error: 'More than one match: ' + hits.map(h => h.name).join('; ') + '. Ask which one.' };
+        return { p: hits[0] };
+      }
 
       function findReminderByArgs(args) {
         const id = (args.id || '').trim();
@@ -2913,18 +3122,31 @@
               return { ok: false, error: 'Need datetime_local (YYYY-MM-DDTHH:MM) or minutes_from_now.' };
             }
             if (isNaN(new Date(dt))) return { ok: false, error: 'Invalid date/time.' };
-            if (new Date(dt).getTime() < Date.now() - 60000) return { ok: false, error: 'That time is already in the past. Ask the user for a future time.' };
+            const repeat = ['daily', 'weekdays', 'weekly', 'monthly'].includes(args.repeat) ? args.repeat : 'none';
+            let until = '';
+            if (repeat !== 'none') {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(String(args.repeat_until_date || ''))) until = args.repeat_until_date;
+              else if (+args.repeat_days > 0) { const u = new Date(dt); u.setDate(u.getDate() + Math.floor(+args.repeat_days) - 1); until = nowLocalIso(u).slice(0, 10); }
+            }
+            if (new Date(dt).getTime() < Date.now() - 60000) {
+              if (repeat === 'none') return { ok: false, error: 'That time is already in the past. Ask the user for a future time.' };
+              const nx = nextRepeatIso({ datetime: dt, repeat, until });
+              if (!nx) return { ok: false, error: 'The repeat period has already ended.' };
+              dt = nx;
+            }
             const category = ['Broadcast', 'Work', 'Personal'].includes(args.category) ? args.category : 'Work';
             const r = { id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, datetime: dt, category, done: false, notified: false };
+            if (repeat !== 'none') { r.repeat = repeat; if (until) r.until = until; }
             reminders.push(r);
             saveReminders();
-            ctx.note(`⏰ ${isMl ? 'റിമൈൻഡർ സെറ്റ് ചെയ്തു' : 'Reminder set'}: ${title} — ${fmtWhen(dt, isMl)}`);
-            return { ok: true, id: r.id, title, when: dt, category };
+            ensureNotifyPermission();
+            ctx.note(`⏰ ${isMl ? 'റിമൈൻഡർ സെറ്റ് ചെയ്തു' : 'Reminder set'}: ${title} — ${fmtWhen(dt, isMl)}${repeat !== 'none' ? ' 🔁 ' + repeatLabel(r) : ''}`);
+            return { ok: true, id: r.id, title, first_at: dt, category, repeat, until: until || 'forever' };
           }
           if (name === 'list_reminders') {
             const list = reminders.filter(r => args.include_done || !r.done)
               .sort((a, b) => new Date(a.datetime) - new Date(b.datetime))
-              .map(r => ({ id: r.id, title: r.title, when: r.datetime, category: r.category, done: !!r.done }));
+              .map(r => ({ id: r.id, title: r.title, when: r.datetime, category: r.category, done: !!r.done, repeat: r.repeat || 'none', until: r.until || '' }));
             return { ok: true, count: list.length, reminders: list };
           }
           if (name === 'complete_reminder') {
@@ -2973,6 +3195,161 @@
             updateDashboard();
             ctx.note(`🔐 ${isMl ? 'വാൾട്ടിൽ സേവ് ചെയ്തു' : 'Saved to vault'}: ${title}`);
             return { ok: true, saved: title, category };
+          }
+          if (name === 'update_reminder') {
+            const f = findReminderByArgs(args);
+            if (f.error) return { ok: false, error: f.error };
+            const r = f.r;
+            if (args.new_title) r.title = String(args.new_title).trim().slice(0, 120);
+            if (args.category && ['Broadcast', 'Work', 'Personal'].includes(args.category)) r.category = args.category;
+            if (args.repeat && ['none', 'daily', 'weekdays', 'weekly', 'monthly'].includes(args.repeat)) r.repeat = args.repeat;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(args.repeat_until_date || ''))) r.until = args.repeat_until_date;
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(args.datetime_local || ''))) { r.datetime = String(args.datetime_local).slice(0, 16); r.notified = false; r.done = false; }
+            saveReminders();
+            ctx.note(`✏️ ${isMl ? 'റിമൈൻഡർ മാറ്റി' : 'Reminder updated'}: ${r.title}`);
+            return { ok: true, id: r.id, title: r.title, when: r.datetime, repeat: r.repeat || 'none', until: r.until || '' };
+          }
+          if (name === 'list_vault_items') {
+            if (!vaultKey) return { ok: false, error: 'The vault is locked. Ask the user to unlock it with the Master PIN (typed by them).' };
+            return { ok: true, items: vaultItems.map(v => ({ id: v.id, title: v.title, category: v.category, identifier: v.identifier || '' })) };
+          }
+          if (name === 'update_vault_item' || name === 'delete_vault_item' || name === 'reveal_vault_item') {
+            if (!vaultKey) return { ok: false, error: 'The vault is locked. Ask the user to unlock it with the Master PIN (typed by them).' };
+            const vf = findVaultByArgs(args);
+            if (vf.error) return { ok: false, error: vf.error };
+            const it = vf.it;
+            if (name === 'update_vault_item') {
+              const changes = [];
+              const upd = {};
+              if (args.new_title) { upd.title = String(args.new_title).trim().slice(0, 120); changes.push(isMl ? 'പേര്' : 'title'); }
+              if (args.identifier !== undefined && args.identifier !== '') { upd.identifier = String(args.identifier).trim().slice(0, 160); changes.push(isMl ? 'ഐഡി/യൂസർ' : 'identifier'); }
+              if (args.category && ['Password', 'ID Card', 'Financial', 'Note'].includes(args.category)) { upd.category = args.category; changes.push(isMl ? 'തരം' : 'category'); }
+              let hint = '';
+              if (args.secret) {
+                upd.secret = String(args.secret).trim();
+                const dg = upd.secret.replace(/\D/g, '');
+                hint = dg.length >= 4 ? dg.slice(-4) : '';
+                changes.push((isMl ? 'പുതിയ രഹസ്യ വിവരം ' : 'new secret ') + '••••' + (hint ? ` (${isMl ? 'അവസാന 4' : 'last 4'}: ${hint})` : ''));
+              }
+              if (!changes.length) return { ok: false, error: 'Nothing to change.' };
+              const m = isMl ? `"${it.title}" വാൾട്ട് ഐറ്റം മാറ്റട്ടെ?\n\nമാറ്റുന്നത്: ${changes.join(', ')}` : `Update vault item "${it.title}"?\n\nChanging: ${changes.join(', ')}`;
+              let yes = false;
+              try { yes = window.confirm(m); } catch (_) {}
+              if (!yes) return { ok: false, error: 'The user declined. Nothing was changed.' };
+              Object.assign(it, upd);
+              await saveVaultEncrypted(); renderVaultItems(); updateDashboard();
+              ctx.note(`🔐 ${isMl ? 'വാൾട്ട് ഐറ്റം മാറ്റി' : 'Vault item updated'}: ${it.title}`);
+              return { ok: true, title: it.title };
+            }
+            if (name === 'delete_vault_item') {
+              let yes = false;
+              try { yes = window.confirm(isMl ? `"${it.title}" വാൾട്ടിൽ നിന്ന് ഡിലീറ്റ് ചെയ്യട്ടെ?` : `Delete "${it.title}" from the vault?`); } catch (_) {}
+              if (!yes) return { ok: false, error: 'The user declined. Nothing was deleted.' };
+              vaultItems = vaultItems.filter(x => x.id !== it.id);
+              vaultRevealedIds.delete(it.id);
+              await saveVaultEncrypted(); renderVaultItems(); updateDashboard();
+              ctx.note(`🗑 ${isMl ? 'വാൾട്ടിൽ നിന്ന് നീക്കി' : 'Deleted from vault'}: ${it.title}`);
+              return { ok: true, title: it.title };
+            }
+            let yes = false;
+            try { yes = window.confirm(isMl ? `"${it.title}" സ്ക്രീനിൽ കാണിക്കട്ടെ?` : `Show "${it.title}" on screen?`); } catch (_) {}
+            if (!yes) return { ok: false, error: 'The user declined.' };
+            vaultRevealedIds.add(it.id);
+            switchTab('vault'); renderVaultItems();
+            return { ok: true, note: 'Shown on screen in the Vault tab. Do not read the secret aloud.' };
+          }
+          if (name === 'lock_vault') {
+            vaultKey = null; vaultItems = []; vaultRevealedIds.clear(); refreshVaultUI();
+            ctx.note(`🔒 ${isMl ? 'വാൾട്ട് ലോക്ക് ചെയ്തു' : 'Vault locked'}`);
+            return { ok: true };
+          }
+          if (name === 'change_master_pin') {
+            if (!vaultKey) return { ok: false, error: 'The vault is locked. The user must unlock it first with the current PIN (typed).' };
+            const pin = String(args.new_pin || '').replace(/\s/g, '');
+            if (!/^\d{4,16}$/.test(pin)) return { ok: false, error: 'The PIN must be 4 to 16 digits. Ask the user to repeat it.' };
+            let yes = false;
+            try { yes = window.confirm(isMl ? `Master PIN മാറ്റട്ടെ?\n\nപുതിയ PIN: ${'•'.repeat(pin.length - 1)}${pin.slice(-1)} (${pin.length} അക്കം)\n\nഈ PIN മറക്കരുത് — മറന്നാൽ വാൾട്ട് തുറക്കാനാവില്ല.` : `Change the Master PIN?\n\nNew PIN: ${'•'.repeat(pin.length - 1)}${pin.slice(-1)} (${pin.length} digits)\n\nDo not forget it; the vault cannot be opened without it.`); } catch (_) {}
+            if (!yes) return { ok: false, error: 'The user declined. PIN unchanged.' };
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const key = await deriveAesKey(pin, salt);
+            const check = await encryptJson({ ok: true }, key);
+            const payload = await encryptJson(vaultItems, key);
+            storage.set(VAULT_META_KEY, { salt: bufToB64(salt), check });
+            storage.set(VAULT_DATA_KEY, payload);
+            vaultKey = key;
+            ctx.note(`🔑 ${isMl ? 'Master PIN മാറ്റി' : 'Master PIN changed'}`);
+            return { ok: true };
+          }
+          if (name === 'list_projects') {
+            return { ok: true, projects: projects.map(p => ({ id: p.id, name: p.name, priority: p.pr, progress: p.pct })) };
+          }
+          if (name === 'update_project' || name === 'delete_project') {
+            const pf = findProjectByArgs(args);
+            if (pf.error) return { ok: false, error: pf.error };
+            const p = pf.p;
+            if (name === 'delete_project') {
+              projects = projects.filter(x => x.id !== p.id); saveProjects();
+              ctx.note(`🗑 ${isMl ? 'പ്രോജക്റ്റ് നീക്കി' : 'Project deleted'}: ${p.name}`);
+              return { ok: true, name: p.name };
+            }
+            if (args.new_name) p.name = String(args.new_name).trim().slice(0, 120);
+            if (['HIGH', 'MEDIUM', 'LOW'].includes(args.priority)) p.pr = args.priority;
+            if (args.progress !== undefined && !isNaN(+args.progress)) p.pct = Math.max(0, Math.min(100, Math.round(+args.progress)));
+            saveProjects();
+            ctx.note(`📁 ${isMl ? 'പ്രോജക്റ്റ് അപ്ഡേറ്റ്' : 'Project updated'}: ${p.name} (${p.pct}%)`);
+            return { ok: true, name: p.name, progress: p.pct, priority: p.pr };
+          }
+          if (name === 'log_tracker') {
+            const c = ['Work', 'Practice', 'Gym'].includes(args.category) ? args.category : null;
+            const v = +args.hours;
+            if (!c || !(v > 0)) return { ok: false, error: 'Need category Work/Practice/Gym and hours > 0.' };
+            const d = /^\d{4}-\d{2}-\d{2}$/.test(String(args.date || '')) ? args.date : nowLocalIso().slice(0, 10);
+            trackerLogs.push({ c, v, d });
+            saveTracker();
+            ctx.note(`📈 ${c}: ${v}h (${d})`);
+            return { ok: true, category: c, hours: v, date: d };
+          }
+          if (name === 'add_ledger_entry') {
+            const type = args.type === 'CREDIT' ? 'CREDIT' : 'DEBIT';
+            const amount = +args.amount || 0;
+            const due = +args.due || 0;
+            if (amount === 0 && due === 0) return { ok: false, error: 'Amount is missing.' };
+            const date = /^\d{4}-\d{2}-\d{2}$/.test(String(args.date || '')) ? args.date : nowLocalIso().slice(0, 10);
+            const e = { id: 'l_' + Date.now(), date, type, member: String(args.member || 'Rafi'), category: String(args.category || 'Other'), payee: String(args.payee || 'General'), amount, due, note: String(args.note || '') };
+            ledger.unshift(e);
+            saveLedger();
+            ctx.note(`💰 ${type === 'CREDIT' ? (isMl ? 'വരവ്' : 'Income') : (isMl ? 'ചെലവ്' : 'Expense')}: ₹${amount} — ${e.category}`);
+            return { ok: true, entry: { type, amount, category: e.category, payee: e.payee, date } };
+          }
+          if (name === 'ledger_summary') {
+            const month = /^\d{4}-\d{2}$/.test(String(args.month || '')) ? args.month : nowLocalIso().slice(0, 7);
+            const inM = ledger.filter(e => String(e.date || '').startsWith(month));
+            const sum = (t) => inM.filter(e => e.type === t).reduce((a, e) => a + Number(e.amount || 0), 0);
+            return { ok: true, month, income: sum('CREDIT'), expense: sum('DEBIT'), pending_dues: inM.reduce((a, e) => a + Number(e.due || 0), 0), recent: inM.slice(0, 5).map(e => ({ date: e.date, type: e.type, amount: e.amount, category: e.category, payee: e.payee })) };
+          }
+          if (name === 'add_family_pin') {
+            const nm = String(args.name || '').trim(); const loc = String(args.location || '').trim();
+            if (!nm || !loc) return { ok: false, error: 'Need name and location.' };
+            famPins.unshift({ id: 'fp_' + Date.now(), name: nm, loc, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            storage.set('studio_ai_fam_pins', famPins); renderFamPins();
+            ctx.note(`📍 ${nm}: ${loc}`);
+            return { ok: true };
+          }
+          if (name === 'append_quick_note') {
+            const t = String(args.text || '').trim();
+            if (!t) return { ok: false, error: 'Empty note.' };
+            const cur = storage.get('studio_ai_quick_notes', '') || '';
+            const nv = (cur ? cur + '\n' : '') + t;
+            storage.set('studio_ai_quick_notes', nv);
+            const qn = document.getElementById('quick-notes-box'); if (qn) qn.value = nv;
+            ctx.note(`📝 ${isMl ? 'നോട്ട് ചേർത്തു' : 'Note added'}`);
+            return { ok: true };
+          }
+          if (name === 'open_tab') {
+            const tab = String(args.tab || '');
+            if (!['dashboard', 'assistant', 'vault', 'reminders', 'camera', 'ledger', 'tools'].includes(tab)) return { ok: false, error: 'Unknown tab.' };
+            switchTab(tab);
+            return { ok: true, tab };
           }
           if (name === 'web_search') {
             const out = await callGeminiWithFallback(getGeminiKey(), getGeminiModel(), [{ text: String(args.query || '') }], 'Answer factually and briefly using up-to-date information.', true);
@@ -3132,6 +3509,7 @@
 
       // ---------- Voice output: speaks while the answer is still streaming ----------
       let activeSpeaker = null;
+      let currentHtmlAudio = null;
       let cloudTtsFailUntil = 0;
       let cloudTtsModelIdx = 0;
       let _ttsToastAt = 0;
@@ -3210,6 +3588,26 @@
         return out;
       }
 
+      function playHtmlAudio(url) {
+        return new Promise((resolve, reject) => {
+          const a = new Audio();
+          a.referrerPolicy = 'no-referrer';
+          let settled = false;
+          const done = (err) => {
+            if (settled) return;
+            settled = true;
+            if (currentHtmlAudio && currentHtmlAudio.a === a) currentHtmlAudio = null;
+            err ? reject(err) : resolve();
+          };
+          a.onended = () => done();
+          a.onerror = () => done(new Error('audio load failed'));
+          currentHtmlAudio = { a, stop: () => { try { a.pause(); } catch (_) {} done(); } };
+          a.src = url;
+          const pr = a.play();
+          if (pr && pr.catch) pr.catch(e => done(e));
+        });
+      }
+
       function startSpeaker(lang, onState) {
         stopAllSpeech();
         const apiKey = getGeminiKey();
@@ -3224,21 +3622,38 @@
         let chain = Promise.resolve();
         const state = (s) => { try { if (onState) onState(s); } catch (_) {} };
 
+        async function webVoice(s) {
+          const tl = /[\u0D00-\u0D7F]/.test(s) ? 'ml' : String(lang || 'en').split('-')[0];
+          for (const piece of splitForTts(s.replace(/[*#_`~>]+/g, ' '), 170)) {
+            if (cancelled) return;
+            await playHtmlAudio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(piece)}`);
+          }
+        }
         async function speakChunk(s, pre) {
           if (cancelled) return;
           if (!spoke) { spoke = true; state('speaking'); }
+          let why = '';
           if (pre) {
             const got = await pre;
             if (cancelled) return;
-            if (got && got.samples) { await playPcm(got); return; }
-            cloudTtsFailUntil = Date.now() + 60000;
-            if (Date.now() - _ttsToastAt > 20000) {
-              _ttsToastAt = Date.now();
-              showToast('Gemini voice പ്രവർത്തിച്ചില്ല: ' + String(got?.error?.message || got?.error || '').slice(0, 120), 'warn');
+            if (got && got.samples) {
+              try { await playPcm(got); return; } catch (e) { why = 'Gemini voice: ' + (e?.message || e); }
+            } else {
+              cloudTtsFailUntil = Date.now() + 60000;
+              why = 'Gemini voice: ' + String(got?.error?.message || got?.error || 'failed');
             }
           }
           if (cancelled) return;
-          await speakBrowserPromise(s, lang);
+          const needNet = /[\u0D00-\u0D7F]/.test(s) && !hasNativeMl;
+          if (needNet) {
+            try { await webVoice(s); return; } catch (e) { why += ' | web voice: ' + (e?.message || e); }
+            if (cancelled) return;
+          }
+          const started = await speakBrowserPromise(s, lang);
+          if (!started && !cancelled && Date.now() - _ttsToastAt > 15000) {
+            _ttsToastAt = Date.now();
+            showToast('🔇 ശബ്ദം പ്ലേ ചെയ്യാനായില്ല. ' + why.slice(0, 160) + (needNet ? ' — Windows Settings → Time & language → Speech-ൽ Malayalam voice ചേർക്കൂ.' : ''), 'warn');
+          }
         }
         function enqueue(s) {
           s = s.trim();
@@ -3272,6 +3687,7 @@
             cancelled = true;
             try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
             try { if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; } } catch (_) {}
+            try { if (currentHtmlAudio) currentHtmlAudio.stop(); } catch (_) {}
             if (activeSpeaker === sp) activeSpeaker = null;
           }
         };
@@ -3349,6 +3765,7 @@
 
       function stopAllSpeech() {
         try { if (typeof activeSpeaker !== 'undefined' && activeSpeaker) activeSpeaker.cancel(); } catch (_) {}
+        try { if (typeof currentHtmlAudio !== 'undefined' && currentHtmlAudio) currentHtmlAudio.stop(); } catch (_) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
         try {
           if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; }
@@ -3426,7 +3843,7 @@
           try {
             if (!('speechSynthesis' in window)) { resolve(); return; }
             const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
-            if (!cleanText) { resolve(); return; }
+            if (!cleanText) { resolve(true); return; }
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(cleanText);
             const hasMalayalam = /[\u0D00-\u0D7F]/.test(cleanText);
@@ -3436,8 +3853,10 @@
             u.pitch = 1.07;
             const match = getBestVoice(targetLang);
             if (match) u.voice = match;
-            u.onend = () => resolve();
-            u.onerror = () => resolve();
+            let started = false;
+            u.onstart = () => { started = true; };
+            u.onend = () => resolve(started);
+            u.onerror = () => resolve(started);
             window.speechSynthesis.speak(u);
           } catch (_) { resolve(); }
         });
@@ -4265,6 +4684,7 @@
 
         // AI Form & Mic
         document.getElementById('ai-form')?.addEventListener('submit', (e) => {
+          unlockSpeechIOS();
           e.preventDefault();
           const inp = document.getElementById('ai-input');
           const txt = inp.value;
@@ -4372,6 +4792,7 @@
             activeRecStopper();
             return;
           }
+          unlockSpeechIOS();
           stopAllSpeech();
           abortBrain();
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4429,7 +4850,12 @@
           const datetime = document.getElementById('rem-datetime').value;
           const category = document.getElementById('rem-cat').value;
           if (!title || !datetime) return;
-          reminders.push({ id: 'r_' + Date.now(), title, datetime, category, done: false, notified: false });
+          const repeat = document.getElementById('rem-repeat')?.value || 'none';
+          const until = document.getElementById('rem-until')?.value || '';
+          const nr = { id: 'r_' + Date.now(), title, datetime, category, done: false, notified: false };
+          if (repeat !== 'none') { nr.repeat = repeat; if (until) nr.until = until; }
+          reminders.push(nr);
+          ensureNotifyPermission();
           document.getElementById('rem-title').value = '';
           saveReminders();
           showToast('Reminder added', 'ok');
@@ -4449,7 +4875,14 @@
           const del = e.target.closest('.rem-delete');
           if (tog) {
             const item = reminders.find(r => r.id === tog.dataset.id);
-            if (item) { item.done = !item.done; saveReminders(); }
+            if (item) {
+              if (!item.done && item.repeat && item.repeat !== 'none') {
+                const nx = nextRepeatIso(item);
+                if (nx) { item.datetime = nx; item.notified = false; showToast('അടുത്ത ആവർത്തനം: ' + nx.replace('T', ' '), 'ok'); }
+                else item.done = true;
+              } else { item.done = !item.done; }
+              saveReminders();
+            }
           } else if (del) {
             reminders = reminders.filter(r => r.id !== del.dataset.id);
             saveReminders();
