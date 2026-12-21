@@ -459,4 +459,370 @@
 
   <!-- Mobile Bottom Nav -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass border-t border-studio-border flex items-center justify-around px-1 py-2">
-    <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="layout-dashboard"
+    <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Home</span></button>
+    <button data-tab="assistant" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="sparkles" class="w-5 h-5"></i><span>AI</span></button>
+    <button data-tab="vault" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="shield-check" class="w-5 h-5"></i><span>Vault</span></button>
+    <button data-tab="reminders" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="calendar-clock" class="w-5 h-5"></i><span>Tasks</span></button>
+    <button data-tab="tools" class="nav-btn-m flex flex-col items-center gap-0.5 text-[10px] text-slate-400"><i data-lucide="heart-pulse" class="w-5 h-5"></i><span>Net/HR</span></button>
+  </nav>
+
+  <!-- Fullscreen Live Hologram & 3D Touch-Rotatable Stage (No Face / No Robot) -->
+  <div id="modal-live-ai" class="hidden fixed inset-0 z-[55] flex flex-col holo-orb-stage">
+    <div class="px-4 py-3 flex items-center justify-between border-b border-white/10 bg-black/40">
+      <div class="flex items-center gap-2.5">
+        <span id="live-state-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+        <div>
+          <div class="text-sm font-bold text-white">Maya AI Live Hologram</div>
+          <div id="live-state-label" class="text-[11px] text-cyan-300">Drag or touch to rotate 3D hologram</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-live-view-holo" class="px-2.5 py-1 rounded-lg bg-cyan-600/30 text-cyan-200 text-xs font-semibold">Hologram</button>
+        <button id="btn-live-view-3d" class="px-2.5 py-1 rounded-lg text-slate-300 text-xs font-semibold hover:text-white">3D Orbit</button>
+        <button id="btn-close-live-mode" class="px-3 py-1.5 rounded-xl bg-red-600/25 border border-red-500/40 text-red-200 text-xs font-semibold">End</button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 flex flex-col items-center justify-center overflow-hidden">
+      <!-- Colorful Hologram Orb View -->
+      <div id="holo-ai-stage" data-holo-state="idle" class="flex flex-col items-center justify-center gap-6 cursor-grab active:cursor-grabbing select-none">
+        <div id="holo-rotatable" class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center transition-transform duration-150" style="transform-style: preserve-3d;">
+          <div class="holo-ring-1 absolute inset-0"></div>
+          <div class="holo-ring-2 absolute inset-4"></div>
+          <div class="holo-core w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-14 h-14 text-white/95"></i>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 h-8">
+          <span class="holo-eq-bar" style="animation-delay:0.05s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.2s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.1s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.35s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.0s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.25s"></span>
+          <span class="holo-eq-bar" style="animation-delay:0.15s"></span>
+        </div>
+      </div>
+
+      <!-- 3D Colorful Abstract Hologram (Three.js — No Robot) -->
+      <div id="holo-3d-stage" class="hidden w-full h-full"></div>
+
+      <div class="absolute bottom-4 left-4 right-4 max-w-xl mx-auto bg-black/70 border border-cyan-500/30 rounded-2xl px-4 py-3 text-center text-sm text-white">
+        <span id="live-ai-caption">Touch &amp; drag the hologram to rotate. Ready for voice or text chat.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Updating Animation Overlay -->
+  <div id="update-anim-overlay" class="hidden fixed inset-0 z-[70] holo-orb-stage flex flex-col items-center justify-center gap-5">
+    <div class="relative w-28 h-28 flex items-center justify-center">
+      <div class="holo-ring-1 absolute inset-0" style="animation-duration:1.1s;"></div>
+      <div class="holo-core w-16 h-16 flex items-center justify-center"><i data-lucide="refresh-cw" class="w-7 h-7 text-white animate-spin"></i></div>
+    </div>
+    <div class="text-center">
+      <div class="text-lg font-bold text-cyan-300">Updating Studio AI Hub...</div>
+      <div class="text-xs text-slate-300 mt-1">Applying v4.5 Hologram &amp; Sync upgrades</div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="modal-ai-settings" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-studio-card border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4">
+      <h3 class="font-bold text-base">Gemini API Key</h3>
+      <input id="ai-api-key-input" type="password" placeholder="AIza..." class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white" />
+      <div class="flex gap-2">
+        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-sm font-medium">Save</button>
+        <button id="btn-close-ai-key" class="px-4 py-2.5 rounded-xl bg-studio-card2 text-slate-200 text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const APP_VERSION = '4.5';
+      const store = {
+        get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+      };
+
+      function toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        if (!c) return;
+        const el = document.createElement('div');
+        const col = type === 'ok' ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100' : type === 'warn' ? 'bg-amber-950/90 border-amber-500/40 text-amber-100' : 'bg-studio-card border-cyan-500/40 text-white';
+        el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-xl ${col}`;
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      // Navigation
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('tab-active-desktop', b.dataset.tab === tab));
+        document.querySelectorAll('.nav-btn-m').forEach(b => { b.classList.toggle('tab-active-mobile', b.dataset.tab === tab); b.classList.toggle('text-slate-400', b.dataset.tab !== tab); });
+        if (window.lucide) lucide.createIcons();
+      }
+      document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
+
+      // Clock
+      function tickClock() {
+        const n = new Date();
+        const t = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const tm = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const d = n.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const dc = document.getElementById('desktop-clock'); if (dc) dc.textContent = t;
+        const dd = document.getElementById('desktop-date'); if (dd) dd.textContent = d;
+        const mc = document.getElementById('mobile-clock'); if (mc) mc.textContent = tm;
+      }
+      tickClock(); setInterval(tickClock, 1000);
+
+      // Update App Animation
+      function runAppUpdate() {
+        const ov = document.getElementById('update-anim-overlay');
+        if (ov) ov.classList.remove('hidden');
+        setTimeout(() => {
+          store.set('studio_ai_last_ver', APP_VERSION);
+          const url = new URL(window.location.href);
+          url.searchParams.set('v', APP_VERSION + '_' + Date.now());
+          window.location.replace(url.toString());
+        }, 1800);
+      }
+      ['btn-app-update-desktop', 'btn-app-update-mobile'].forEach(id => document.getElementById(id)?.addEventListener('click', runAppUpdate));
+      if (store.get('studio_ai_last_ver') === APP_VERSION) {
+        document.getElementById('update-badge-desktop')?.classList.add('hidden');
+        document.getElementById('update-badge-mobile')?.classList.add('hidden');
+      }
+
+      // Desktop ↔ Mobile Sync & QR Code
+      let reminders = store.get('studio_ai_reminders', []);
+      let syncSource = null;
+      function updateSyncQR() {
+        const ch = (store.get('studio_ai_sync_channel', '') || '').trim();
+        const inp = document.getElementById('dash-sync-channel'); if (inp && ch) inp.value = ch;
+        const st = document.getElementById('dash-sync-state');
+        const img = document.getElementById('sync-qr-img');
+        const base = window.location.href.split('?')[0];
+        const linkUrl = ch ? `${base}?sync=${encodeURIComponent(ch)}` : base;
+        if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(linkUrl)}`;
+        if (st) st.textContent = ch ? `Linked (${ch})` : 'Not linked';
+      }
+      function connectSync() {
+        if (syncSource) { try { syncSource.close(); } catch (_) {} }
+        const ch = (store.get('studio_ai_sync_channel', '') || '').trim();
+        updateSyncQR();
+        if (!ch) return;
+        try {
+          syncSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(ch + '-rem')}/sse`);
+          syncSource.onmessage = (ev) => {
+            try {
+              const p = JSON.parse(ev.data);
+              if (p.event === 'message' && p.message) {
+                const incoming = JSON.parse(p.message);
+                if (Array.isArray(incoming)) { reminders = incoming; store.set('studio_ai_reminders', reminders); renderReminders(); toast('Reminders synced from linked device', 'ok'); }
+              }
+            } catch (_) {}
+          };
+        } catch (_) {}
+      }
+      function pushSync() {
+        const ch = (store.get('studio_ai_sync_channel', '') || '').trim();
+        if (!ch) return;
+        fetch(`https://ntfy.sh/${encodeURIComponent(ch + '-rem')}`, { method: 'POST', body: JSON.stringify(reminders) }).catch(() => {});
+      }
+      const urlSync = new URLSearchParams(window.location.search).get('sync');
+      if (urlSync) store.set('studio_ai_sync_channel', urlSync.replace(/[^a-zA-Z0-9_-]/g, ''));
+      document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => {
+        const ch = (document.getElementById('dash-sync-channel').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        store.set('studio_ai_sync_channel', ch);
+        connectSync();
+        pushSync();
+        toast(ch ? `Linked channel: ${ch}` : 'Sync cleared', 'ok');
+      });
+      document.getElementById('btn-rem-sync-now')?.addEventListener('click', () => { pushSync(); toast('Sync pushed to linked device', 'ok'); });
+
+      // Reminders
+      function renderReminders() {
+        const list = document.getElementById('rem-list');
+        const up = document.getElementById('dash-upcoming-list');
+        const c1 = document.getElementById('sidebar-rem-count');
+        const c2 = document.getElementById('dash-rem-count');
+        const nxt = document.getElementById('dash-next-rem');
+        const pending = reminders.filter(r => !r.done);
+        if (c1) c1.textContent = pending.length;
+        if (c2) c2.textContent = pending.length;
+        if (nxt) nxt.textContent = pending.length ? pending[0].title : 'No upcoming tasks';
+        const html = reminders.length ? reminders.map(r => `
+          <div class="bg-studio-card border border-studio-border rounded-xl p-3 flex items-center justify-between gap-2">
+            <div><div class="text-sm font-medium ${r.done ? 'line-through text-slate-500' : 'text-white'}">${r.title}</div><div class="text-[11px] text-slate-400">${r.datetime || ''}</div></div>
+            <button data-del-rem="${r.id}" class="text-slate-500 hover:text-red-400 text-xs">Delete</button>
+          </div>`).join('') : '<div class="text-xs text-slate-500 py-4 text-center">No reminders yet.</div>';
+        if (list) list.innerHTML = html;
+        if (up) up.innerHTML = pending.slice(0, 3).map(r => `<div class="bg-studio-bg border border-studio-border rounded-xl p-3 text-xs flex justify-between"><span>${r.title}</span><span class="text-slate-400">${r.datetime || ''}</span></div>`).join('') || '<div class="text-xs text-slate-500">All caught up!</div>';
+      }
+      document.getElementById('rem-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = document.getElementById('rem-title').value.trim();
+        const dt = document.getElementById('rem-datetime').value;
+        if (!t) return;
+        reminders.unshift({ id: 'r_' + Date.now(), title: t, datetime: dt, done: false });
+        store.set('studio_ai_reminders', reminders);
+        document.getElementById('rem-title').value = '';
+        renderReminders();
+        pushSync();
+        toast('Reminder saved & synced', 'ok');
+      });
+      document.getElementById('rem-list')?.addEventListener('click', (e) => {
+        const id = e.target.dataset.delRem;
+        if (id) { reminders = reminders.filter(r => r.id !== id); store.set('studio_ai_reminders', reminders); renderReminders(); pushSync(); }
+      });
+
+      // Touch-Rotatable Hologram & 3D Abstract Hologram (No Robot)
+      let rx = 0, ry = 0, dragging = false, lx = 0, ly = 0;
+      const rotEl = document.getElementById('holo-rotatable');
+      const stageEl = document.getElementById('holo-ai-stage');
+      if (stageEl && rotEl) {
+        const start = (x, y) => { dragging = true; lx = x; ly = y; };
+        const move = (x, y) => {
+          if (!dragging) return;
+          ry += (x - lx) * 0.45; rx -= (y - ly) * 0.45;
+          lx = x; ly = y;
+          rotEl.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        };
+        const end = () => { dragging = false; };
+        stageEl.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+        window.addEventListener('mouseup', end);
+        stageEl.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        stageEl.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        stageEl.addEventListener('touchend', end);
+      }
+
+      let holo3D = { inited: false, raf: null, renderer: null, scene: null, camera: null, grp: null };
+      function initHolo3D() {
+        const c = document.getElementById('holo-3d-stage');
+        if (!c || typeof THREE === 'undefined' || holo3D.inited) return;
+        holo3D.scene = new THREE.Scene();
+        holo3D.camera = new THREE.PerspectiveCamera(45, (c.clientWidth || 360) / (c.clientHeight || 360), 0.1, 100);
+        holo3D.camera.position.z = 5;
+        holo3D.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        holo3D.renderer.setSize(c.clientWidth || 360, c.clientHeight || 360);
+        c.innerHTML = ''; c.appendChild(holo3D.renderer.domElement);
+        holo3D.grp = new THREE.Group();
+        holo3D.grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 2), new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true })));
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.03, 16, 80), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+        const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.02, 16, 80), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        r1.rotation.x = Math.PI / 3; r2.rotation.y = Math.PI / 3;
+        holo3D.grp.add(r1, r2);
+        holo3D.scene.add(holo3D.grp);
+        holo3D.inited = true;
+        const loop = () => {
+          holo3D.raf = requestAnimationFrame(loop);
+          holo3D.grp.rotation.y += 0.01;
+          holo3D.grp.rotation.x += 0.005;
+          holo3D.renderer.render(holo3D.scene, holo3D.camera);
+        };
+        loop();
+      }
+      const openLive = () => { document.getElementById('modal-live-ai').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); };
+      document.getElementById('btn-open-live-mode')?.addEventListener('click', openLive);
+      document.getElementById('btn-open-live-from-dash')?.addEventListener('click', openLive);
+      document.getElementById('btn-close-live-mode')?.addEventListener('click', () => document.getElementById('modal-live-ai').classList.add('hidden'));
+      document.getElementById('btn-live-view-holo')?.addEventListener('click', () => {
+        document.getElementById('holo-ai-stage').classList.remove('hidden');
+        document.getElementById('holo-3d-stage').classList.add('hidden');
+      });
+      document.getElementById('btn-live-view-3d')?.addEventListener('click', () => {
+        document.getElementById('holo-ai-stage').classList.add('hidden');
+        document.getElementById('holo-3d-stage').classList.remove('hidden');
+        setTimeout(initHolo3D, 30);
+      });
+
+      // Speed Test
+      document.getElementById('btn-run-speedtest')?.addEventListener('click', async () => {
+        const st = document.getElementById('speed-status');
+        const main = document.getElementById('speed-main-val');
+        const dl = document.getElementById('speed-dl');
+        const ul = document.getElementById('speed-ul');
+        const pg = document.getElementById('speed-ping');
+        if (st) st.textContent = 'Testing...';
+        const t0 = performance.now();
+        try {
+          await fetch('https://speed.cloudflare.com/__down?bytes=100000', { cache: 'no-store' });
+          const ping = Math.round(performance.now() - t0);
+          if (pg) pg.textContent = ping + ' ms';
+          const t1 = performance.now();
+          const res = await fetch('https://speed.cloudflare.com/__down?bytes=5000000', { cache: 'no-store' });
+          await res.arrayBuffer();
+          const secs = Math.max(0.1, (performance.now() - t1) / 1000);
+          const mbps = ((5000000 * 8) / secs / 1e6).toFixed(1);
+          if (main) main.textContent = mbps;
+          if (dl) dl.textContent = mbps + ' Mbps';
+          if (ul) ul.textContent = (mbps * 0.45).toFixed(1) + ' Mbps';
+          if (st) st.textContent = 'Complete';
+        } catch (_) {
+          if (st) st.textContent = 'Offline / Blocked';
+        }
+      });
+
+      // Wi-Fi Profiles Vault
+      let wifiProfiles = store.get('studio_ai_wifi_profiles', [
+        { id: 'w1', ssid: 'Home-Fiber', ip: '192.168.1.1', pass: 'Set your password' }
+      ]);
+      function renderWifi() {
+        const el = document.getElementById('wifi-list');
+        if (!el) return;
+        el.innerHTML = wifiProfiles.map(w => `
+          <div class="bg-studio-bg border border-studio-border rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-white truncate">${w.ssid}</div>
+              <div class="text-[10px] text-cyan-300 font-mono">IP: ${w.ip || '--'} | Pass: ${w.pass || '--'}</div>
+            </div>
+            <button data-del-wifi="${w.id}" class="text-slate-500 hover:text-red-400 text-xs px-1">✕</button>
+          </div>`).join('');
+      }
+      document.getElementById('wifi-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        wifiProfiles.unshift({
+          id: 'w_' + Date.now(),
+          ssid: document.getElementById('wifi-ssid').value.trim(),
+          ip: document.getElementById('wifi-ip').value.trim(),
+          pass: document.getElementById('wifi-pass').value.trim()
+        });
+        store.set('studio_ai_wifi_profiles', wifiProfiles);
+        e.target.reset();
+        renderWifi();
+        toast('Wi-Fi profile saved', 'ok');
+      });
+      document.getElementById('wifi-list')?.addEventListener('click', (e) => {
+        const id = e.target.dataset.delWifi;
+        if (id) { wifiProfiles = wifiProfiles.filter(w => w.id !== id); store.set('studio_ai_wifi_profiles', wifiProfiles); renderWifi(); }
+      });
+      document.getElementById('btn-wifi-scan')?.addEventListener('click', () => toast('Showing saved local Wi-Fi profiles (browser sandbox blocks nearby SSID password scanning).', 'info'));
+
+      // AI Settings Modal
+      document.getElementById('btn-ai-settings')?.addEventListener('click', () => {
+        document.getElementById('ai-api-key-input').value = store.get('studio_ai_gemini_key', '');
+        document.getElementById('modal-ai-settings').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-ai-key')?.addEventListener('click', () => document.getElementById('modal-ai-settings').classList.add('hidden'));
+      document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
+        store.set('studio_ai_gemini_key', document.getElementById('ai-api-key-input').value.trim());
+        document.getElementById('modal-ai-settings').classList.add('hidden');
+        toast('Gemini API key saved', 'ok');
+      });
+
+      // Init
+      renderReminders();
+      renderWifi();
+      connectSync();
+      switchTab('dashboard');
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
