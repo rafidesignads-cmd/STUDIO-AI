@@ -102,7 +102,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.0</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.1</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -167,7 +167,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.0</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.1</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -194,7 +194,7 @@
             <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">🌤 --°C</span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              All-in-One v4.0
+              All-in-One v4.1
             </span>
           </div>
         </div>
@@ -765,7 +765,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.0)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.1)</span>
               </div>
             </div>
 
@@ -1144,19 +1144,19 @@
         <div>
           <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Model</label>
           <select id="ai-model-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / New Keys)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended — Fast)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Standard)</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy)</option>
           </select>
         </div>
         <div>
           <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Natural Voice (TTS)</label>
           <select id="ai-voice-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-            <option value="Aoede">Aoede (Warm, Natural — Gemini style)</option>
-            <option value="Kore">Kore (Clear, Calm)</option>
-            <option value="Puck">Puck (Bright, Energetic)</option>
-            <option value="Charon">Charon (Deep, Studio)</option>
-            <option value="browser">Browser Default Voice (Offline fallback)</option>
+            <option value="browser">Native Malayalam (കുഞ്ഞാപ്പു വോയിസ് — ശുപാർശ ചെയ്യുന്നത്)</option>
+            <option value="Aoede">Aoede (Gemini Cloud TTS)</option>
+            <option value="Kore">Kore (Gemini Cloud TTS — Clear)</option>
+            <option value="Puck">Puck (Gemini Cloud TTS — Bright)</option>
+            <option value="Charon">Charon (Gemini Cloud TTS — Deep)</option>
           </select>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
@@ -1333,15 +1333,20 @@
         setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
       }
 
-      function speakText(text, lang = 'en-US') {
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } catch (_) {} }
+
+      function speakText(text, lang = 'ml-IN') {
         try {
           if (!('speechSynthesis' in window)) return;
+          const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!cleanText) return;
           window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = lang;
-          u.rate = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+          const hasMalayalam = /[\u0D00-\u0D7F]/.test(cleanText);
+          const targetLang = hasMalayalam ? 'ml-IN' : lang;
+          const u = new SpeechSynthesisUtterance(cleanText);
+          u.lang = targetLang;
+          u.rate = 0.98;
+          const match = getBestVoice(targetLang);
           if (match) u.voice = match;
           window.speechSynthesis.speak(u);
         } catch (_) {}
@@ -2446,9 +2451,85 @@
         { role: 'ai', text: 'നമസ്കാരം! ഞാൻ നിങ്ങളുടെ Studio AI (Gemini) അസിസ്റ്റന്റ് ആണ്. മലയാളത്തിൽ എന്ത് വേണമെങ്കിലും ചോദിക്കാം—റിമൈൻഡർ ചേർക്കാനോ, അടുത്ത പ്രോഗ്രാം അറിയാനോ, ക്യാമറ/വാൾട്ട് സ്റ്റാറ്റസ് പരിശോധിക്കാനോ സഹായിക്കാം.' }
       ];
 
+      function getGeminiKey() {
+        const candidates = ['studio_ai_gemini_key', 'gemini_api_key'];
+        for (const k of candidates) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            try {
+              const parsed = JSON.parse(raw);
+              if (typeof parsed === 'string' && parsed.trim()) return parsed.trim();
+            } catch (_) {
+              if (raw.trim() && raw.trim() !== '""' && raw.trim() !== 'null') return raw.trim();
+            }
+          } catch (_) {}
+        }
+        return '';
+      }
+
+      function getGeminiModel() {
+        const m = storage.get('studio_ai_gemini_model', 'gemini-3.5-flash-lite');
+        return (typeof m === 'string' && m.trim()) ? m.trim() : 'gemini-3.5-flash-lite';
+      }
+
+      function getBestVoice(lang = 'ml-IN') {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const norm = (s) => String(s || '').replace(/_/g, '-').toLowerCase();
+        const target = norm(lang);
+        const prefix = target.split('-')[0];
+        return (
+          voices.find(v => norm(v.lang) === target) ||
+          voices.find(v => norm(v.lang).startsWith(prefix + '-')) ||
+          voices.find(v => norm(v.lang).startsWith(prefix)) ||
+          (prefix === 'ml' ? voices.find(v => /malayalam|മലയാളം/i.test(v.name || '')) : null) ||
+          null
+        );
+      }
+
+      async function callGeminiWithFallback(apiKey, preferredModel, parts, sysText, allowGrounding) {
+        const modelsToTry = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']
+          .filter((v, i, a) => v && a.indexOf(v) === i);
+        let lastErr = '';
+        for (const m of modelsToTry) {
+          const groundOpts = allowGrounding ? [true, false] : [false];
+          for (const useG of groundOpts) {
+            const reqBody = {
+              contents: [{ role: 'user', parts }]
+            };
+            if (sysText) reqBody.systemInstruction = { parts: [{ text: sysText }] };
+            if (useG) reqBody.tools = [{ googleSearch: {} }];
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(reqBody)
+              });
+              const data = await res.json();
+              if (res.ok) {
+                const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (txt) return { ok: true, text: txt, modelUsed: m };
+                lastErr = 'Empty response';
+              } else {
+                const msg = data?.error?.message || `HTTP ${res.status}`;
+                lastErr = `${m}: ${msg}`;
+                // Retry next option on model deprecated / 404 / grounding error
+                if (useG && (res.status === 400 || res.status === 429)) continue;
+                if (res.status === 404 || /no longer available|not found|deprecated/i.test(msg)) break;
+                return { ok: false, error: lastErr };
+              }
+            } catch (e) {
+              lastErr = e?.message || 'Network error';
+            }
+          }
+        }
+        return { ok: false, error: lastErr || 'API call failed' };
+      }
+
       function updateAiApiBanner() {
-        const key = (storage.get('studio_ai_gemini_key', '') || '').trim();
-        const model = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
+        const key = getGeminiKey();
+        const model = getGeminiModel();
         const bar = document.getElementById('ai-api-status-bar');
         const txt = document.getElementById('ai-api-status-text');
         const btn = document.getElementById('btn-ai-open-key-bar');
@@ -2540,44 +2621,25 @@
             ? 'iPhone-ൽ Safari-യിൽ ലിങ്ക് തുറന്ന് Share → Add to Home Screen നൽകുക. Windows Chrome-ൽ Menu → Save and share → Install page as app നൽകുക.'
             : 'On iPhone Safari, tap Share → Add to Home Screen. On Windows Chrome, click Menu → Save and share → Install page as app.';
         } else {
-          // Real Gemini API call
-          const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
-          const model = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
+          // Real Gemini API call (with auto model/grounding fallback)
+          const apiKey = getGeminiKey();
+          const model = getGeminiModel();
           if (apiKey) {
-            try {
-              const sysText = isMl
-                ? 'You are Studio AI Hub, Rafi\'s personal studio and daily assistant. ALWAYS reply in clear, natural, concise Malayalam (മലയാളം). Keep answers helpful and easy to read aloud.'
-                : 'You are Studio AI Hub, Rafi\'s personal studio and daily assistant. Reply clearly and concisely in English.';
-              const reqBody = {
-                systemInstruction: { parts: [{ text: sysText }] },
-                contents: [{ role: 'user', parts: [{ text: q }] }]
-              };
-              if (storage.get('studio_ai_grounding', true)) {
-                reqBody.tools = [{ googleSearch: {} }];
-              }
-              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(reqBody)
-              });
-              const data = await res.json();
-              if (!res.ok) {
-                const errMsg = data?.error?.message || `HTTP ${res.status}`;
-                reply = isMl
-                  ? `Gemini API എറർ (${model}): ${errMsg}. API Settings-ൽ കീയോ മോഡലോ പരിശോധിക്കുക.`
-                  : `Gemini API error (${model}): ${errMsg}. Check your key or model in API Settings.`;
-              } else {
-                reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || (isMl ? 'മറുപടി ലഭിച്ചില്ല. API കീ പരിശോധിക്കുക.' : 'No response received. Check your API key.');
-              }
-            } catch (e) {
+            const sysText = isMl
+              ? "You are Studio AI Hub (കുഞ്ഞാപ്പു), Rafi's personal studio and daily assistant. ALWAYS reply in clear, natural, concise Malayalam (മലയാളം script only, no Manglish, no markdown symbols like * or #). Keep answers helpful and easy to read aloud."
+              : "You are Studio AI Hub, Rafi's personal studio and daily assistant. Reply clearly and concisely in English without markdown symbols.";
+            const out = await callGeminiWithFallback(apiKey, model, [{ text: q }], sysText, Boolean(storage.get('studio_ai_grounding', true)));
+            if (out.ok) {
+              reply = out.text;
+            } else {
               reply = isMl
-                ? 'Gemini API-യുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് കണക്ഷനും API കീയും പരിശോധിക്കുക.'
-                : 'Could not reach the Gemini API right now. Please check your internet connection and API key.';
+                ? `Gemini API എറർ (${out.error}). API Settings-ൽ കീയോ quota-യോ പരിശോധിക്കുക.`
+                : `Gemini API error (${out.error}). Check your key or quota in API Settings.`;
             }
           } else {
             reply = isMl
-              ? 'പൂർണ്ണമായ മലയാളം Gemini AI മറുപടികൾക്ക് മുകളിലെ "Gemini API" ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് നിങ്ങളുടെ സൗജന്യ Google AI Studio API കീ ചേർക്കൂ. അതുവരെ "അടുത്ത പ്രോഗ്രാം?", "ക്യാമറ സ്റ്റാറ്റസ്", "വാൾട്ട് സ്റ്റാറ്റസ്" തുടങ്ങിയ കമാൻഡുകൾ ഉപയോഗിക്കാം.'
-              : 'Add your free Gemini API key under "Gemini API" above for full AI conversations. Right now you can use quick commands like "next program", "camera status", or "remind me...".';
+              ? 'പൂർണ്ണമായ മലയാളം Gemini AI മറുപടികൾക്ക് മുകളിലെ "Gemini API" ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് നിങ്ങളുടെ Google AI Studio API കീ ചേർക്കൂ.'
+              : 'Add your Gemini API key under "Gemini API" above for full AI conversations.';
           }
         }
 
@@ -2602,7 +2664,7 @@
       async function speakGeminiOrFallback(text, lang = 'ml-IN', onStateChange = null) {
         stopAllSpeech();
         const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
-        const voiceName = storage.get('studio_ai_gemini_voice', 'Aoede');
+        const voiceName = storage.get('studio_ai_gemini_voice', 'browser');
         if (onStateChange) onStateChange('speaking');
 
         if (!apiKey || voiceName === 'browser') {
@@ -2668,12 +2730,16 @@
         return new Promise((resolve) => {
           try {
             if (!('speechSynthesis' in window)) { resolve(); return; }
+            const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!cleanText) { resolve(); return; }
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = lang;
-            u.rate = 1.0;
-            const voices = window.speechSynthesis.getVoices();
-            const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+            const u = new SpeechSynthesisUtterance(cleanText);
+            const hasMalayalam = /[\u0D00-\u0D7F]/.test(cleanText);
+            const targetLang = hasMalayalam ? 'ml-IN' : lang;
+            u.lang = targetLang;
+            u.rate = 0.98;
+            u.pitch = 1.0;
+            const match = getBestVoice(targetLang);
             if (match) u.voice = match;
             u.onend = () => resolve();
             u.onerror = () => resolve();
@@ -2941,8 +3007,8 @@
         if (userCap) { userCap.textContent = `"${q}"`; userCap.classList.remove('hidden'); }
         robot3D.setState('thinking');
 
-        const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
-        const model = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
+        const apiKey = getGeminiKey();
+        const model = getGeminiModel();
         let reply = '';
 
         if (!apiKey) {
@@ -3344,8 +3410,8 @@
           const vc = document.getElementById('ai-voice-select');
           const gr = document.getElementById('ai-grounding-toggle');
           if (inp) inp.value = storage.get('studio_ai_gemini_key', '');
-          if (mod) mod.value = storage.get('studio_ai_gemini_model', 'gemini-2.5-flash');
-          if (vc) vc.value = storage.get('studio_ai_gemini_voice', 'Aoede');
+          if (mod) mod.value = storage.get('studio_ai_gemini_model', 'gemini-3.5-flash-lite');
+          if (vc) vc.value = storage.get('studio_ai_gemini_voice', 'browser');
           if (gr) gr.checked = storage.get('studio_ai_grounding', true);
           document.getElementById('modal-ai-settings').classList.remove('hidden');
         };
@@ -3380,24 +3446,153 @@
         document.querySelectorAll('.ai-chip').forEach(ch => {
           ch.addEventListener('click', () => handleAiQuery(ch.dataset.prompt));
         });
+        // Dual-engine voice input (Kunjappu style): Web Speech API -> MediaRecorder WAV -> Gemini Audio
+        let micRecording = false;
+        let activeRecStream = null;
+        let activeRecStopper = null;
+
+        function encodeWav16k(floatData, sampleRate) {
+          const targetSr = 16000;
+          const n = Math.floor(floatData.length * targetSr / sampleRate);
+          const buf = new ArrayBuffer(44 + n * 2);
+          const view = new DataView(buf);
+          const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + n * 2, true);
+          writeStr(8, 'WAVEfmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, targetSr, true);
+          view.setUint32(28, targetSr * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, n * 2, true);
+          for (let i = 0; i < n; i++) {
+            const sample = Math.max(-1, Math.min(1, floatData[Math.floor(i * sampleRate / targetSr)] || 0));
+            view.setInt16(44 + i * 2, sample * 32767, true);
+          }
+          let bin = '';
+          const u8 = new Uint8Array(buf);
+          for (let i = 0; i < u8.length; i += 8000) {
+            bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8000));
+          }
+          return btoa(bin);
+        }
+
+        async function recordAndSendGeminiAudio() {
+          const apiKey = getGeminiKey();
+          if (!apiKey) {
+            showToast('മൈക്ക് audio അയക്കാൻ Gemini API കീ ചേർക്കൂ.', 'warn');
+            return;
+          }
+          const micBtn = document.getElementById('btn-ai-mic');
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            activeRecStream = stream;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ac = new AudioCtx();
+            if (ac.state === 'suspended') await ac.resume();
+            const chunks = [];
+            const mr = new MediaRecorder(stream);
+            mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            const stopped = new Promise(res => { mr.onstop = res; });
+            mr.start();
+            micRecording = true;
+            if (micBtn) micBtn.classList.add('ring-2', 'ring-red-400', 'bg-red-600/30');
+            showToast('കേൾക്കുന്നു... സംസാരിച്ച് തീർന്നാൽ വീണ്ടും മൈക്ക് അമർത്തുക 🎙', 'info');
+
+            await new Promise((resolve) => {
+              const timer = setTimeout(resolve, 12000);
+              activeRecStopper = () => { clearTimeout(timer); resolve(); };
+            });
+
+            micRecording = false;
+            activeRecStopper = null;
+            if (micBtn) micBtn.classList.remove('ring-2', 'ring-red-400', 'bg-red-600/30');
+            mr.stop();
+            stream.getTracks().forEach(t => t.stop());
+            activeRecStream = null;
+            await stopped;
+
+            const blob = new Blob(chunks);
+            const arr = await blob.arrayBuffer();
+            const decoded = await ac.decodeAudioData(arr);
+            ac.close();
+            const wavB64 = encodeWav16k(decoded.getChannelData(0), decoded.sampleRate);
+
+            const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
+            const isMl = lang === 'ml-IN';
+            aiHistory.push({ role: 'user', text: '🎤 (ശബ്ദസന്ദേശം)' });
+            renderAiMessages();
+            const promptText = isMl
+              ? 'ഈ ശബ്ദസന്ദേശം കേട്ട് അതിന് വ്യക്തമായ മലയാളത്തിൽ ചെറുതായി ഉത്തരം പറയൂ. Markdown ചിഹ്നങ്ങൾ ഒഴിവാക്കൂ.'
+              : 'Listen to this audio message and reply concisely in English.';
+            const out = await callGeminiWithFallback(
+              apiKey,
+              getGeminiModel(),
+              [{ inline_data: { mime_type: 'audio/wav', data: wavB64 } }, { text: promptText }],
+              '',
+              false
+            );
+            const reply = out.ok ? out.text : `Audio AI Error: ${out.error}`;
+            aiHistory.push({ role: 'ai', text: reply });
+            renderAiMessages();
+            if (document.getElementById('ai-tts-toggle')?.checked) {
+              speakGeminiOrFallback(reply, lang);
+            }
+          } catch (e) {
+            micRecording = false;
+            activeRecStopper = null;
+            if (micBtn) micBtn.classList.remove('ring-2', 'ring-red-400', 'bg-red-600/30');
+            if (activeRecStream) { try { activeRecStream.getTracks().forEach(t => t.stop()); } catch (_) {} activeRecStream = null; }
+            const name = e?.name || '';
+            if (name === 'NotAllowedError') {
+              showToast('മൈക്ക് അനുമതി ഇല്ല (NotAllowedError). Safari Settings-ൽ Allow ചെയ്ത് പേജ് റിഫ്രഷ് ചെയ്യൂ.', 'warn');
+            } else if (name === 'NotFoundError') {
+              showToast('മൈക്ക് കണ്ടെത്തിയില്ല (NotFoundError).', 'warn');
+            } else {
+              showToast('മൈക്ക് എറർ: ' + (e?.message || name || 'unknown'), 'warn');
+            }
+          }
+        }
+
         document.getElementById('btn-ai-mic')?.addEventListener('click', () => {
+          if (micRecording && activeRecStopper) {
+            activeRecStopper();
+            return;
+          }
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
-            showToast('Voice input not supported in this browser.', 'warn');
+            recordAndSendGeminiAudio();
             return;
           }
           try {
             const rec = new SR();
             rec.lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
-            rec.onstart = () => showToast('Listening...', 'info');
+            let gotResult = false;
+            rec.onstart = () => showToast('കേൾക്കുന്നു... സംസാരിച്ചോളൂ 🎙', 'info');
             rec.onresult = (ev) => {
+              gotResult = true;
               const t = ev.results?.[0]?.[0]?.transcript || '';
               if (t) handleAiQuery(t);
             };
-            rec.onerror = () => showToast('Microphone blocked or unavailable.', 'warn');
+            rec.onerror = (ev) => {
+              const code = ev?.error || 'error';
+              if (code === 'no-speech' || code === 'aborted') return;
+              // Automatically fall back to Kunjappu-style MediaRecorder -> Gemini Audio on iPhone/PWA!
+              showToast(`Speech (${code}) → ഓഡിയോ മോഡ് തുറക്കുന്നു...`, 'info');
+              recordAndSendGeminiAudio();
+            };
+            rec.onend = () => {
+              if (!gotResult) {
+                // Silent end without result — user can tap again
+              }
+            };
             rec.start();
           } catch (_) {
-            showToast('Could not start voice recognition.', 'warn');
+            recordAndSendGeminiAudio();
           }
         });
 
