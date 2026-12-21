@@ -227,7 +227,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.3</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.4</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -292,7 +292,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.3</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.4</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -319,7 +319,7 @@
             <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">🌤 --°C</span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              All-in-One v4.3
+              All-in-One v4.4
             </span>
           </div>
         </div>
@@ -890,7 +890,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.3)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.4)</span>
               </div>
             </div>
 
@@ -2835,7 +2835,9 @@
         aiHistory.push({ role: 'ai', text: reply });
         renderAiMessages();
         if (document.getElementById('ai-tts-toggle')?.checked) {
-          speakGeminiOrFallback(reply, lang);
+          const hasMl = /[\u0D00-\u0D7F]/.test(reply);
+          const hasNativeMl = Boolean(getBestVoice('ml-IN'));
+          speakGeminiOrFallback(reply, lang, null, hasMl && !hasNativeMl);
         }
       }
 
@@ -2850,13 +2852,14 @@
         } catch (_) {}
       }
 
-      async function speakGeminiOrFallback(text, lang = 'ml-IN', onStateChange = null) {
+      async function speakGeminiOrFallback(text, lang = 'ml-IN', onStateChange = null, forceCloud = false) {
         stopAllSpeech();
         const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
-        const voiceName = storage.get('studio_ai_gemini_voice', 'browser');
+        const rawVoicePref = storage.get('studio_ai_gemini_voice', 'browser');
+        const voiceName = (forceCloud && rawVoicePref === 'browser') ? 'Kore' : rawVoicePref;
         if (onStateChange) onStateChange('speaking');
 
-        if (!apiKey || voiceName === 'browser') {
+        if (!apiKey || (!forceCloud && voiceName === 'browser')) {
           speakBrowserPromise(text, lang).finally(() => { if (onStateChange) onStateChange('idle'); });
           return;
         }
@@ -2865,7 +2868,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text }] }],
+              contents: [{ parts: [{ text: 'Read this naturally in clear Malayalam without changing words: ' + String(text || '').replace(/[*#_`~>]+/g, ' ').trim() }] }],
               generationConfig: {
                 responseModalities: ['AUDIO'],
                 speechConfig: {
@@ -3302,7 +3305,7 @@
           const out = await callGeminiWithFallback(
             apiKey, model, parts, sysText,
             false,
-            { maxOutputTokens: 160, temperature: 0.7 }
+            { maxOutputTokens: 512, temperature: 0.7 }
           );
           reply = out.ok ? out.text : `API Error: ${out.error}`;
         }
@@ -3310,7 +3313,14 @@
         if (aiCap) aiCap.textContent = reply;
         if (!liveTtsMuted) {
           setLiveVisualState('speaking');
-          await speakBrowserPromise(reply, lang);
+          const hasNativeMl = Boolean(getBestVoice('ml-IN'));
+          const hasMlChars = /[\u0D00-\u0D7F]/.test(reply);
+          if (hasMlChars && !hasNativeMl && getGeminiKey()) {
+            // Device lacks real Malayalam voice (typical on iPhone before downloading voice) -> use Gemini Cloud TTS (real Malayalam!)
+            await speakGeminiOrFallback(reply, lang, (s) => setLiveVisualState(s), true);
+          } else {
+            await speakBrowserPromise(reply, lang);
+          }
           setLiveVisualState('idle');
         } else {
           setLiveVisualState('idle');
