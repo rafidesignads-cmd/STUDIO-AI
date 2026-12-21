@@ -144,6 +144,32 @@ dialog::backdrop{background:#040b16d9;backdrop-filter:blur(7px)}
 .has-update{position:relative}.has-update:after{content:"";position:absolute;right:2px;top:0;animation:pulseRing 1.5s infinite}
 #version-alert{position:fixed;top:11px;right:15px;z-index:42;font-size:12px;font-weight:600;padding:11px;background:#254172;border:1px solid cyan;border-radius:10px}
 #modal-ai-settings>div{overflow-y:auto;max-height:90dvh}
+<!-- Voice Selection Setting (Gemini Integrated Voices) -->
+<div class="space-y-1.5">
+  <label for="ai-voice-select" class="text-xs text-slate-300 font-medium block">
+    Maya AI വോയിസ് (മലയാളം &amp; Gemini Voices)
+  </label>
+  <select id="ai-voice-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+    <optgroup label="Female Voices (ശുപാർശ ചെയ്യുന്നത്)">
+      <option value="Aoede" selected>Aoede — മൃദുവായ ഫീമെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Kore">Kore — വ്യക്തമായ ഫീമെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Leda">Leda — ചെറുപ്പമായ ഫീമെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Zephyr">Zephyr — ശാന്തമായ ഫീമെയിൽ വോയിസ് (Gemini)</option>
+    </optgroup>
+    <optgroup label="Male Voices">
+      <option value="Puck">Puck — ഊർജ്ജസ്വലമായ മെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Charon">Charon — ഗൗരവമുള്ള മെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Fenrir">Fenrir — ദൃഢമായ മെയിൽ വോയിസ് (Gemini)</option>
+      <option value="Orus">Orus — സാധാരണ മെയിൽ വോയിസ് (Gemini)</option>
+    </optgroup>
+    <optgroup label="Device Fallback">
+      <option value="browser">Browser Native Malayalam (ഓഫ്‌ലൈൻ / ഫോൺ വോയിസ്)</option>
+    </optgroup>
+  </select>
+  <button type="button" id="btn-test-maya-voice" class="mt-1.5 w-full py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/35 text-cyan-200 text-xs font-medium transition">
+    🔊 ഈ വോയിസ് മലയാളത്തിൽ കേട്ടുനോക്കൂ
+  </button>
+</div>
 #maya-stage{position:absolute;inset:0 0 88px;background:radial-gradient(ellipse,#162e53,#060913 74%);display:grid;place-items:center}
 #maya-stage canvas{width:min(96vw,calc(100dvh - 370px));max-height:100%;aspect-ratio:1;position:absolute;object-fit:contain;mask-image:radial-gradient(ellipse,#000 56%,transparent 71%)}
 #maya-stage canvas#volume-stage{mask-image:none;cursor:grab}
@@ -3567,6 +3593,128 @@ animateVoice('idle');
       }
       async function speakGeminiOrFallback(text, lang = 'ml-IN', onStateChange = null, forceCloud = false) {
         stopAllSpeech();
+// 1. Default to clear female Gemini voice ('Aoede')
+function getMayaVoice() {
+  return store.get('studio_ai_gemini_voice', 'Aoede') || 'Aoede';
+}
+
+// 2. Load saved voice when opening AI Settings modal
+document.getElementById('btn-ai-settings')?.addEventListener('click', () => {
+  const vs = document.getElementById('ai-voice-select');
+  if (vs) vs.value = getMayaVoice();
+});
+
+// 3. Save selected voice along with API key
+document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
+  const key = (document.getElementById('ai-api-key-input')?.value || '').trim();
+  const voice = document.getElementById('ai-voice-select')?.value || 'Aoede';
+  store.set('studio_ai_gemini_key', key);
+  store.set('studio_ai_gemini_voice', voice);
+  toast(`മായയുടെ വോയിസ് സേവ് ചെയ്തു: ${voice}`, 'ok');
+});
+
+// 4. Preview / Test button
+document.getElementById('btn-test-maya-voice')?.addEventListener('click', () => {
+  const voice = document.getElementById('ai-voice-select')?.value || 'Aoede';
+  store.set('studio_ai_gemini_voice', voice);
+  speakMayaMalayalam('നമസ്കാരം! ഞാൻ മായയാണ്. നിങ്ങളുടെ സ്റ്റുഡിയോ എഐ അസിസ്റ്റന്റ്. ഈ ശബ്ദം വ്യക്തമാണോ?', voice);
+});
+
+// 5. Clear Malayalam Female Voice Engine (Gemini Cloud TTS + ml-IN Fallback)
+let _mayaAudioCtx = null;
+let _mayaAudioSrc = null;
+
+function stopMayaSpeech() {
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+  try { if (_mayaAudioSrc) { _mayaAudioSrc.stop(); _mayaAudioSrc = null; } } catch (_) {}
+}
+
+function getMalayalamFemaleBrowserVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const mlVoices = voices.filter(v =>
+    (v.lang || '').toLowerCase().replace('_', '-').startsWith('ml') ||
+    /malayalam|മലയാളം/i.test(v.name || '')
+  );
+  const femaleRe = /female|lekha|veena|vani|sangeeta|arya|maya|priya|ananya|google/i;
+  return mlVoices.find(v => femaleRe.test(v.name || '')) || mlVoices[0] || null;
+}
+
+async function speakMayaMalayalam(text, forcedVoice = null) {
+  stopMayaSpeech();
+  const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleanText) return;
+
+  const voiceName = forcedVoice || getMayaVoice();
+  const apiKey = (store.get('studio_ai_gemini_key', '') || '').trim();
+
+  // If user chose Gemini Integrated Voice and API key exists
+  if (apiKey && voiceName !== 'browser') {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Speak the following text clearly, naturally, and warmly in standard Malayalam (Kerala accent). Read only the text:\n${cleanText}`
+              }]
+            }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+              }
+            }
+          })
+        }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        const b64 = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data)?.inlineData?.data;
+        if (b64) {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+          if (!_mayaAudioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            _mayaAudioCtx = new AC();
+          }
+          if (_mayaAudioCtx.state === 'suspended') await _mayaAudioCtx.resume();
+
+          const sampleCount = Math.floor(bytes.byteLength / 2);
+          const audioBuf = _mayaAudioCtx.createBuffer(1, sampleCount, 24000);
+          const ch = audioBuf.getChannelData(0);
+          const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          for (let i = 0; i < sampleCount; i++) ch[i] = view.getInt16(i * 2, true) / 32768;
+
+          const src = _mayaAudioCtx.createBufferSource();
+          src.buffer = audioBuf;
+          src.connect(_mayaAudioCtx.destination);
+          _mayaAudioSrc = src;
+          src.onended = () => { if (_mayaAudioSrc === src) _mayaAudioSrc = null; };
+          src.start(0);
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Fallback: Browser native Malayalam female voice (ml-IN)
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(cleanText);
+    u.lang = 'ml-IN';
+    u.rate = 0.98;   // കുറച്ചുകൂടി വ്യക്തതയുള്ള വേഗത
+    u.pitch = 1.08;  // ഫീമെയിൽ ടോൺ
+    const v = getMalayalamFemaleBrowserVoice();
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }
+}
         const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
         const rawVoicePref = storage.get('studio_ai_gemini_voice', 'browser');
         const voiceName = (forceCloud && rawVoicePref === 'browser') ? 'Kore' : rawVoicePref;
