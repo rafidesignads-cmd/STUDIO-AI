@@ -2697,7 +2697,7 @@
               });
               const data = await res.json();
               if (res.ok) {
-                const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const txt = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
                 if (txt) return { ok: true, text: txt, modelUsed: m };
                 lastErr = 'Empty response';
               } else {
@@ -2736,109 +2736,611 @@
         }
       }
 
+      // ======================================================================
+      // Assistant Brain v2 — live streaming replies, conversation memory,
+      // real actions (reminders / vault / projects) via Gemini function calling
+      // ======================================================================
+      let _aiRenderQueued = false;
+      function renderAiMessagesSoon() {
+        if (_aiRenderQueued) return;
+        _aiRenderQueued = true;
+        requestAnimationFrame(() => { _aiRenderQueued = false; renderAiMessages(); });
+      }
+
       function renderAiMessages() {
         const box = document.getElementById('ai-messages');
         if (!box) return;
         box.innerHTML = aiHistory.map(m => {
+          if (m.role === 'tool') {
+            return `<div class="flex justify-center"><div class="text-[11px] px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">${escapeHtml(m.text)}</div></div>`;
+          }
           const isUser = m.role === 'user';
+          const body = (m.pending && !m.text)
+            ? '<span class="inline-flex gap-1 text-slate-400"><span class="animate-pulse">●</span><span class="animate-pulse">●</span><span class="animate-pulse">●</span></span>'
+            : escapeHtml(m.text);
           return `
             <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${isUser ? 'bg-purple-600 text-white rounded-br-md' : 'bg-studio-card2 border border-studio-border text-slate-100 rounded-bl-md'}">${escapeHtml(m.text)}</div>
+              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${isUser ? 'bg-purple-600 text-white rounded-br-md' : 'bg-studio-card2 border border-studio-border text-slate-100 rounded-bl-md'}">${body}</div>
             </div>`;
         }).join('');
         box.scrollTop = box.scrollHeight;
       }
 
-      async function handleAiQuery(prompt) {
-        const q = prompt.trim();
-        if (!q) return;
+      // ---------- Brain state ----------
+      let brainHistory = [];          // text-only Gemini contents (conversation memory, shared by chat + live)
+      let brainAbort = null;
+      function abortBrain() {
+        if (brainAbort) { try { brainAbort.abort(); } catch (_) {} brainAbort = null; }
+      }
+
+      function nowLocalIso(d) {
+        const x = new Date(d || Date.now());
+        x.setMinutes(x.getMinutes() - x.getTimezoneOffset());
+        return x.toISOString().slice(0, 16);
+      }
+
+      function brainSystemPrompt(isMl, live) {
+        const now = new Date();
+        const wk = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()];
+        let tz = '';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+        const pending = reminders.filter(r => !r.done)
+          .sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).slice(0, 15)
+          .map(r => `- id=${r.id} | ${r.title} | ${r.datetime} | ${r.category}`).join('\n') || '(none)';
+        const lines = [
+          "You are Maya (മായ), Rafi's personal studio and daily assistant, living inside his Studio AI dashboard (Windows app + phone). Rafi is a video editor (reels). Be warm, quick and practical, like a real person on a live call.",
+          `Current local date/time: ${nowLocalIso(now)} (${wk}), timezone ${tz || 'local'}. Use it to resolve words like today, tomorrow, tonight, next Monday.`,
+          'The user message may come from speech recognition or audio, so names, numbers and Malayalam words can be slightly wrong. Infer the intended meaning. If a critical number (card/ID/phone) is unclear, ask the user to repeat it instead of guessing.',
+          'ACTIONS: You have tools. When the user asks you to set a reminder, call add_reminder (one call per reminder, even if they list many in one message). Use list_reminders / complete_reminder / delete_reminder to manage them, add_project for projects, save_vault_item to store passwords, Aadhaar/ID, PAN, bank / debit / credit card details or secure notes, and web_search for current facts. Never say an action is done unless the tool result says ok:true; if a tool fails, say so and explain what is needed.',
+          'For reminders: if the user gives no time, ask once. If they say only a day (e.g. tomorrow), use 09:00. If a bare clock time has already passed today, use the next occurrence. Category: Broadcast for programs/news, Work for edits/client work, Personal otherwise.',
+          'VAULT: save_vault_item opens a confirmation dialog for the user, and the vault must be unlocked first. Put the main secret (password / full number) in secret, and the username / bank name / card name in identifier; extra details like expiry go into secret after " | ". NEVER repeat or read back passwords, card numbers, Aadhaar, PAN, CVV or PINs in your reply. If the user dictates a CVV or ATM PIN, mention once, briefly, that it is safer not to store those.',
+          'After using tools, confirm in one short natural sentence what you did (title and time for reminders).',
+          `Pending reminders right now:\n${pending}`,
+          `Vault: ${vaultKey ? 'UNLOCKED (' + vaultItems.length + ' items)' : 'LOCKED'}. Camera sentinel: ${camStream ? 'live' : 'standby'}.`
+        ];
+        if (isMl) {
+          lines.push(
+            'LANGUAGE: Reply ONLY in correct, natural, standard Malayalam written in Malayalam script. Use complete grammatical sentences with correct verb endings, case suffixes and sandhi, the way an educated Malayali speaks. Never translate word-for-word from English and never write Manglish (Malayalam in Latin letters). Prefer simple everyday words. Common loanwords may be written in Malayalam script (റിമൈൻഡർ, പാസ്‌വേഡ്, ഫയൽ, എഡിറ്റ്, റീൽ). Say times naturally: രാവിലെ, ഉച്ചയ്ക്ക്, വൈകുന്നേരം, രാത്രി (e.g. "വൈകുന്നേരം 5:30-ന്"). Use digits for numbers. Double-check spelling and chillu letters (ൻ ർ ൽ ൾ ൺ) before answering. No markdown, no asterisks, no bullets, no emojis.'
+          );
+        } else {
+          lines.push('LANGUAGE: Reply in clear, natural English. No markdown symbols or emojis.');
+        }
+        lines.push(live
+          ? 'STYLE: This is a live voice conversation. Answer in 1 to 3 short spoken sentences. If a camera image is attached, answer about what you see.'
+          : 'STYLE: Be concise, at most about 5 short sentences unless the user asks for detail.');
+        return lines.join('\n\n');
+      }
+
+      // ---------- Tools ----------
+      const BRAIN_TOOLS = [{
+        functionDeclarations: [
+          {
+            name: 'add_reminder',
+            description: 'Create a reminder for a work item, program, or personal task.',
+            parameters: {
+              type: 'object',
+              properties: {
+                title: { type: 'string', description: 'Short reminder title, in the language the user speaks.' },
+                datetime_local: { type: 'string', description: 'Absolute local time as YYYY-MM-DDTHH:MM (24-hour).' },
+                minutes_from_now: { type: 'integer', description: 'Use instead of datetime_local for relative times such as in 30 minutes.' },
+                category: { type: 'string', enum: ['Broadcast', 'Work', 'Personal'] }
+              },
+              required: ['title']
+            }
+          },
+          {
+            name: 'list_reminders',
+            description: 'List reminders.',
+            parameters: { type: 'object', properties: { include_done: { type: 'boolean' } } }
+          },
+          {
+            name: 'complete_reminder',
+            description: 'Mark a reminder as done, by id or by part of its title.',
+            parameters: { type: 'object', properties: { id: { type: 'string' }, title_contains: { type: 'string' } } }
+          },
+          {
+            name: 'delete_reminder',
+            description: 'Delete a reminder, by id or by part of its title.',
+            parameters: { type: 'object', properties: { id: { type: 'string' }, title_contains: { type: 'string' } } }
+          },
+          {
+            name: 'add_project',
+            description: 'Add a project to the projects/priorities list.',
+            parameters: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                priority: { type: 'string', enum: ['HIGH', 'MEDIUM', 'LOW'] }
+              },
+              required: ['name']
+            }
+          },
+          {
+            name: 'save_vault_item',
+            description: 'Save an item in the encrypted Personal Vault (after the user confirms in a dialog). Vault must be unlocked.',
+            parameters: {
+              type: 'object',
+              properties: {
+                category: { type: 'string', enum: ['Password', 'ID Card', 'Financial', 'Note'], description: 'Password = logins, ID Card = Aadhaar/ID, Financial = PAN, bank, debit/credit card, Note = secure note.' },
+                title: { type: 'string', description: 'Label, e.g. "SBI Debit Card" or "Instagram login".' },
+                identifier: { type: 'string', description: 'Username, bank/card name, or ID label.' },
+                secret: { type: 'string', description: 'The password or full number (plus extra details separated by " | ").' }
+              },
+              required: ['category', 'title', 'secret']
+            }
+          },
+          {
+            name: 'web_search',
+            description: 'Search the web for current information.',
+            parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
+          }
+        ]
+      }];
+
+      function findReminderByArgs(args) {
+        const id = (args.id || '').trim();
+        if (id) {
+          const r = reminders.find(x => x.id === id);
+          return r ? { r } : { error: 'No reminder with that id.' };
+        }
+        const t = (args.title_contains || '').trim().toLowerCase();
+        if (!t) return { error: 'Give an id or part of the title.' };
+        const hits = reminders.filter(x => (x.title || '').toLowerCase().includes(t));
+        if (hits.length === 0) return { error: 'No reminder matches that text.' };
+        if (hits.length > 1) return { error: 'More than one match: ' + hits.map(h => `${h.title} (${h.datetime})`).join('; ') + '. Ask the user which one.' };
+        return { r: hits[0] };
+      }
+
+      function fmtWhen(iso, isMl) {
+        const d = new Date(iso);
+        if (isNaN(d)) return iso;
+        try { return d.toLocaleString(isMl ? 'ml-IN' : undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+        catch (_) { return iso; }
+      }
+
+      async function execBrainTool(name, args, ctx) {
+        const isMl = ctx.isMl;
+        try {
+          if (name === 'add_reminder') {
+            const title = String(args.title || '').trim().slice(0, 120);
+            if (!title) return { ok: false, error: 'Missing title.' };
+            let dt = '';
+            if (args.minutes_from_now !== undefined && args.minutes_from_now !== null && !isNaN(+args.minutes_from_now)) {
+              dt = nowLocalIso(Date.now() + Math.max(0, +args.minutes_from_now) * 60000);
+            } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(args.datetime_local || ''))) {
+              dt = String(args.datetime_local).slice(0, 16);
+            } else {
+              return { ok: false, error: 'Need datetime_local (YYYY-MM-DDTHH:MM) or minutes_from_now.' };
+            }
+            if (isNaN(new Date(dt))) return { ok: false, error: 'Invalid date/time.' };
+            if (new Date(dt).getTime() < Date.now() - 60000) return { ok: false, error: 'That time is already in the past. Ask the user for a future time.' };
+            const category = ['Broadcast', 'Work', 'Personal'].includes(args.category) ? args.category : 'Work';
+            const r = { id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, datetime: dt, category, done: false, notified: false };
+            reminders.push(r);
+            saveReminders();
+            ctx.note(`⏰ ${isMl ? 'റിമൈൻഡർ സെറ്റ് ചെയ്തു' : 'Reminder set'}: ${title} — ${fmtWhen(dt, isMl)}`);
+            return { ok: true, id: r.id, title, when: dt, category };
+          }
+          if (name === 'list_reminders') {
+            const list = reminders.filter(r => args.include_done || !r.done)
+              .sort((a, b) => new Date(a.datetime) - new Date(b.datetime))
+              .map(r => ({ id: r.id, title: r.title, when: r.datetime, category: r.category, done: !!r.done }));
+            return { ok: true, count: list.length, reminders: list };
+          }
+          if (name === 'complete_reminder') {
+            const f = findReminderByArgs(args);
+            if (f.error) return { ok: false, error: f.error };
+            f.r.done = true;
+            saveReminders();
+            ctx.note(`✅ ${isMl ? 'പൂർത്തിയായി' : 'Done'}: ${f.r.title}`);
+            return { ok: true, title: f.r.title };
+          }
+          if (name === 'delete_reminder') {
+            const f = findReminderByArgs(args);
+            if (f.error) return { ok: false, error: f.error };
+            reminders = reminders.filter(x => x.id !== f.r.id);
+            saveReminders();
+            ctx.note(`🗑 ${isMl ? 'റിമൈൻഡർ നീക്കം ചെയ്തു' : 'Reminder deleted'}: ${f.r.title}`);
+            return { ok: true, title: f.r.title };
+          }
+          if (name === 'add_project') {
+            const pname = String(args.name || '').trim().slice(0, 120);
+            if (!pname) return { ok: false, error: 'Missing name.' };
+            const pr = ['HIGH', 'MEDIUM', 'LOW'].includes(args.priority) ? args.priority : 'MEDIUM';
+            projects.unshift({ id: 'p_' + Date.now(), name: pname, pr, pct: 0 });
+            saveProjects();
+            ctx.note(`📁 ${isMl ? 'പ്രോജക്റ്റ് ചേർത്തു' : 'Project added'}: ${pname} (${pr})`);
+            return { ok: true, name: pname, priority: pr };
+          }
+          if (name === 'save_vault_item') {
+            if (!vaultKey) return { ok: false, error: 'The vault is locked. Tell the user to open the Vault tab and unlock it with the Master PIN, then ask again.' };
+            const category = ['Password', 'ID Card', 'Financial', 'Note'].includes(args.category) ? args.category : 'Note';
+            const title = String(args.title || '').trim().slice(0, 120);
+            const identifier = String(args.identifier || '').trim().slice(0, 160);
+            const secret = String(args.secret || '').trim();
+            if (!title || !secret) return { ok: false, error: 'Need a title and the secret value.' };
+            const digits = secret.replace(/\D/g, '');
+            const hint = digits.length >= 4 ? digits.slice(-4) : '';
+            const msg = isMl
+              ? `വാൾട്ടിൽ (എൻക്രിപ്റ്റ് ചെയ്ത്) സേവ് ചെയ്യട്ടെ?\n\nതരം: ${category}\nപേര്: ${title}\nഐഡി/യൂസർ: ${identifier || '-'}\nരഹസ്യ വിവരം: ${'•'.repeat(Math.min(12, secret.length))}${hint ? '  (അവസാന 4 അക്കം: ' + hint + ')' : ''}\n\nശബ്ദത്തിൽ നിന്ന് എടുത്തതിനാൽ അക്കങ്ങൾ ശരിയാണോ എന്ന് നോക്കൂ.`
+              : `Save to the encrypted vault?\n\nType: ${category}\nTitle: ${title}\nID/User: ${identifier || '-'}\nSecret: ${'•'.repeat(Math.min(12, secret.length))}${hint ? '  (last 4 digits: ' + hint + ')' : ''}\n\nThis came from voice/text, so check the digits are right.`;
+            let okSave = false;
+            try { okSave = window.confirm(msg); } catch (_) { okSave = false; }
+            if (!okSave) return { ok: false, error: 'The user declined or cancelled the confirmation. Nothing was saved.' };
+            vaultItems.unshift({ id: 'v_' + Date.now(), category, title, identifier, secret });
+            await saveVaultEncrypted();
+            renderVaultItems();
+            updateDashboard();
+            ctx.note(`🔐 ${isMl ? 'വാൾട്ടിൽ സേവ് ചെയ്തു' : 'Saved to vault'}: ${title}`);
+            return { ok: true, saved: title, category };
+          }
+          if (name === 'web_search') {
+            const out = await callGeminiWithFallback(getGeminiKey(), getGeminiModel(), [{ text: String(args.query || '') }], 'Answer factually and briefly using up-to-date information.', true);
+            return out.ok ? { ok: true, answer: out.text } : { ok: false, error: out.error };
+          }
+          return { ok: false, error: 'Unknown tool ' + name };
+        } catch (e) {
+          return { ok: false, error: e?.message || String(e) };
+        }
+      }
+
+      // ---------- Streaming Gemini call ----------
+      async function geminiStreamOnce(apiKey, model, contents, sysText, tools, genCfg, onText, signal) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        const body = { contents, generationConfig: genCfg };
+        if (sysText) body.systemInstruction = { parts: [{ text: sysText }] };
+        if (tools) body.tools = tools;
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+        if (!res.ok) {
+          let msg = '';
+          try { msg = (await res.json())?.error?.message || ''; } catch (_) {}
+          const err = new Error(msg || ('HTTP ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        let text = '';
+        const parts = [];
+        let blocked = '';
+        let finish = '';
+        const onEvent = (data) => {
+          let j;
+          try { j = JSON.parse(data); } catch (_) { return; }
+          if (j?.promptFeedback?.blockReason) blocked = j.promptFeedback.blockReason;
+          const cand = j?.candidates?.[0];
+          if (cand?.finishReason) finish = cand.finishReason;
+          for (const p of (cand?.content?.parts || [])) {
+            if (p.thought) continue;
+            if (p.functionCall) { parts.push(p); }
+            else if (typeof p.text === 'string' && p.text) { text += p.text; parts.push(p); if (onText) onText(p.text); }
+          }
+        };
+        const feed = (chunk) => chunk.split(/\r?\n/).forEach(line => { if (line.startsWith('data:')) onEvent(line.slice(5).trim()); });
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let m;
+            while ((m = /\r?\n\r?\n/.exec(buf))) {
+              feed(buf.slice(0, m.index));
+              buf = buf.slice(m.index + m[0].length);
+            }
+          }
+          if (buf.trim()) feed(buf);
+        } else {
+          feed(await res.text());
+        }
+        return { text, parts, calls: parts.filter(p => p.functionCall).map(p => p.functionCall), blocked, finish };
+      }
+
+      async function brainStreamWithFallback(apiKey, contents, sysText, genCfg, onText, signal) {
+        const preferred = getGeminiModel();
+        const models = [preferred, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash-lite']
+          .filter((v, i, a) => v && a.indexOf(v) === i);
+        let lastErr = null;
+        for (const m of models) {
+          let started = false;
+          try {
+            return await geminiStreamOnce(apiKey, m, contents, sysText, BRAIN_TOOLS, genCfg, (d) => { started = true; if (onText) onText(d); }, signal);
+          } catch (e) {
+            if (e?.name === 'AbortError') throw e;
+            lastErr = e;
+            if (started) throw e;
+            const msg = String(e?.message || '');
+            const retryable = e.status === 404 || e.status === 429 || e.status === 503 || e.status === 500
+              || (e.status === 400 && /not found|no longer|deprecated|not supported|unsupported|tool/i.test(msg));
+            if (!retryable) throw e;
+          }
+        }
+        throw lastErr || new Error('API call failed');
+      }
+
+      function brainErrorText(e, isMl) {
+        const msg = String(e?.message || e || '');
+        const st = e?.status;
+        let ml = '', en = '';
+        if (st === 429 || /quota|rate/i.test(msg)) { ml = 'Gemini quota/ലിമിറ്റ് കഴിഞ്ഞു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.'; en = 'Gemini quota or rate limit reached. Try again shortly.'; }
+        else if (st === 400 && /api key/i.test(msg) || st === 401 || st === 403) { ml = 'API കീ ശരിയല്ല അല്ലെങ്കിൽ അനുമതിയില്ല. Gemini API ബട്ടണിൽ കീ പരിശോധിക്കൂ.'; en = 'API key invalid or not allowed. Check it under Gemini API.'; }
+        else if (/failed to fetch|network|load failed/i.test(msg)) { ml = 'ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കൂ.'; en = 'Network error. Check your internet connection.'; }
+        else { ml = 'AI മറുപടി തരാൻ കഴിഞ്ഞില്ല.'; en = 'The AI could not reply.'; }
+        return `${isMl ? ml : en}\n(${msg.slice(0, 160)})`;
+      }
+
+      // The agent loop: stream text, run requested tools, let the model finish.
+      async function brainRun({ text, audioB64, mode, onDelta, onNote }) {
+        const apiKey = getGeminiKey();
+        if (!apiKey) return { ok: false, noKey: true };
         const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
         const isMl = lang === 'ml-IN';
+        const live = mode === 'live';
+        abortBrain();
+        const ctrl = new AbortController();
+        brainAbort = ctrl;
 
-        aiHistory.push({ role: 'user', text: q });
-        updateAiApiBanner();
-        renderAiMessages();
+        const userParts = [];
+        if (audioB64) userParts.push({ inlineData: { mimeType: 'audio/wav', data: audioB64 } });
+        if (live) {
+          const frame = captureLiveFrameBase64();
+          if (frame) userParts.push({ inlineData: { mimeType: 'image/jpeg', data: frame } });
+        }
+        userParts.push({ text: audioB64 ? (isMl ? 'ഈ ശബ്ദസന്ദേശം കേട്ട് മറുപടി നൽകൂ.' : 'Listen to this voice message and respond.') : text });
 
-        const lower = q.toLowerCase();
-        let reply = '';
-
-        // Smart local commands (Malayalam & English)
-        if (lower.startsWith('remind me') || lower.includes('ഓർമ്മിപ്പിക്കുക') || lower.includes('റിമൈൻഡർ ചേർ') || lower.includes('add reminder') || lower.includes('add quick reminder')) {
-          const minMatch = q.match(/(\d+)/);
-          const minutes = minMatch ? Math.min(720, Math.max(1, parseInt(minMatch[1], 10))) : 30;
-          const cleanTitle = q
-            .replace(/remind me( to)?/i, '')
-            .replace(/ഓർമ്മിപ്പിക്കുക|റിമൈൻഡർ ചേർക്കുക|റിമൈൻഡർ ചേർ/g, '')
-            .replace(/\d+\s*(മിനിറ്റിനുള്ളിൽ|മിനിറ്റ്|minutes?|mins?)/ig, '')
-            .trim() || (isMl ? 'സ്റ്റുഡിയോ ടാസ്ക്' : 'Studio Task');
-          const dt = new Date(Date.now() + minutes * 60000);
-          dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset());
-          reminders.push({
-            id: 'r_' + Date.now(),
-            title: cleanTitle,
-            datetime: dt.toISOString().slice(0, 16),
-            category: 'Broadcast',
-            done: false,
-            notified: false
-          });
-          saveReminders();
-          reply = isMl
-            ? `ശരി! ${minutes} മിനിറ്റിനുള്ളിൽ "${cleanTitle}" എന്ന റിമൈൻഡർ ചേർത്തു.`
-            : `Done! Added reminder "${cleanTitle}" in ${minutes} minutes.`;
-        } else if (lower.includes('next program') || lower.includes('അടുത്ത പ്രോഗ്രാം') || lower.includes('റിമൈൻഡർ') || lower.includes('reminder') || lower.includes('schedule')) {
-          const pending = reminders.filter(r => !r.done).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
-          if (pending.length === 0) {
-            reply = isMl ? 'ഇപ്പോൾ പെൻഡിംഗ് റിമൈൻഡറുകൾ ഒന്നുമില്ല.' : 'You have no pending reminders right now.';
-          } else {
-            const nxt = pending[0];
-            const dt = new Date(nxt.datetime);
-            const dtText = isNaN(dt) ? nxt.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-            reply = isMl
-              ? `അടുത്ത പ്രോഗ്രാം: "${nxt.title}" (${nxt.category}) — സമയം: ${dtText}. ആകെ ${pending.length} റിമൈൻഡറുകൾ ഉണ്ട്.`
-              : `Next up: "${nxt.title}" (${nxt.category}) at ${dtText}. Total pending: ${pending.length}.`;
-          }
-        } else if (lower.includes('camera') || lower.includes('webcam') || lower.includes('ക്യാമറ') || lower.includes('വെബ്ക്യാം')) {
-          reply = isMl
-            ? `സ്റ്റുഡിയോ ക്യാമറ ഇപ്പോൾ ${camStream ? 'ലൈവ് ആയി പ്രവർത്തിക്കുന്നുണ്ട്' : 'ഓഫ്‌ലൈൻ (Standby) ആണ്'}. ഇന്ന് ${camAlerts.length} എൻട്രി അലർട്ടുകൾ ലോഗ് ചെയ്തിട്ടുണ്ട്.`
-            : `Studio Webcam Sentinel is currently ${camStream ? 'LIVE and monitoring' : 'on STANDBY'}. Today's log has ${camAlerts.length} entry alerts.`;
-        } else if (lower.includes('vault') || lower.includes('വാൾട്ട്') || lower.includes('password') || lower.includes('aadhaar') || lower.includes('pan')) {
-          reply = isMl
-            ? `നിങ്ങളുടെ പേഴ്സണൽ വാൾട്ട് ഇപ്പോൾ ${vaultKey ? 'തുറന്നിരിക്കുകയാണ് (UNLOCKED)' : 'ലോക്ക് ചെയ്തിരിക്കുകയാണ് (LOCKED)'}. സുരക്ഷയ്ക്കായി പാസ്‌വേർഡുകളോ കാർഡ് നമ്പറുകളോ ചാറ്റിൽ വായിക്കില്ല.`
-            : `Your Personal Vault is currently ${vaultKey ? 'UNLOCKED' : 'LOCKED'} and protected with AES-256 encryption. For safety, I never read out passwords or ID numbers inside chat.`;
-        } else if (lower.includes('install') || lower.includes('ഇൻസ്റ്റാൾ') || lower.includes('iphone') || lower.includes('windows')) {
-          reply = isMl
-            ? 'iPhone-ൽ Safari-യിൽ ലിങ്ക് തുറന്ന് Share → Add to Home Screen നൽകുക. Windows Chrome-ൽ Menu → Save and share → Install page as app നൽകുക.'
-            : 'On iPhone Safari, tap Share → Add to Home Screen. On Windows Chrome, click Menu → Save and share → Install page as app.';
-        } else {
-          // Real Gemini API call (with auto model/grounding fallback)
-          const apiKey = getGeminiKey();
-          const model = getGeminiModel();
-          if (apiKey) {
-            const sysText = isMl
-              ? "You are Studio AI Hub (മായ / Maya), Rafi's personal studio and daily assistant. ALWAYS reply in clear, natural, concise Malayalam (മലയാളം script only, no Manglish, no markdown symbols like * or #). Keep answers helpful and easy to read aloud."
-              : "You are Studio AI Hub, Rafi's personal studio and daily assistant. Reply clearly and concisely in English without markdown symbols.";
-            const out = await callGeminiWithFallback(apiKey, model, [{ text: q }], sysText, Boolean(storage.get('studio_ai_grounding', true)));
-            if (out.ok) {
-              reply = out.text;
-            } else {
-              reply = isMl
-                ? `Gemini API എറർ (${out.error}). API Settings-ൽ കീയോ quota-യോ പരിശോധിക്കുക.`
-                : `Gemini API error (${out.error}). Check your key or quota in API Settings.`;
+        const contents = [...brainHistory, { role: 'user', parts: userParts }];
+        const sysText = brainSystemPrompt(isMl, live);
+        const genCfg = { temperature: 0.5, maxOutputTokens: 2048 };
+        const ctx = { isMl, note: (t) => { try { onNote && onNote(t); } catch (_) {} } };
+        let finalText = '';
+        let toolsRan = 0;
+        try {
+          for (let step = 0; step < 6; step++) {
+            if (step > 0 && finalText && !/\s$/.test(finalText)) { finalText += ' '; if (onDelta) onDelta(' '); }
+            const res = await brainStreamWithFallback(apiKey, contents, sysText, genCfg, (d) => { finalText += d; if (onDelta) onDelta(d); }, ctrl.signal);
+            if (!res.calls.length) {
+              if (!res.text && !finalText && !toolsRan) {
+                const why = res.blocked ? `blocked: ${res.blocked}` : (res.finish || 'empty');
+                throw new Error('Empty response (' + why + ')');
+              }
+              break;
             }
-          } else {
-            reply = isMl
-              ? 'പൂർണ്ണമായ മലയാളം Gemini AI മറുപടികൾക്ക് മുകളിലെ "Gemini API" ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് നിങ്ങളുടെ Google AI Studio API കീ ചേർക്കൂ.'
-              : 'Add your Gemini API key under "Gemini API" above for full AI conversations.';
+            contents.push({ role: 'model', parts: res.parts });
+            const respParts = [];
+            for (const c of res.calls) {
+              toolsRan++;
+              const r = await execBrainTool(c.name, c.args || {}, ctx);
+              respParts.push({ functionResponse: { name: c.name, response: r } });
+            }
+            contents.push({ role: 'user', parts: respParts });
           }
+        } catch (e) {
+          if (brainAbort === ctrl) brainAbort = null;
+          if (e?.name === 'AbortError') return { ok: false, aborted: true };
+          return { ok: false, error: e, text: finalText };
+        }
+        if (brainAbort === ctrl) brainAbort = null;
+        finalText = finalText.trim();
+        if (!finalText) {
+          finalText = toolsRan ? (isMl ? 'ശരി, ചെയ്തിട്ടുണ്ട്.' : 'Done.') : (isMl ? 'ക്ഷമിക്കണം, മറുപടി ലഭിച്ചില്ല. ഒന്നുകൂടി പറയാമോ?' : 'Sorry, I got no reply. Could you say that again?');
+          if (onDelta) onDelta(finalText);
+        }
+        brainHistory.push({ role: 'user', parts: [{ text: text || '(voice message)' }] }, { role: 'model', parts: [{ text: finalText }] });
+        if (brainHistory.length > 24) brainHistory = brainHistory.slice(-24);
+        return { ok: true, text: finalText };
+      }
+
+      // ---------- Voice output: speaks while the answer is still streaming ----------
+      let activeSpeaker = null;
+      let cloudTtsFailUntil = 0;
+      let cloudTtsModelIdx = 0;
+      let _ttsToastAt = 0;
+      const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'];
+
+      async function ttsFetchPcm(text, voiceName) {
+        const apiKey = getGeminiKey();
+        const clean = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const hasMl = /[\u0D00-\u0D7F]/.test(clean);
+        const prompt = (hasMl ? 'Read this aloud naturally in clear, correct Malayalam, exactly as written: ' : 'Read this aloud naturally, exactly as written: ') + clean;
+        let lastErr = null;
+        for (let k = 0; k < TTS_MODELS.length; k++) {
+          const idx = (cloudTtsModelIdx + k) % TTS_MODELS.length;
+          const m = TTS_MODELS[idx];
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } }
+              })
+            });
+            if (!res.ok) {
+              let msg = '';
+              try { msg = (await res.json())?.error?.message || ''; } catch (_) {}
+              lastErr = new Error(`${m}: ${msg || 'HTTP ' + res.status}`);
+              if (res.status === 404 || res.status === 400 || res.status === 403) continue;
+              throw lastErr;
+            }
+            const data = await res.json();
+            const part = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+            if (!part) { lastErr = new Error(m + ': no audio returned'); continue; }
+            cloudTtsModelIdx = idx;
+            const rm = /rate=(\d+)/.exec(part.inlineData.mimeType || '');
+            const rate = rm ? +rm[1] : 24000;
+            const bin = atob(part.inlineData.data);
+            const n = Math.floor(bin.length / 2);
+            const samples = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+              let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+              if (v >= 0x8000) v -= 0x10000;
+              samples[i] = v / 32768;
+            }
+            return { samples, rate };
+          } catch (e) { lastErr = e; }
+        }
+        throw lastErr || new Error('Gemini TTS failed');
+      }
+
+      async function playPcm(pcm) {
+        if (!currentAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          currentAudioCtx = new AC();
+        }
+        if (currentAudioCtx.state === 'suspended') { try { await currentAudioCtx.resume(); } catch (_) {} }
+        const buf = currentAudioCtx.createBuffer(1, pcm.samples.length, pcm.rate);
+        buf.getChannelData(0).set(pcm.samples);
+        const src = currentAudioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(currentAudioCtx.destination);
+        currentAudioSrc = src;
+        await new Promise((resolve) => { src.onended = resolve; src.start(0); });
+        if (currentAudioSrc === src) currentAudioSrc = null;
+      }
+
+      function splitForTts(text, max) {
+        const sentences = String(text || '').replace(/\s+/g, ' ').trim().match(/[^.!?।]+[.!?।]*\s*/g) || [];
+        const out = [];
+        let cur = '';
+        for (const s of sentences) {
+          if (cur && (cur + s).length > max) { out.push(cur.trim()); cur = ''; }
+          cur += s;
+        }
+        if (cur.trim()) out.push(cur.trim());
+        return out;
+      }
+
+      function startSpeaker(lang, onState) {
+        stopAllSpeech();
+        const apiKey = getGeminiKey();
+        const pref = storage.get('studio_ai_gemini_voice', 'browser') || 'browser';
+        const isMl = lang === 'ml-IN';
+        const hasNativeMl = Boolean(getBestVoice('ml-IN'));
+        const wantCloud = Boolean(apiKey) && Date.now() > cloudTtsFailUntil && (pref !== 'browser' || (isMl && !hasNativeMl));
+        const voiceName = pref !== 'browser' ? pref : 'Kore';
+        let buf = '';
+        let cancelled = false;
+        let spoke = false;
+        let chain = Promise.resolve();
+        const state = (s) => { try { if (onState) onState(s); } catch (_) {} };
+
+        async function speakChunk(s, pre) {
+          if (cancelled) return;
+          if (!spoke) { spoke = true; state('speaking'); }
+          if (pre) {
+            const got = await pre;
+            if (cancelled) return;
+            if (got && got.samples) { await playPcm(got); return; }
+            cloudTtsFailUntil = Date.now() + 60000;
+            if (Date.now() - _ttsToastAt > 20000) {
+              _ttsToastAt = Date.now();
+              showToast('Gemini voice പ്രവർത്തിച്ചില്ല: ' + String(got?.error?.message || got?.error || '').slice(0, 120), 'warn');
+            }
+          }
+          if (cancelled) return;
+          await speakBrowserPromise(s, lang);
+        }
+        function enqueue(s) {
+          s = s.trim();
+          if (!s) return;
+          const pre = wantCloud ? ttsFetchPcm(s, voiceName).catch(error => ({ error })) : null;
+          chain = chain.then(() => speakChunk(s, pre)).catch(() => {});
+        }
+        const sp = {
+          push(d) {
+            if (cancelled || !d) return;
+            buf += d;
+            if (wantCloud) return;
+            const re = /^([\s\S]*?(?:[.!?।]+\s+|\n+))/;
+            let m;
+            while ((m = re.exec(buf))) { enqueue(m[1]); buf = buf.slice(m[1].length); }
+            if (buf.length > 220) {
+              const i = buf.lastIndexOf(', ', 200);
+              const j = i > 60 ? i + 1 : buf.lastIndexOf(' ', 200);
+              if (j > 60) { enqueue(buf.slice(0, j + 1)); buf = buf.slice(j + 1); }
+            }
+          },
+          finish() {
+            if (!cancelled) {
+              if (wantCloud) splitForTts(buf, 380).forEach(enqueue);
+              else if (buf.trim()) enqueue(buf);
+            }
+            buf = '';
+            return chain.then(() => { if (activeSpeaker === sp) activeSpeaker = null; state('idle'); });
+          },
+          cancel() {
+            cancelled = true;
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+            try { if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; } } catch (_) {}
+            if (activeSpeaker === sp) activeSpeaker = null;
+          }
+        };
+        activeSpeaker = sp;
+        return sp;
+      }
+
+      // ---------- Chat entry point (typed text OR voice) ----------
+      function legacyLocalReply(q, isMl) {
+        const lower = q.toLowerCase();
+        if (lower.startsWith('remind me') || lower.includes('ഓർമ്മിപ്പിക്കുക') || lower.includes('റിമൈൻഡർ ചേർ')) {
+          const mm = q.match(/(\d+)/);
+          const minutes = mm ? Math.min(720, Math.max(1, parseInt(mm[1], 10))) : 30;
+          const title = q.replace(/remind me( to)?/i, '').replace(/ഓർമ്മിപ്പിക്കുക|റിമൈൻഡർ ചേർക്കുക|റിമൈൻഡർ ചേർ/g, '')
+            .replace(/\d+\s*(മിനിറ്റിനുള്ളിൽ|മിനിറ്റ്|minutes?|mins?)/ig, '').trim() || (isMl ? 'സ്റ്റുഡിയോ ടാസ്ക്' : 'Studio Task');
+          reminders.push({ id: 'r_' + Date.now(), title, datetime: nowLocalIso(Date.now() + minutes * 60000), category: 'Work', done: false, notified: false });
+          saveReminders();
+          return isMl ? `ശരി! ${minutes} മിനിറ്റിനുള്ളിൽ "${title}" എന്ന റിമൈൻഡർ ചേർത്തു.` : `Done! Added reminder "${title}" in ${minutes} minutes.`;
+        }
+        return null;
+      }
+
+      async function handleAiQuery(prompt, audioB64 = null) {
+        const q = (prompt || '').trim();
+        if (!q && !audioB64) return;
+        const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
+        const isMl = lang === 'ml-IN';
+        stopAllSpeech();
+        updateAiApiBanner();
+
+        aiHistory.push({ role: 'user', text: audioB64 ? '🎤 (ശബ്ദസന്ദേശം)' : q });
+        const msg = { role: 'ai', text: '', pending: true };
+        aiHistory.push(msg);
+        renderAiMessages();
+
+        if (!getGeminiKey()) {
+          const local = q ? legacyLocalReply(q, isMl) : null;
+          msg.pending = false;
+          msg.text = local || (isMl
+            ? 'മറുപടിക്കും റിമൈൻഡർ/വാൾട്ട് പ്രവർത്തനങ്ങൾക്കും മുകളിലെ "Gemini API" ബട്ടണിൽ നിങ്ങളുടെ Google AI Studio API കീ ചേർക്കൂ.'
+            : 'Add your Gemini API key under "Gemini API" above so I can reply and take actions.');
+          renderAiMessages();
+          return;
         }
 
-        aiHistory.push({ role: 'ai', text: reply });
-        renderAiMessages();
-        if (document.getElementById('ai-tts-toggle')?.checked) {
-          const hasMl = /[\u0D00-\u0D7F]/.test(reply);
-          const hasNativeMl = Boolean(getBestVoice('ml-IN'));
-          speakGeminiOrFallback(reply, lang, null, hasMl && !hasNativeMl);
+        const speakOn = Boolean(document.getElementById('ai-tts-toggle')?.checked);
+        const speaker = speakOn ? startSpeaker(lang, null) : null;
+        const result = await brainRun({
+          text: q,
+          audioB64,
+          mode: 'chat',
+          onDelta: (d) => { msg.pending = false; msg.text += d; renderAiMessagesSoon(); if (speaker) speaker.push(d); },
+          onNote: (t) => {
+            const idx = aiHistory.indexOf(msg);
+            aiHistory.splice(idx < 0 ? aiHistory.length : idx, 0, { role: 'tool', text: t });
+            renderAiMessagesSoon();
+          }
+        });
+        if (result.aborted) { if (speaker) speaker.cancel(); return; }
+        msg.pending = false;
+        if (!result.ok) {
+          if (speaker) speaker.cancel();
+          msg.text = (msg.text ? msg.text + '\n\n' : '') + brainErrorText(result.error, isMl);
+          renderAiMessages();
+          return;
         }
+        msg.text = result.text;
+        renderAiMessages();
+        if (speaker) speaker.finish();
       }
 
       // ---------- Gemini Natural TTS + 3D Robotic Face Live Engine ----------
@@ -2846,6 +3348,7 @@
       let currentAudioSrc = null;
 
       function stopAllSpeech() {
+        try { if (typeof activeSpeaker !== 'undefined' && activeSpeaker) activeSpeaker.cancel(); } catch (_) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
         try {
           if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; }
@@ -3134,6 +3637,7 @@
       let liveCamStream = null;
       let liveFacing = 'environment';
       let liveRecognition = null;
+      let liveEmptyRestarts = 0;
       let liveVoiceLoop = false;
       let liveTtsMuted = false;
 
@@ -3271,62 +3775,51 @@
         const isMl = lang === 'ml-IN';
         const userCap = document.getElementById('live-user-caption');
         const aiCap = document.getElementById('live-ai-caption');
+        stopAllSpeech();
         if (userCap) {
           userCap.textContent = audioWavB64 ? '🎤 (ലൈവ് ശബ്ദസന്ദേശം)' : `"${q}"`;
           userCap.classList.remove('hidden');
         }
         setLiveVisualState('thinking');
 
-        const apiKey = getGeminiKey();
-        const model = getGeminiModel();
         let reply = '';
-
-        if (!apiKey) {
+        let speaker = null;
+        let gotFirst = false;
+        if (!getGeminiKey()) {
           reply = isMl
             ? 'Live AI സംസാരിക്കാൻ മുകളിലെ Gemini API ബട്ടണിൽ നിങ്ങളുടെ API കീ ചേർക്കൂ.'
             : 'Please add your Gemini API key in API Settings to use Live AI.';
-        } else {
-          const parts = [];
-          if (audioWavB64) {
-            parts.push({ inline_data: { mime_type: 'audio/wav', data: audioWavB64 } });
-          }
-          const frameB64 = captureLiveFrameBase64();
-          if (frameB64) {
-            parts.push({ inline_data: { mime_type: 'image/jpeg', data: frameB64 } });
-          }
-          parts.push({
-            text: audioWavB64
-              ? (isMl ? 'ഈ ശബ്ദസന്ദേശം കേട്ട് മലയാളത്തിൽ ചെറുതും സ്വാഭാവികവുമായ മറുപടി പറയൂ.' : 'Listen and reply concisely in English.')
-              : q
-          });
-          const sysText = isMl
-            ? "You are Maya (മായ), Rafi's fast, warm female voice AI assistant. Reply in 1 or 2 short, crisp, natural spoken Malayalam sentences ONLY (no Manglish, no markdown, no bullet lists). If a camera image is attached, answer immediately about what you see."
-            : "You are Rafi's live Studio AI assistant. Reply concisely and naturally in plain English without markdown symbols.";
-          const out = await callGeminiWithFallback(
-            apiKey, model, parts, sysText,
-            false,
-            { maxOutputTokens: 512, temperature: 0.7 }
-          );
-          reply = out.ok ? out.text : `API Error: ${out.error}`;
-        }
-
-        if (aiCap) aiCap.textContent = reply;
-        if (!liveTtsMuted) {
-          setLiveVisualState('speaking');
-          const hasNativeMl = Boolean(getBestVoice('ml-IN'));
-          const hasMlChars = /[\u0D00-\u0D7F]/.test(reply);
-          if (hasMlChars && !hasNativeMl && getGeminiKey()) {
-            // Device lacks real Malayalam voice (typical on iPhone before downloading voice) -> use Gemini Cloud TTS (real Malayalam!)
-            await speakGeminiOrFallback(reply, lang, (s) => setLiveVisualState(s), true);
-          } else {
-            await speakBrowserPromise(reply, lang);
-          }
+          if (aiCap) aiCap.textContent = reply;
           setLiveVisualState('idle');
-        } else {
-          setLiveVisualState('idle');
+          return;
         }
+        if (!liveTtsMuted) speaker = startSpeaker(lang, (s) => setLiveVisualState(s === 'idle' ? 'idle' : s));
+        if (aiCap) aiCap.textContent = '…';
+        const result = await brainRun({
+          text: q,
+          audioB64: audioWavB64,
+          mode: 'live',
+          onDelta: (d) => {
+            if (!gotFirst) { gotFirst = true; reply = ''; if (liveTtsMuted) setLiveVisualState('idle'); }
+            reply += d;
+            if (aiCap) aiCap.textContent = reply;
+            if (speaker) speaker.push(d);
+          },
+          onNote: (t) => showToast(t, 'ok')
+        });
+        if (result.aborted) { if (speaker) speaker.cancel(); return; }
+        if (!result.ok) {
+          if (speaker) speaker.cancel();
+          if (aiCap) aiCap.textContent = brainErrorText(result.error, isMl);
+          setLiveVisualState('idle');
+          return;
+        }
+        if (aiCap) aiCap.textContent = result.text;
+        if (speaker) await speaker.finish();
+        setLiveVisualState('idle');
         if (liveVoiceLoop && !document.getElementById('modal-live-ai').classList.contains('hidden')) {
-          startLiveListening();
+          await new Promise(r => setTimeout(r, 250));
+          if (liveVoiceLoop) startLiveListening();
         }
       }
 
@@ -3409,8 +3902,16 @@
             startLiveMediaRecorderFallback();
           };
           rec.onend = () => {
-            if (!gotResult && liveVoiceLoop && !document.getElementById('modal-live-ai').classList.contains('hidden')) {
-              setLiveVisualState('idle');
+            if (gotResult) { liveEmptyRestarts = 0; return; }
+            if (liveVoiceLoop && !document.getElementById('modal-live-ai').classList.contains('hidden')) {
+              if (liveEmptyRestarts < 8) {
+                liveEmptyRestarts++;
+                setTimeout(() => { if (liveVoiceLoop && liveRecognition === rec) startLiveListening(); }, 300);
+              } else {
+                liveVoiceLoop = false;
+                liveEmptyRestarts = 0;
+                setLiveVisualState('idle');
+              }
             }
           };
           liveRecognition = rec;
@@ -3849,26 +4350,7 @@
             ac.close();
             const wavB64 = encodeWav16k(decoded.getChannelData(0), decoded.sampleRate);
 
-            const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
-            const isMl = lang === 'ml-IN';
-            aiHistory.push({ role: 'user', text: '🎤 (ശബ്ദസന്ദേശം)' });
-            renderAiMessages();
-            const promptText = isMl
-              ? 'ഈ ശബ്ദസന്ദേശം കേട്ട് അതിന് വ്യക്തമായ മലയാളത്തിൽ ചെറുതായി ഉത്തരം പറയൂ. Markdown ചിഹ്നങ്ങൾ ഒഴിവാക്കൂ.'
-              : 'Listen to this audio message and reply concisely in English.';
-            const out = await callGeminiWithFallback(
-              apiKey,
-              getGeminiModel(),
-              [{ inline_data: { mime_type: 'audio/wav', data: wavB64 } }, { text: promptText }],
-              '',
-              false
-            );
-            const reply = out.ok ? out.text : `Audio AI Error: ${out.error}`;
-            aiHistory.push({ role: 'ai', text: reply });
-            renderAiMessages();
-            if (document.getElementById('ai-tts-toggle')?.checked) {
-              speakGeminiOrFallback(reply, lang);
-            }
+            await handleAiQuery('', wavB64);
           } catch (e) {
             micRecording = false;
             activeRecStopper = null;
@@ -3890,6 +4372,8 @@
             activeRecStopper();
             return;
           }
+          stopAllSpeech();
+          abortBrain();
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
             recordAndSendGeminiAudio();
@@ -3900,10 +4384,21 @@
             rec.lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
             let gotResult = false;
             rec.onstart = () => showToast('കേൾക്കുന്നു... സംസാരിച്ചോളൂ 🎙', 'info');
+            rec.interimResults = true;
+            const aiInp = document.getElementById('ai-input');
             rec.onresult = (ev) => {
-              gotResult = true;
-              const t = ev.results?.[0]?.[0]?.transcript || '';
-              if (t) handleAiQuery(t);
+              let interim = '', fin = '';
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const r = ev.results[i];
+                if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript;
+              }
+              if (fin.trim()) {
+                gotResult = true;
+                if (aiInp) aiInp.value = '';
+                handleAiQuery(fin.trim());
+              } else if (aiInp) {
+                aiInp.value = interim;
+              }
             };
             rec.onerror = (ev) => {
               const code = ev?.error || 'error';
@@ -3913,9 +4408,7 @@
               recordAndSendGeminiAudio();
             };
             rec.onend = () => {
-              if (!gotResult) {
-                // Silent end without result — user can tap again
-              }
+              if (!gotResult) { const i = document.getElementById('ai-input'); if (i && !i.matches(':focus')) i.value = ''; }
             };
             rec.start();
           } catch (_) {
@@ -4248,6 +4741,13 @@
         document.getElementById('btn-live-mic-toggle')?.addEventListener('click', () => {
           unlockSpeechIOS();
           liveTtsMuted = false;
+          if (typeof activeSpeaker !== 'undefined' && activeSpeaker) {
+            abortBrain();
+            stopAllSpeech();
+            liveVoiceLoop = true;
+            startLiveListening();
+            return;
+          }
           if (liveVoiceLoop) {
             liveVoiceLoop = false;
             if (liveRecognition) { try { liveRecognition.abort(); } catch (_) {} }
