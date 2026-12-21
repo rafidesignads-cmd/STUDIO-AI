@@ -102,7 +102,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.2</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.0</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -132,6 +132,14 @@
           <span>Studio Webcam</span>
           <span id="sidebar-cam-dot" class="ml-auto w-2 h-2 rounded-full bg-slate-500"></span>
         </button>
+        <button data-tab="ledger" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+          <span>Debit / Credit</span>
+        </button>
+        <button data-tab="tools" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i>
+          <span>Health, Net &amp; Map</span>
+        </button>
       </nav>
     </div>
 
@@ -159,7 +167,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v3.2</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.0</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -182,10 +190,11 @@
             <h2 class="text-2xl font-bold tracking-tight">Welcome to Studio AI</h2>
             <p class="text-sm text-slate-400 mt-0.5">നിങ്ങളുടെ പേഴ്സണൽ വാളറ്റ്, വർക്ക് റിമൈൻഡറുകൾ, സ്റ്റുഡിയോ വെബ്ക്യാം എഐ കൺട്രോൾ സെന്റർ.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">🌤 --°C</span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Phase 1 PWA Ready
+              All-in-One v4.0
             </span>
           </div>
         </div>
@@ -557,6 +566,59 @@
           <div id="rem-list" class="space-y-2.5"></div>
         </div>
 
+        <!-- Merged from Kunjappu: Active Projects / Priorities + Mini Calendar + Quick Notes -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="folder-kanban" class="w-4 h-4 text-purple-400"></i>
+              Active Projects &amp; Priorities (പ്രധാന ജോലികൾ)
+            </h3>
+            <form id="proj-form" class="flex flex-col sm:flex-row gap-2">
+              <input id="proj-name" type="text" placeholder="Project / Task name..." required class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              <select id="proj-priority" class="bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM" selected>MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">+ Add</button>
+            </form>
+            <div id="proj-list" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-2">
+              <div id="mini-cal-head" class="text-xs font-bold text-cyan-300"></div>
+              <div id="mini-cal-grid" class="grid grid-cols-7 gap-1 text-center text-[11px]"></div>
+            </div>
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-semibold text-slate-300">Quick Notes</div>
+              <textarea id="quick-notes-box" rows="3" placeholder="ഇവിടെ ചെറിയ കുറിപ്പുകൾ എഴുതി വെക്കാം (auto-save)..." class="w-full bg-studio-card2 border border-studio-border rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Merged from Kunjappu: Daily Tracker (Work / Practice / Gym) -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+          <h3 class="font-semibold text-sm flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+            Daily Tracker (Work / Practice / Gym)
+          </h3>
+          <form id="trk-form" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <select id="trk-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="Work">Work</option>
+              <option value="Practice">Practice</option>
+              <option value="Gym">Gym</option>
+            </select>
+            <input id="trk-val" type="number" step="0.1" min="0.1" placeholder="Hours" required class="bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white" />
+            <input id="trk-date" type="date" class="bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Log Hours</button>
+          </form>
+          <div class="bg-studio-bg rounded-xl p-2 border border-studio-border/80 overflow-x-auto">
+            <canvas id="trk-canvas" width="760" height="170" class="w-full h-40"></canvas>
+          </div>
+          <div id="trk-recent" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        </div>
+
         <!-- Connected Apps (Phase 3 & 4) -->
         <div class="space-y-3 pt-2">
           <h3 class="font-semibold text-base flex items-center gap-2">
@@ -703,7 +765,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v3.2)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.0)</span>
               </div>
             </div>
 
@@ -823,6 +885,186 @@
         </div>
       </section>
 
+      <!-- TAB 6: DEBIT / CREDIT FAMILY LEDGER (Merged from bacup.py) -->
+      <section id="tab-ledger" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Debit / Credit Ledger (വരവ്-ചെലവ്)</h2>
+            <p class="text-sm text-slate-400 mt-0.5">വരുമാനം, ചെലവുകൾ, ബാക്കി കൊടുക്കാനുള്ള തുക (Due), ലാഭം/നഷ്ടം എന്നിവയെല്ലാം ഇവിടെ ട്രാക്ക് ചെയ്യാം.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="led-filter-member" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-white"></select>
+            <input id="led-filter-month" type="month" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-cyan-300" />
+            <button id="btn-led-export" class="px-3 py-1.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/35 text-blue-200 text-xs font-medium">Export CSV</button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Credit (വരവ്)</div>
+            <div id="led-kpi-credit" class="text-lg font-bold text-emerald-400 mt-1 tabular-nums">₹0.00</div>
+          </div>
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Debit (ചെലവ്)</div>
+            <div id="led-kpi-debit" class="text-lg font-bold text-red-400 mt-1 tabular-nums">₹0.00</div>
+          </div>
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Profit / Loss</div>
+            <div id="led-kpi-pl" class="text-lg font-bold text-cyan-400 mt-1 tabular-nums">₹0.00</div>
+          </div>
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Pending Due</div>
+            <div id="led-kpi-due" class="text-lg font-bold text-amber-400 mt-1 tabular-nums">₹0.00</div>
+          </div>
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5 col-span-2 lg:col-span-1">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Need to Target</div>
+            <div id="led-kpi-need" class="text-lg font-bold text-purple-400 mt-1 tabular-nums">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Add Entry Form -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="font-semibold text-sm">Add Transaction</h3>
+            <form id="led-form" class="space-y-2.5">
+              <div class="flex gap-4 text-xs">
+                <label class="flex items-center gap-1.5 text-red-300 cursor-pointer"><input type="radio" name="led-type" value="DEBIT" checked class="accent-red-500" /> Debit (ചെലവ്)</label>
+                <label class="flex items-center gap-1.5 text-emerald-300 cursor-pointer"><input type="radio" name="led-type" value="CREDIT" class="accent-emerald-500" /> Credit (വരവ്)</label>
+              </div>
+              <input id="led-date" type="date" required class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <div class="flex gap-1.5">
+                <input id="led-member" list="led-members-dl" placeholder="Person (e.g. Rafi)" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+                <datalist id="led-members-dl"></datalist>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="led-category" list="led-cats-dl" placeholder="Category (e.g. Grocery)" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+                <datalist id="led-cats-dl"></datalist>
+              </div>
+              <input id="led-payee" type="text" placeholder="Paid To / Source (e.g. പലചരക്ക് കട)" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="led-amount" type="number" step="0.01" min="0" placeholder="Amount (₹)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+                <input id="led-due" type="number" step="0.01" min="0" value="0" placeholder="Due (₹)" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <input id="led-note" type="text" placeholder="Note (optional)" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Save Entry</button>
+            </form>
+            <div class="pt-3 border-t border-studio-border/80 flex gap-2">
+              <input id="led-target" type="number" min="0" placeholder="Target Balance (₹)" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-1.5 text-xs text-white" />
+              <button id="btn-led-target" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">Set Target</button>
+            </div>
+          </div>
+
+          <!-- Entries + Per-Member Summary -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 overflow-x-auto">
+              <table class="w-full text-left text-xs min-w-[540px]">
+                <thead class="text-[10px] uppercase text-slate-400 border-b border-studio-border">
+                  <tr>
+                    <th class="py-2 pr-2">Date</th>
+                    <th class="py-2 pr-2">Person</th>
+                    <th class="py-2 pr-2">Category</th>
+                    <th class="py-2 pr-2">Amount</th>
+                    <th class="py-2 pr-2">Due</th>
+                    <th class="py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="led-tbody" class="divide-y divide-studio-border/50"></tbody>
+              </table>
+            </div>
+
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-2">
+              <h3 class="font-semibold text-xs text-cyan-300 uppercase tracking-wider">Per-Member Summary</h3>
+              <div id="led-member-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: HEALTH (WHOOP/HR), NETWORK TOOLS, FAMILY MAP & SYSTEM DOCTOR -->
+      <section id="tab-tools" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Health, Network &amp; Family Tools</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Bluetooth Heart Rate, Family Location Pins, Modem Quick Portal, DNS Shield &amp; Windows Doctor.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Bluetooth Heart Rate Monitor (from Kunjappu Whoop tab) -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-400"></i>
+                Live Heart Rate Monitor (Whoop / BLE)
+              </h3>
+              <span id="hr-zone-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Zone 0</span>
+            </div>
+            <div class="flex items-baseline gap-2 bg-studio-bg rounded-xl p-4 border border-studio-border/80">
+              <span class="text-2xl">💓</span>
+              <span id="hr-bpm-val" class="text-4xl font-bold tabular-nums text-white">--</span>
+              <span class="text-xs text-slate-400">BPM</span>
+              <span id="hr-status-txt" class="ml-auto text-[11px] text-slate-400 text-right">Turn on HR Broadcast in Whoop</span>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-hr-connect" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Connect Bluetooth HR</button>
+              <input id="hr-max-input" type="number" value="190" class="w-20 bg-studio-card2 border border-studio-border rounded-xl px-2 text-center text-xs text-white" title="Max HR" />
+            </div>
+          </div>
+
+          <!-- Router / Modem Quick Portal & DNS Shield (from bacup.py) -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="router" class="w-4 h-4 text-cyan-400"></i>
+              Modem Portal &amp; DNS Shield
+            </h3>
+            <div class="flex gap-2">
+              <input id="modem-ip-input" type="text" value="192.168.1.1" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <button id="btn-open-modem" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium shrink-0">Open Portal ↗</button>
+            </div>
+            <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80 text-xs space-y-1.5">
+              <div class="font-semibold text-amber-300">Scam &amp; Malware DNS Shield</div>
+              <div class="text-slate-400 text-[11px]">Primary: <code class="text-cyan-300">1.1.1.2</code> &nbsp;|&nbsp; Secondary: <code class="text-cyan-300">1.0.0.2</code> (Cloudflare Family/Malware Filter)</div>
+              <button class="copy-cmd-btn px-2.5 py-1 rounded-lg bg-studio-card2 hover:bg-slate-700 border border-studio-border text-[11px] text-slate-200" data-cmd="Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses '1.1.1.2','1.0.0.2' }; Clear-DnsClientCache">Copy Windows DNS Fix Command</button>
+            </div>
+          </div>
+
+          <!-- Family Location Pins / Parent Control (from bacup.py) -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-red-400"></i>
+              Parent Control / Family Location Pins
+            </h3>
+            <form id="fam-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="fam-name" type="text" placeholder="Member (e.g. Adil)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <input id="fam-loc" type="text" placeholder="Lat,Lng or Map URL" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="py-2 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-medium">Pin Location</button>
+            </form>
+            <div id="fam-list" class="space-y-1.5 max-h-48 overflow-y-auto scrollbar-thin text-xs"></div>
+          </div>
+
+          <!-- System Doctor Quick Fix Command Board + Runtime Error Log (from bacup.py) -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i>
+              Windows System Doctor &amp; Error Log
+            </h3>
+            <p class="text-[11px] text-slate-400">Browser cannot execute OS commands directly—copy any fix below to run in Admin PowerShell.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="pnputil /scan-devices">🔧 Scan Drivers (pnputil)</button>
+              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="DISM /Online /Cleanup-Image /RestoreHealth; sfc /scannow">🩺 Repair OS (DISM + SFC)</button>
+              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="cleanmgr.exe">🧹 Disk Cleanup</button>
+              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="ipconfig /flushdns">🌐 Flush DNS Cache</button>
+            </div>
+            <div class="pt-2 border-t border-studio-border/80">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-semibold text-slate-400 uppercase">App Error Log</span>
+                <button id="btn-clear-errlog" class="text-[10px] text-slate-500 hover:text-red-400">Clear</button>
+              </div>
+              <div id="app-error-log" class="bg-studio-bg rounded-xl p-2 text-[10px] font-mono text-slate-400 max-h-24 overflow-y-auto scrollbar-thin">No errors captured.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -847,6 +1089,14 @@
     <button data-tab="camera" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
       <i data-lucide="video" class="w-5 h-5"></i>
       <span>Cam</span>
+    </button>
+    <button data-tab="ledger" class="nav-btn-m flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="wallet" class="w-5 h-5"></i>
+      <span>Ledger</span>
+    </button>
+    <button data-tab="tools" class="nav-btn-m flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] font-medium text-slate-400">
+      <i data-lucide="grid" class="w-5 h-5"></i>
+      <span>More</span>
     </button>
   </nav>
 
@@ -2861,6 +3111,179 @@
         if (window.lucide) lucide.createIcons();
       }
 
+      // ---------- Merged Modules: Kunjappu + NextGen (bacup.py) ----------
+      const APP_ERRS = [];
+      function pushAppErr(msg) {
+        APP_ERRS.unshift(`${new Date().toLocaleTimeString()} ${msg}`);
+        if (APP_ERRS.length > 20) APP_ERRS.pop();
+        const el = document.getElementById('app-error-log');
+        if (el) el.innerHTML = APP_ERRS.map(e => `<div class="text-red-300">${escapeHtml(e)}</div>`).join('');
+      }
+      window.addEventListener('error', (e) => pushAppErr(`${e.message || 'Error'} @${e.lineno || '?'}`));
+
+      // Projects / Priorities
+      let projects = storage.get('studio_ai_projects', []);
+      if (!Array.isArray(projects)) projects = [];
+      function saveProjects() { storage.set('studio_ai_projects', projects); renderProjects(); }
+      function renderProjects() {
+        const el = document.getElementById('proj-list');
+        if (!el) return;
+        if (!projects.length) { el.innerHTML = `<div class="text-xs text-slate-500 py-2">No active projects yet.</div>`; return; }
+        const pCol = { HIGH: 'text-red-300 bg-red-500/15 border-red-500/30', MEDIUM: 'text-amber-300 bg-amber-500/15 border-amber-500/30', LOW: 'text-sky-300 bg-sky-500/15 border-sky-500/30' };
+        el.innerHTML = projects.map(p => `
+          <div class="bg-studio-bg border border-studio-border/80 rounded-xl p-2.5 flex items-center gap-2.5">
+            <input type="checkbox" class="proj-chk accent-purple-500" data-id="${escapeHtml(p.id)}" ${p.pct >= 100 ? 'checked' : ''} />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold truncate ${p.pct >= 100 ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(p.name)}</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded border ${pCol[p.pr] || pCol.MEDIUM}">${escapeHtml(p.pr)}</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-purple-500" style="width:${Math.min(100, Math.max(0, Number(p.pct)||0))}%"></div></div>
+            </div>
+            <input type="number" min="0" max="100" value="${Number(p.pct)||0}" class="proj-pct w-14 bg-studio-card2 border border-studio-border rounded-lg px-1.5 py-1 text-[11px] text-center text-white" data-id="${escapeHtml(p.id)}" />
+            <button class="proj-del text-slate-500 hover:text-red-400 text-xs px-1" data-id="${escapeHtml(p.id)}">✕</button>
+          </div>
+        `).join('');
+      }
+
+      // Daily Tracker (Work / Practice / Gym)
+      let trackerLogs = storage.get('studio_ai_tracker', []);
+      if (!Array.isArray(trackerLogs)) trackerLogs = [];
+      function saveTracker() { storage.set('studio_ai_tracker', trackerLogs); renderTracker(); }
+      function renderTracker() {
+        const c = document.getElementById('trk-canvas');
+        if (c) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          const cols = { Work: '#a855f7', Practice: '#38bdf8', Gym: '#10b981' };
+          const days = {};
+          trackerLogs.forEach(e => { days[e.d] = days[e.d] || {}; days[e.d][e.c] = (days[e.d][e.c] || 0) + Number(e.v || 0); });
+          const ks = Object.keys(days).sort().slice(-10);
+          const mx = Math.max(1, ...ks.flatMap(k => Object.values(days[k])));
+          const w = c.width / Math.max(ks.length, 1);
+          ks.forEach((k, i) => {
+            Object.keys(cols).forEach((cat, j) => {
+              const v = days[k][cat] || 0;
+              const h = (v / mx) * 115;
+              ctx.fillStyle = cols[cat];
+              ctx.fillRect(i * w + 10 + j * Math.max(8, (w - 22) / 3), 140 - h, Math.max(6, (w - 26) / 3 - 2), h);
+            });
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Inter, sans-serif';
+            ctx.fillText(k.slice(5), i * w + 10, 158);
+          });
+          let lx = 12;
+          Object.keys(cols).forEach(cat => { ctx.fillStyle = cols[cat]; ctx.fillRect(lx, 6, 10, 10); ctx.fillStyle = '#e2e8f0'; ctx.fillText(cat, lx + 14, 15); lx += 78; });
+        }
+        const rec = document.getElementById('trk-recent');
+        if (rec) rec.innerHTML = trackerLogs.slice(-6).reverse().map(e => `<span class="px-2 py-0.5 rounded-lg bg-studio-bg border border-studio-border text-slate-300">${escapeHtml(e.d)} · ${escapeHtml(e.c)} · ${escapeHtml(e.v)}h</span>`).join('');
+      }
+
+      // Mini Monthly Calendar
+      function renderMiniCalendar() {
+        const head = document.getElementById('mini-cal-head');
+        const grid = document.getElementById('mini-cal-grid');
+        if (!head || !grid) return;
+        const now = new Date();
+        const y = now.getFullYear(), m = now.getMonth();
+        head.textContent = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        const has = new Set(reminders.filter(r => !r.done).map(r => {
+          const dt = new Date(r.datetime);
+          return (!isNaN(dt) && dt.getMonth() === m && dt.getFullYear() === y) ? dt.getDate() : -1;
+        }));
+        let h = 'SMTWTFS'.split('').map(ch => `<span class="text-slate-500 font-semibold">${ch}</span>`).join('');
+        for (let i = 0; i < new Date(y, m, 1).getDay(); i++) h += '<span></span>';
+        for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+          const cls = d === now.getDate() ? 'bg-blue-600 text-white rounded-full font-bold' : (has.has(d) ? 'text-emerald-400 font-bold' : 'text-slate-300');
+          h += `<span class="py-0.5 ${cls}">${d}</span>`;
+        }
+        grid.innerHTML = h;
+      }
+
+      // Debit / Credit Family Ledger (from bacup.py)
+      const DEFAULT_CATS = ['Salary / Income', 'Grocery / പലചരക്ക് കട', 'Internet Bill', 'EMI', 'Car EMI', 'Home Rent', 'School Fee', 'Kids Study', 'Medical', 'Travel / Fuel', 'Other'];
+      const DEFAULT_MEMS = ['Rafi', 'മൂസിന', 'മോൾ', 'മോൻ', 'Home / Family', 'Other'];
+      let ledger = storage.get('studio_ai_ledger', []);
+      if (!Array.isArray(ledger)) ledger = [];
+
+      function saveLedger() { storage.set('studio_ai_ledger', ledger); renderLedger(); }
+      function renderLedger() {
+        const tbody = document.getElementById('led-tbody');
+        if (!tbody) return;
+        const memSet = new Set([...DEFAULT_MEMS, ...ledger.map(x => x.member).filter(Boolean)]);
+        const catSet = new Set([...DEFAULT_CATS, ...ledger.map(x => x.category).filter(Boolean)]);
+        const memSel = document.getElementById('led-filter-member');
+        const curMF = memSel ? (memSel.value || 'All') : 'All';
+        if (memSel) {
+          memSel.innerHTML = `<option value="All">All Members</option>` + [...memSet].map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+          memSel.value = [...memSet].includes(curMF) ? curMF : 'All';
+        }
+        const mDl = document.getElementById('led-members-dl');
+        const cDl = document.getElementById('led-cats-dl');
+        if (mDl) mDl.innerHTML = [...memSet].map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+        if (cDl) cDl.innerHTML = [...catSet].map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+
+        const monthFilter = document.getElementById('led-filter-month')?.value || '';
+        const pf = memSel?.value || 'All';
+        let mc = 0, md = 0, mdue = 0, allNet = 0;
+        const per = {};
+        ledger.forEach(e => { allNet += (e.type === 'CREDIT' ? Number(e.amount || 0) : -Number(e.amount || 0)); });
+        const rows = ledger.filter(e => (!monthFilter || (e.date || '').startsWith(monthFilter)));
+        rows.forEach(e => {
+          const m = e.member || 'Rafi';
+          if (!per[m]) per[m] = { c: 0, d: 0 };
+          if (e.type === 'CREDIT') per[m].c += Number(e.amount || 0); else per[m].d += Number(e.amount || 0);
+        });
+        const shown = rows.filter(e => pf === 'All' || e.member === pf);
+        shown.forEach(e => {
+          if (e.type === 'CREDIT') mc += Number(e.amount || 0); else md += Number(e.amount || 0);
+          mdue += Number(e.due || 0);
+        });
+        tbody.innerHTML = shown.map(e => `
+          <tr>
+            <td class="py-2 pr-2 font-mono text-[11px] text-slate-400">${escapeHtml(e.date)}</td>
+            <td class="py-2 pr-2 text-white font-medium">${escapeHtml(e.member)}</td>
+            <td class="py-2 pr-2 text-slate-300">${escapeHtml(e.category)}</td>
+            <td class="py-2 pr-2 font-semibold ${e.type === 'CREDIT' ? 'text-emerald-400' : 'text-red-400'}">${e.type === 'CREDIT' ? '+' : '-'}₹${Number(e.amount||0).toFixed(2)}</td>
+            <td class="py-2 pr-2 text-amber-300">₹${Number(e.due||0).toFixed(2)}</td>
+            <td class="py-2 text-right whitespace-nowrap">
+              ${Number(e.due||0) > 0 ? `<button class="led-settle px-2 py-0.5 rounded bg-emerald-600/25 text-emerald-300 text-[10px] mr-1" data-id="${escapeHtml(e.id)}">Settle</button>` : ''}
+              <button class="led-del text-slate-500 hover:text-red-400 px-1" data-id="${escapeHtml(e.id)}">✕</button>
+            </td>
+          </tr>
+        `).join('') || `<tr><td colspan="6" class="py-5 text-center text-slate-500">No entries for this period.</td></tr>`;
+
+        const ms = document.getElementById('led-member-summary');
+        if (ms) {
+          ms.innerHTML = Object.keys(per).sort().map(m => {
+            const net = per[m].c - per[m].d;
+            return `<div class="bg-studio-bg border border-studio-border/80 rounded-xl p-2.5 flex items-center justify-between"><span class="font-semibold text-white">${escapeHtml(m)}</span><span class="font-mono text-[11px] ${net >= 0 ? 'text-emerald-400' : 'text-red-400'}">${net >= 0 ? '+' : '-'}₹${Math.abs(net).toFixed(2)}</span></div>`;
+          }).join('') || `<div class="text-slate-500">No data yet.</div>`;
+        }
+        const target = Number(storage.get('studio_ai_led_target', 0)) || 0;
+        const pl = mc - md;
+        const setTxt = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; };
+        setTxt('led-kpi-credit', `₹${mc.toFixed(2)}`);
+        setTxt('led-kpi-debit', `₹${md.toFixed(2)}`);
+        const plEl = document.getElementById('led-kpi-pl');
+        if (plEl) { plEl.textContent = `${pl >= 0 ? '+' : '-'}₹${Math.abs(pl).toFixed(2)}`; plEl.setAttribute('class', `text-lg font-bold mt-1 tabular-nums ${pl >= 0 ? 'text-emerald-400' : 'text-red-400'}`); }
+        setTxt('led-kpi-due', `₹${mdue.toFixed(2)}`);
+        setTxt('led-kpi-need', `₹${Math.max(0, target - allNet).toFixed(2)}`);
+      }
+
+      // Family Locations / Parent Control Pins
+      let famPins = storage.get('studio_ai_fam_pins', []);
+      if (!Array.isArray(famPins)) famPins = [];
+      function renderFamPins() {
+        const el = document.getElementById('fam-list');
+        if (!el) return;
+        if (!famPins.length) { el.innerHTML = `<div class="text-slate-500 py-2 text-center">No family locations pinned yet.</div>`; return; }
+        el.innerHTML = famPins.map(p => {
+          const url = /^https?:\/\//i.test(p.loc) ? p.loc : `https://www.google.com/maps?q=${encodeURIComponent(p.loc)}`;
+          return `<div class="flex items-center justify-between gap-2 bg-studio-bg border border-studio-border/80 rounded-xl p-2"><div class="min-w-0"><div class="font-semibold text-white truncate">${escapeHtml(p.name)}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(p.loc)} • ${escapeHtml(p.time)}</div></div><div class="flex items-center gap-1.5 shrink-0"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-blue-600/25 text-blue-300 text-[10px]">Map ↗</a><button class="fam-del text-slate-500 hover:text-red-400 px-1" data-id="${escapeHtml(p.id)}">✕</button></div></div>`;
+        }).join('');
+      }
+
       // ---------- Wire Events ----------
       document.addEventListener('DOMContentLoaded', () => {
         setupPWAMetadata();
@@ -3305,6 +3728,168 @@
           askLiveGemini(txt);
         });
 
+        // Merged Modules Listeners (Projects, Tracker, Quick Notes, Weather, Ledger, HR, Modem, Family Pins, Doctor)
+        document.getElementById('proj-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('proj-name').value.trim();
+          const pr = document.getElementById('proj-priority').value;
+          if (!name) return;
+          projects.unshift({ id: 'p_' + Date.now(), name, pr, pct: 0 });
+          document.getElementById('proj-name').value = '';
+          saveProjects();
+        });
+        document.getElementById('proj-list')?.addEventListener('change', (e) => {
+          const id = e.target.dataset.id;
+          const p = projects.find(x => x.id === id);
+          if (!p) return;
+          if (e.target.classList.contains('proj-chk')) p.pct = e.target.checked ? 100 : 0;
+          if (e.target.classList.contains('proj-pct')) p.pct = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+          saveProjects();
+        });
+        document.getElementById('proj-list')?.addEventListener('click', (e) => {
+          const del = e.target.closest('.proj-del');
+          if (del) { projects = projects.filter(x => x.id !== del.dataset.id); saveProjects(); }
+        });
+
+        const trkDate = document.getElementById('trk-date');
+        if (trkDate) trkDate.value = new Date().toISOString().slice(0, 10);
+        document.getElementById('trk-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const c = document.getElementById('trk-cat').value;
+          const v = Number(document.getElementById('trk-val').value || 0);
+          const d = document.getElementById('trk-date').value || new Date().toISOString().slice(0, 10);
+          if (v <= 0) return;
+          trackerLogs.push({ c, v, d });
+          document.getElementById('trk-val').value = '';
+          saveTracker();
+        });
+
+        const qn = document.getElementById('quick-notes-box');
+        if (qn) {
+          qn.value = storage.get('studio_ai_quick_notes', '');
+          qn.addEventListener('input', () => storage.set('studio_ai_quick_notes', qn.value));
+        }
+
+        // Live Weather via Open-Meteo
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition((pos) => {
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current=temperature_2m`)
+              .then(r => r.json())
+              .then(d => {
+                const t = d?.current?.temperature_2m;
+                const el = document.getElementById('dash-weather-pill');
+                if (el && t !== undefined) el.textContent = `🌤 ${Math.round(t)}°C`;
+              }).catch(() => {});
+          }, () => {});
+        }
+
+        // Ledger
+        const ld = document.getElementById('led-date');
+        if (ld) ld.value = new Date().toISOString().slice(0, 10);
+        const lm = document.getElementById('led-filter-month');
+        if (lm) lm.value = new Date().toISOString().slice(0, 7);
+        const lt = document.getElementById('led-target');
+        if (lt) lt.value = storage.get('studio_ai_led_target', 0) || '';
+        document.getElementById('led-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const type = document.querySelector('input[name="led-type"]:checked')?.value || 'DEBIT';
+          const date = document.getElementById('led-date').value || new Date().toISOString().slice(0, 10);
+          const member = document.getElementById('led-member').value.trim() || 'Rafi';
+          const category = document.getElementById('led-category').value.trim() || 'Other';
+          const payee = document.getElementById('led-payee').value.trim() || 'General';
+          const amount = Number(document.getElementById('led-amount').value || 0);
+          const due = Number(document.getElementById('led-due').value || 0);
+          const note = document.getElementById('led-note').value.trim();
+          if (amount === 0 && due === 0) return;
+          ledger.unshift({ id: 'l_' + Date.now(), date, type, member, category, payee, amount, due, note });
+          document.getElementById('led-amount').value = '';
+          document.getElementById('led-due').value = '0';
+          document.getElementById('led-note').value = '';
+          saveLedger();
+          showToast('Ledger entry saved', 'ok');
+        });
+        document.getElementById('led-filter-member')?.addEventListener('change', renderLedger);
+        document.getElementById('led-filter-month')?.addEventListener('change', renderLedger);
+        document.getElementById('btn-led-target')?.addEventListener('click', () => {
+          storage.set('studio_ai_led_target', Number(document.getElementById('led-target').value || 0));
+          renderLedger();
+          showToast('Target balance updated', 'ok');
+        });
+        document.getElementById('led-tbody')?.addEventListener('click', (e) => {
+          const st = e.target.closest('.led-settle');
+          const del = e.target.closest('.led-del');
+          if (st) {
+            const it = ledger.find(x => x.id === st.dataset.id);
+            if (it) { it.amount = Number(it.amount || 0) + Number(it.due || 0); it.due = 0; saveLedger(); showToast('Due settled', 'ok'); }
+          } else if (del) {
+            ledger = ledger.filter(x => x.id !== del.dataset.id);
+            saveLedger();
+          }
+        });
+        document.getElementById('btn-led-export')?.addEventListener('click', () => {
+          const header = 'Date,Type,Person,Category,Payee,Amount,Due,Note\n';
+          const body = ledger.map(e => [e.date, e.type, e.member, e.category, e.payee, e.amount, e.due, (e.note || '').replace(/,/g, ' ')].join(',')).join('\n');
+          const blob = new Blob([header + body], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'studio-ai-ledger.csv';
+          a.click();
+          showToast('CSV exported', 'ok');
+        });
+
+        // Bluetooth Heart Rate (Whoop / BLE)
+        document.getElementById('btn-hr-connect')?.addEventListener('click', async () => {
+          const st = document.getElementById('hr-status-txt');
+          if (!navigator.bluetooth) { if (st) st.textContent = 'Web Bluetooth not supported here (use Chrome/Edge).'; return; }
+          try {
+            const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+            const sv = await (await dev.gatt.connect()).getPrimaryService('heart_rate');
+            const ch = await sv.getCharacteristic('heart_rate_measurement');
+            await ch.startNotifications();
+            if (st) st.textContent = 'Connected: ' + (dev.name || 'Sensor');
+            ch.addEventListener('characteristicvaluechanged', (ev) => {
+              const v = ev.target.value;
+              const bpm = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1);
+              document.getElementById('hr-bpm-val').textContent = String(bpm);
+              const maxHr = Number(document.getElementById('hr-max-input').value || 190);
+              const p = bpm / maxHr;
+              const z = p < 0.5 ? 0 : p < 0.6 ? 1 : p < 0.7 ? 2 : p < 0.8 ? 3 : p < 0.9 ? 4 : 5;
+              document.getElementById('hr-zone-badge').textContent = 'Zone ' + z;
+            });
+          } catch (err) {
+            if (st) st.textContent = 'Bluetooth: ' + (err?.message || 'cancelled');
+          }
+        });
+
+        // Modem Portal, Copy Fix Commands, Family Pins, Error Log
+        document.getElementById('btn-open-modem')?.addEventListener('click', () => {
+          const ip = (document.getElementById('modem-ip-input').value || '192.168.1.1').trim();
+          window.open(`http://${ip}`, '_blank', 'noopener,noreferrer');
+        });
+        document.querySelectorAll('.copy-cmd-btn').forEach(b => {
+          b.addEventListener('click', () => copyText(b.dataset.cmd));
+        });
+        document.getElementById('fam-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('fam-name').value.trim();
+          const loc = document.getElementById('fam-loc').value.trim();
+          if (!name || !loc) return;
+          famPins.unshift({ id: 'fp_' + Date.now(), name, loc, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          storage.set('studio_ai_fam_pins', famPins);
+          document.getElementById('fam-name').value = '';
+          document.getElementById('fam-loc').value = '';
+          renderFamPins();
+          showToast('Location pinned', 'ok');
+        });
+        document.getElementById('fam-list')?.addEventListener('click', (e) => {
+          const d = e.target.closest('.fam-del');
+          if (d) { famPins = famPins.filter(x => x.id !== d.dataset.id); storage.set('studio_ai_fam_pins', famPins); renderFamPins(); }
+        });
+        document.getElementById('btn-clear-errlog')?.addEventListener('click', () => {
+          APP_ERRS.length = 0;
+          document.getElementById('app-error-log').textContent = 'No errors captured.';
+        });
+
         // Initial render
         renderAiMessages();
         renderReminders();
@@ -3312,6 +3897,11 @@
         renderKnownFaces();
         populateCameraDevices();
         refreshVaultUI();
+        renderProjects();
+        renderTracker();
+        renderMiniCalendar();
+        renderLedger();
+        renderFamPins();
         switchTab('dashboard');
       });
     })();
