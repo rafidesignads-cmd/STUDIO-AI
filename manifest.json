@@ -1,11 +1,10 @@
 {
-  "name": "Maya Studio AI",
-  "short_name": "Maya AI",
+  "name": "Studio AI Hub",
+  "short_name": "Studio AI",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#07111f",
   "theme_color": "#07111f",
-  "background_color": "#06101d",
   "icons": [
     {
       "src": "/icon.png",
