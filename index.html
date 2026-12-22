@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#020b18">
 <title>JARVIS അസിസ്റ്റന്റ്</title>
 <style>
 :root{--bg:#020b18;--panel:#07182cd9;--line:#1b6fa8;--c:#35e0ff;--t:#d9f4ff;--m:#7fa9c4;--w:#ffb547}
@@ -31,10 +35,24 @@ label{display:block;color:var(--m);font-size:13px}.stats input{width:100%;font-s
 @media(min-width:900px){body:not(.m) #home.on{grid-template-columns:1fr 1.7fr 1fr;align-items:start}}
 body.m main{max-width:430px}body.m #core{order:-1}
 @media(max-width:899px){#core{order:-1}}
+html,body{height:100%;overflow:hidden}
+body{position:fixed;inset:0;display:flex;flex-direction:column;padding:0;background:var(--photo,linear-gradient(transparent,transparent)) center/cover,radial-gradient(circle at 50% 30%,var(--glow,#0a2b4d),var(--bg) 70%)}
+header{flex:none;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+header small{letter-spacing:0;margin-left:8px}#clock{font-size:12px;margin-left:auto}
+main{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+nav{position:static;flex:none;background:var(--bg)}
+input,select,textarea{font-size:16px}
+canvas{height:min(320px,38dvh)}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+body[data-t="1"]{--bg:#0b0d2e;--glow:#26308f;--c:#ff5c7a;--line:#4b55c4;--panel:#151a52d9}
+body[data-t="2"]{--bg:#02100f;--glow:#07393c;--c:#2ff5d0;--line:#14756b;--panel:#062321d9}
+body[data-t="4"]{--bg:#050a24;--glow:#14246b;--c:#8f9bff;--line:#3b4bb0;--panel:#0b1440d9}
+body[data-t="5"]{--bg:#000;--glow:#0047a8;--c:#aef2ff;--line:#3aa8ff;--panel:#020c22cc}
+body[data-t="6"]{--bg:#05080d;--glow:#10283d;--c:#ffb547;--line:#6d5327;--panel:#0b1119e6}
 </style>
 </head>
 <body>
-<header><span>JARVIS</span><span id="clock"></span></header>
+<header><span>JARVIS<small id="ver"></small></span><span id="clock"></span><button id="lb" aria-label="Language"></button><button onclick="full()" aria-label="Full screen">⛶</button></header>
 <main>
 <section class="page on" id="home">
  <div class="p"><h2>ഇന്നത്തെ പരിപാടികൾ</h2><ul id="today"></ul><div class="row"><button onclick="brief()">ബ്രീഫിംഗ് കേൾക്കുക</button></div></div>
@@ -53,13 +71,16 @@ body.m main{max-width:430px}body.m #core{order:-1}
  <div class="row"><button onclick="check()">പരിശോധിക്കുക</button><button onclick="sync()">സെർവറിൽ നിന്ന് എടുക്കുക</button></div>
  <p id="hmsg" style="color:var(--m);margin-top:8px">നമ്പറുകൾ WHOOP ആപ്പിൽ നോക്കി ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ സെറ്റിംഗ്‌സിൽ സെർവർ ലിങ്ക് നൽകാം.</p></div></section>
 <section class="page" id="set"><div class="p"><h2>സെറ്റിംഗ്‌സ്</h2>
+ <label>തീം</label><div class="themes" id="themes"></div>
+ <label>ഈ തീമിന് സ്വന്തം ഫോട്ടോ</label><div class="row"><input type="file" id="photo" accept="image/*"><button onclick="setPhoto('')">ഫോട്ടോ നീക്കുക</button></div>
  <label>Gemini API key (ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിക്കും)</label><div class="row"><input id="key" type="password"></div>
  <label>WHOOP സെർവർ ലിങ്ക് (JSON)</label><div class="row"><input id="url" type="url" placeholder="https://…"></div>
  <label>വോയിസ്</label><div class="row"><select id="voice" style="flex:1;min-width:0"></select></div>
  <label>പിച്ച്</label><input id="pitch" type="range" min="0.1" max="2" step="0.1" value="0.7">
  <label>വേഗം</label><input id="rate" type="range" min="0.5" max="1.6" step="0.1" value="1">
- <div class="row"><button onclick="preset(.5,.95)">റോബോട്ട്</button><button onclick="preset(1,1)">സാധാരണ</button><button onclick="preset(1.4,1.05)">ഉയർന്നത്</button><button onclick="say('നമസ്കാരം. ഞാൻ തയ്യാറാണ്.')">കേട്ടുനോക്കുക</button></div>
- <div class="row"><button onclick="document.body.classList.toggle('m')">മൊബൈൽ / ഡെസ്ക്ടോപ്പ് വ്യൂ</button><button onclick="window.Notification&&Notification.requestPermission()">നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക</button></div></div></section>
+ <div class="row"><button onclick="preset(.5,.95)">റോബോട്ട്</button><button onclick="preset(1,1)">സാധാരണ</button><button onclick="preset(1.4,1.05)">ഉയർന്നത്</button><button onclick="say(L('നമസ്കാരം. ഞാൻ തയ്യാറാണ്.','Hello. I am ready.'))">കേട്ടുനോക്കുക</button></div>
+ <div class="row"><button onclick="document.body.classList.toggle('m')">മൊബൈൽ / ഡെസ്ക്ടോപ്പ് വ്യൂ</button><button onclick="window.Notification&&Notification.requestPermission()">നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക</button></div>
+ <p id="log_v" style="margin-top:12px"></p></div></section>
 </main>
 <nav id="nav"></nav>
 <script>
@@ -68,6 +89,8 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('j_'+k))??d}catch(
 const save=(k,v)=>{try{localStorage.setItem('j_'+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const L=(ml,en)=>$('lang').value==='en-IN'?en:ml;
+$('lang').value=load('lang','ml-IN');let rgb='53,224,255';
 let items=load('items',[]),diary=load('diary',{}),health=load('health',{}),cur=new Date();
 
 [['home','ഹോം'],['plan','പ്ലാനർ'],['diaryP','ഡയറി'],['health','ആരോഗ്യം'],['set','സെറ്റിംഗ്‌സ്']].forEach(([id,n],i)=>{
@@ -82,16 +105,16 @@ const row=i=>`<li class="${i.done?'done':''}"><span>${{task:'✅',rem:'⏰',even
 const todays=()=>items.filter(i=>!i.done&&(!i.when||i.when.slice(0,10)<=day(new Date())));
 function render(){
  save('items',items);
- $('all').innerHTML=[...items].sort((a,b)=>a.when.localeCompare(b.when)).map(row).join('')||'<li>ഒന്നും ചേർത്തിട്ടില്ല</li>';
- $('today').innerHTML=todays().map(row).join('')||'<li>ഇന്ന് ഒന്നുമില്ല. ചാറ്റിലോ പ്ലാനറിലോ ചേർക്കൂ.</li>';
- const y=cur.getFullYear(),m=cur.getMonth();$('month').textContent=cur.toLocaleDateString('ml-IN',{month:'long',year:'numeric'});
- let h=['ഞാ','തി','ചൊ','ബു','വ്യാ','വെ','ശ'].map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+ $('all').innerHTML=[...items].sort((a,b)=>a.when.localeCompare(b.when)).map(row).join('')||'<li>'+L('ഒന്നും ചേർത്തിട്ടില്ല','Nothing added yet')+'</li>';
+ $('today').innerHTML=todays().map(row).join('')||'<li>'+L('ഇന്ന് ഒന്നുമില്ല. ചാറ്റിലോ പ്ലാനറിലോ ചേർക്കൂ.','Nothing today. Add from chat or planner.')+'</li>';
+ const y=cur.getFullYear(),m=cur.getMonth();$('month').textContent=cur.toLocaleDateString($('lang').value,{month:'long',year:'numeric'});
+ let h=L('ഞാ,തി,ചൊ,ബു,വ്യാ,വെ,ശ','Su,Mo,Tu,We,Th,Fr,Sa').split(',').map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=day(new Date(y,m,d));h+=`<button class="${items.some(i=>i.when.startsWith(k))?'has':''}" onclick="$('when').value='${k}T09:00';$('type').value='event';$('title').focus()">${d}</button>`}
  $('cal').innerHTML=h}
 function move(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
 
 let speaking=false,live=false,rec=null;
-function fillVoices(){const v=speechSynthesis.getVoices();$('voice').innerHTML='<option value="">ഓട്ടോ</option>'+v.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} (${x.lang})</option>`).join('');$('voice').value=load('voice','')}
+function fillVoices(){const v=speechSynthesis.getVoices();$('voice').innerHTML='<option value="">Auto</option>'+v.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} (${x.lang})</option>`).join('');$('voice').value=load('voice','')}
 speechSynthesis.onvoiceschanged=fillVoices;fillVoices();
 function say(t){
  speechSynthesis.cancel();if(rec)rec.abort();
@@ -107,11 +130,11 @@ function reply(t){log(t);say(t)}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function start(){
- if(!SR)return reply('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ഇല്ല. Chrome ഉപയോഗിക്കുക.');
+ if(!SR)return reply(L('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ഇല്ല. Chrome ഉപയോഗിക്കുക.','Voice input is not available in this browser. Use Chrome.'));
  if(rec)rec.abort();
  const r=rec=new SR();r.lang=$('lang').value;let heard=false;
  r.onresult=e=>{heard=true;send(e.results[0][0].transcript)};
- r.onerror=e=>{if(e.error==='not-allowed'){live=false;$('live').className='';log('മൈക്രോഫോൺ അനുമതി ലഭിച്ചില്ല. ഫയൽ https ലിങ്കിൽ തുറന്ന് അനുമതി നൽകുക.')}};
+ r.onerror=e=>{if(e.error==='not-allowed'){live=false;$('live').className='';log(L('മൈക്രോഫോൺ അനുമതി ലഭിച്ചില്ല. ഫയൽ https ലിങ്കിൽ തുറന്ന് അനുമതി നൽകുക.','Microphone blocked. Open over https and allow access.'))}};
  r.onend=()=>{if(rec!==r)return;$('mic').className='';if(live&&!heard&&!speaking)setTimeout(()=>live&&!speaking&&start(),500)};
  try{r.start();$('mic').className='on'}catch(e){}}
 function listen(l){speechSynthesis.cancel();speaking=false;if(l){live=!live;$('live').className=live?'on':'';if(!live)return rec&&rec.abort()}start()}
@@ -122,42 +145,42 @@ async function ai(text){
  const h={'Content-Type':'application/json','x-goog-api-key':key};
  if(!model){const l=await(await fetch(base+'models?pageSize=200',{headers:h})).json();
   const f=(l.models||[]).filter(m=>/gemini.*flash/.test(m.name)&&!/image|tts|live|audio|embed|lite|preview/.test(m.name)&&m.supportedGenerationMethods.includes('generateContent'));
-  if(!f.length)throw Error(l.error?.message||'മോഡൽ കിട്ടിയില്ല');
+  if(!f.length)throw Error(l.error?.message||L('മോഡൽ കിട്ടിയില്ല','No model found'));
   model=f.map(m=>m.name).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}))[0];save('model',model)}
- const sys=`You are JARVIS, a concise personal assistant with a calm robotic manner. Reply in the user's language (natural Malayalam or English). Now: ${new Date().toString()}. Data: ${JSON.stringify({items:items.filter(i=>!i.done),health})}. Return JSON {"reply":string,"add":[{"type":"task"|"rem"|"event","title":string,"when":"YYYY-MM-DDTHH:mm" or ""}]}. Use "add" only when asked to save something.`;
+ const sys=`You are JARVIS, a concise personal assistant with a calm robotic manner. Reply in natural ${L('Malayalam','English')}. Now: ${new Date().toString()}. Data: ${JSON.stringify({items:items.filter(i=>!i.done),health})}. Return JSON {"reply":string,"add":[{"type":"task"|"rem"|"event","title":string,"when":"YYYY-MM-DDTHH:mm" or ""}]}. Use "add" only when asked to save something.`;
  const r=await(await fetch(base+model+':generateContent',{method:'POST',headers:h,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{parts:[{text}]}],generationConfig:{responseMimeType:'application/json'}})})).json();
  if(r.error){model='';save('model','');throw Error(r.error.message)}
  return JSON.parse(r.candidates[0].content.parts[0].text)}
 async function send(t){
  t=(t||$('msg').value).trim();if(!t)return;$('msg').value='';log(t,true);
- if($('key').value){try{const a=await ai(t);(a.add||[]).forEach(x=>add(x.type,x.title,x.when));return reply(a.reply)}catch(e){return reply('AI കണക്ഷൻ പരാജയപ്പെട്ടു: '+e.message)}}
+ if($('key').value){try{const a=await ai(t);(a.add||[]).forEach(x=>add(x.type,x.title,x.when));return reply(a.reply)}catch(e){return reply(L('AI കണക്ഷൻ പരാജയപ്പെട്ടു: ','AI connection failed: ')+e.message)}}
  const m=t.match(/^(task|ടാസ്ക്|ടാസ്‌ക്|remind me to|ഓർമ്മിപ്പിക്കുക)[\s:]+(.+)/i);
- if(m){add('task',m[2]);return reply('ടാസ്‌ക് ചേർത്തു: '+m[2])}
- if(/സമയം|time/i.test(t))return reply('ഇപ്പോൾ സമയം '+new Date().toLocaleTimeString('ml-IN'));
+ if(m){add('task',m[2]);return reply(L('ടാസ്‌ക് ചേർത്തു: ','Task added: ')+m[2])}
+ if(/സമയം|time/i.test(t))return reply(L('ഇപ്പോൾ സമയം ','The time is ')+new Date().toLocaleTimeString($('lang').value));
  if(/പരിപാടി|briefing|today/i.test(t))return brief();
- reply('പൂർണ്ണ സംഭാഷണത്തിന് സെറ്റിംഗ്‌സിൽ Gemini API key നൽകുക. ഇപ്പോൾ "ടാസ്ക്: ..." എന്ന് പറഞ്ഞാൽ ഞാൻ ചേർക്കാം.')}
-function brief(){const l=todays();reply(l.length?`ഇന്ന് ${l.length} കാര്യങ്ങളുണ്ട്. `+l.map(i=>i.title).join(', '):'ഇന്നത്തേക്ക് ഒന്നും ബാക്കിയില്ല.')}
+ reply(L('പൂർണ്ണ സംഭാഷണത്തിന് സെറ്റിംഗ്‌സിൽ Gemini API key നൽകുക. ഇപ്പോൾ "ടാസ്ക്: ..." എന്ന് പറഞ്ഞാൽ ഞാൻ ചേർക്കാം.','Add a Gemini API key in Settings for full chat. For now say "task: ..." to add one.'))}
+function brief(){const l=todays();reply(l.length?L(`ഇന്ന് ${l.length} കാര്യങ്ങളുണ്ട്. `,`You have ${l.length} items today. `)+l.map(i=>i.title).join(', '):L('ഇന്നത്തേക്ക് ഒന്നും ബാക്കിയില്ല.','Nothing left for today.'))}
 
 const F=[['recovery','റിക്കവറി %',v=>v<34],['rhr','വിശ്രമ ഹൃദയമിടിപ്പ്',v=>v>80],['hrv','HRV ms',v=>v<25],['spo2','ഓക്സിജൻ %',v=>v<95],['skin','ചർമ്മ താപം °C',v=>v>37],['sleep','ഉറക്കം %',v=>v<60],['strain','സ്ട്രെയിൻ',v=>v>18],['avgHr','ശരാശരി HR',v=>v>100],['maxHr','കൂടിയ HR',v=>v>190]];
 $('stats').innerHTML=F.map(([k,n])=>`<div id="b_${k}"><label for="h_${k}">${n}</label><input id="h_${k}" type="number" step="any"></div>`).join('');
 function paint(){F.forEach(([k,,bad])=>{const v=health[k];$('h_'+k).value=v??'';$('b_'+k).className=v!=null&&bad(v)?'bad':''})}
 function check(quiet){
  F.forEach(([k])=>{const v=$('h_'+k).value;v===''?delete health[k]:health[k]=+v});save('health',health);paint();
- const w=F.filter(([k,,bad])=>health[k]!=null&&bad(health[k])).map(([k,n])=>n+' '+health[k]),s=w.join(', ');
- if(w.length&&!(quiet&&s===load('warned','')))reply('ശ്രദ്ധിക്കുക. സാധാരണ പരിധിക്ക് പുറത്താണ്: '+s+'. ബുദ്ധിമുട്ട് തോന്നിയാൽ ഡോക്ടറെ കാണുക.');
- else if(!quiet&&!w.length)reply(Object.keys(health).length?'നൽകിയ അളവുകളിൽ മുന്നറിയിപ്പൊന്നുമില്ല.':'അളവുകൾ നൽകിയിട്ടില്ല.');
+ const w=F.filter(([k,,bad])=>health[k]!=null&&bad(health[k])).map(([k])=>$('h_'+k).labels[0].textContent+' '+health[k]),s=w.join(', ');
+ if(w.length&&!(quiet&&s===load('warned','')))reply(L('ശ്രദ്ധിക്കുക. സാധാരണ പരിധിക്ക് പുറത്താണ്: ','Attention. Outside the usual range: ')+s+L('. ബുദ്ധിമുട്ട് തോന്നിയാൽ ഡോക്ടറെ കാണുക.','. See a doctor if you feel unwell.'));
+ else if(!quiet&&!w.length)reply(Object.keys(health).length?L('നൽകിയ അളവുകളിൽ മുന്നറിയിപ്പൊന്നുമില്ല.','No warnings in the readings entered.'):L('അളവുകൾ നൽകിയിട്ടില്ല.','No readings entered.'));
  save('warned',s)}
-async function sync(quiet){const u=$('url').value;if(!u){if(!quiet)$('hmsg').textContent='സെറ്റിംഗ്‌സിൽ സെർവർ ലിങ്ക് നൽകുക.';return}
- try{const d=await(await fetch(u)).json();F.forEach(([k])=>{if(typeof d[k]==='number')$('h_'+k).value=d[k]});check(quiet);$('hmsg').textContent='പുതുക്കി: '+new Date().toLocaleTimeString()}catch(e){$('hmsg').textContent='സെർവറിൽ നിന്ന് ഡാറ്റ കിട്ടിയില്ല. ലിങ്കും CORS-ഉം പരിശോധിക്കുക.'}}
+async function sync(quiet){const u=$('url').value;if(!u){if(!quiet)$('hmsg').textContent=L('സെറ്റിംഗ്‌സിൽ സെർവർ ലിങ്ക് നൽകുക.','Add a server link in Settings.');return}
+ try{const d=await(await fetch(u)).json();F.forEach(([k])=>{if(typeof d[k]==='number')$('h_'+k).value=d[k]});check(quiet);$('hmsg').textContent=L('പുതുക്കി: ','Updated: ')+new Date().toLocaleTimeString()}catch(e){$('hmsg').textContent=L('സെർവറിൽ നിന്ന് ഡാറ്റ കിട്ടിയില്ല. ലിങ്കും CORS-ഉം പരിശോധിക്കുക.','No data from server. Check the link and CORS.')}}
 
 ['key','url','pitch','rate','voice','lang'].forEach(k=>{const v=load(k,null);if(v!==null)$(k).value=v;$(k).onchange=()=>save(k,$(k).value)});
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
 $('ddate').value=day(new Date());const showD=()=>$('dtext').value=diary[$('ddate').value]||'';$('ddate').onchange=showD;
 $('dtext').oninput=()=>{diary[$('ddate').value]=$('dtext').value;save('diary',diary)};
 
-setInterval(()=>{const now=new Date();$('clock').textContent=now.toLocaleString('ml-IN');
+setInterval(()=>{const now=new Date();$('clock').textContent=now.toLocaleString($('lang').value);
  const d=items.find(i=>!i.done&&!i.fired&&i.when&&i.type!=='task'&&new Date(i.when)<=now);
- if(d&&!speaking){d.fired=true;render();reply('ഓർമ്മപ്പെടുത്തൽ: '+d.title);try{new Notification('JARVIS',{body:d.title})}catch(e){}}},1000);
+ if(d&&!speaking){d.fired=true;render();reply(L('ഓർമ്മപ്പെടുത്തൽ: ','Reminder: ')+d.title);try{new Notification('JARVIS',{body:d.title})}catch(e){}}},1000);
 setInterval(()=>sync(true),3e5);
 
 const c=$('orb'),g=c.getContext('2d'),N=550;
@@ -167,14 +190,36 @@ function draw(){
  const w=c.clientWidth,h=c.clientHeight;if(w){if(c.width!==w){c.width=w;c.height=h}
  g.clearRect(0,0,w,h);if(!still)t+=speaking?.025:.006;
  const R=Math.min(w,h)*.3*(speaking?1+Math.sin(t*14)*.06:1),X=w/2,Y=h/2;
- pts.forEach(([x,y,z])=>{const a=x*Math.cos(t)+z*Math.sin(t),b=z*Math.cos(t)-x*Math.sin(t),s=(b+2)/3;g.fillStyle=`rgba(53,224,255,${s*s})`;g.fillRect(X+a*R,Y+y*R,s*2.5,s*2.5)});
- g.strokeStyle='#35e0ff';
+ pts.forEach(([x,y,z])=>{const a=x*Math.cos(t)+z*Math.sin(t),b=z*Math.cos(t)-x*Math.sin(t),s=(b+2)/3;g.fillStyle=`rgba(${rgb},${s*s})`;g.fillRect(X+a*R,Y+y*R,s*2.5,s*2.5)});
+ g.strokeStyle=`rgb(${rgb})`;
  [1.2,1.36,1.5].forEach((k,i)=>{g.lineWidth=i===1?5:1;g.setLineDash([[90,30],[4,10],[160,50]][i]);g.lineDashOffset=t*(i%2?-90:60);g.beginPath();g.arc(X,Y,R*k,0,7);g.stroke()});
  g.setLineDash([]);g.fillStyle='#fff';g.font='600 26px system-ui';g.textAlign='center';g.fillText('JARVIS',X,Y+9)}
  requestAnimationFrame(draw)}
-draw();paint();render();showD();sync(true);
+
+const V='2.0';$('ver').textContent='v'+V;
+const EN={'ഹോം':'Home','പ്ലാനർ':'Planner','ഡയറി':'Diary','ആരോഗ്യം':'Health','സെറ്റിംഗ്‌സ്':'Settings','ഇന്നത്തെ പരിപാടികൾ':"Today's plan",'ബ്രീഫിംഗ് കേൾക്കുക':'Play briefing','🎙️ സംസാരിക്കുക':'🎙️ Speak','ലൈവ് മോഡ്':'Live mode','നിശബ്ദം':'Mute','ചാറ്റ്':'Chat','ടൈപ്പ് ചെയ്യൂ…':'Type here…','അയക്കുക':'Send','ടാസ്‌ക്, റിമൈൻഡർ, പ്രോഗ്രാം':'Tasks, reminders, events','ടാസ്‌ക്':'Task','റിമൈൻഡർ':'Reminder','പ്രോഗ്രാം':'Event','എന്താണ്?':'What is it?','ചേർക്കുക':'Add','ഇന്ന് എന്തുണ്ടായി?':'What happened today?','WHOOP ആരോഗ്യം':'WHOOP health','പരിശോധിക്കുക':'Check','സെർവറിൽ നിന്ന് എടുക്കുക':'Fetch from server','നമ്പറുകൾ WHOOP ആപ്പിൽ നോക്കി ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ സെറ്റിംഗ്‌സിൽ സെർവർ ലിങ്ക് നൽകാം.':'Type the numbers from the WHOOP app, or add a server link in Settings.','റിക്കവറി %':'Recovery %','വിശ്രമ ഹൃദയമിടിപ്പ്':'Resting heart rate','ഓക്സിജൻ %':'Oxygen %','ചർമ്മ താപം °C':'Skin temp °C','ഉറക്കം %':'Sleep %','സ്ട്രെയിൻ':'Strain','ശരാശരി HR':'Average HR','കൂടിയ HR':'Max HR','Gemini API key (ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിക്കും)':'Gemini API key (stored only on this device)','WHOOP സെർവർ ലിങ്ക് (JSON)':'WHOOP server link (JSON)','വോയിസ്':'Voice','പിച്ച്':'Pitch','വേഗം':'Speed','റോബോട്ട്':'Robot','സാധാരണ':'Normal','ഉയർന്നത്':'High','കേട്ടുനോക്കുക':'Test voice','മൊബൈൽ / ഡെസ്ക്ടോപ്പ് വ്യൂ':'Mobile / desktop view','നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക':'Allow notifications','തീം':'Theme','ഈ തീമിന് സ്വന്തം ഫോട്ടോ':'Your own photo for this theme','ഫോട്ടോ നീക്കുക':'Remove photo'};
+const nodes=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+for(let n;n=walk.nextNode();){const k=n.nodeValue.trim();if(EN[k])nodes.push([n,k])}
+function translate(){const en=$('lang').value==='en-IN';document.documentElement.lang=en?'en':'ml';
+ nodes.forEach(([n,k])=>n.nodeValue=en?EN[k]:k);
+ document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.ml??=e.placeholder;e.placeholder=en?EN[e.dataset.ml]||e.dataset.ml:e.dataset.ml});
+ $('lb').textContent=en?'മലയാളം':'English';
+ $('log_v').textContent=L('പതിപ്പ് 2.0: ഇംഗ്ലീഷ്/മലയാളം മാറ്റം, ഫുൾ സ്ക്രീൻ, 6 തീമുകൾ, സ്വന്തം ഫോട്ടോ','Version 2.0: English/Malayalam switch, full screen, 6 themes, your own photos');render()}
+$('lang').addEventListener('change',translate);
+$('lb').onclick=()=>{$('lang').value=L('en-IN','ml-IN');save('lang',$('lang').value);translate()};
+function full(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else alert(L('Safari-യിൽ Share → Add to Home Screen ചെയ്യുക.','In Safari use Share → Add to Home Screen.'))}
+const TN=['Virtual Assistant','Command Center','AI Core','Personal AI','Jarvix','Friday'];let theme=load('theme',3);
+function setTheme(n){theme=n;save('theme',n);document.body.dataset.t=n;
+ const h=getComputedStyle(document.body).getPropertyValue('--c').trim().slice(1);rgb=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+ const ph=load('photo'+n,'');document.body.style.setProperty('--photo',ph?`linear-gradient(#000a,#000a),url(${ph})`:'linear-gradient(transparent,transparent)');
+ [...$('themes').children].forEach((b,i)=>b.className=i+1===n?'on':'')}
+TN.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>setTheme(i+1);$('themes').append(b)});
+function setPhoto(d){try{localStorage.setItem('j_photo'+theme,JSON.stringify(d))}catch(e){alert(L('ഫോട്ടോ സേവ് ചെയ്യാനായില്ല.','Could not save the photo.'))}setTheme(theme)}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);setPhoto(c.toDataURL('image/jpeg',.75));URL.revokeObjectURL(im.src);e.target.value=''};im.src=URL.createObjectURL(f)};
+setTheme(theme);translate();
+draw();paint();showD();sync(true);
 const q=new URLSearchParams(location.search).get('q');
-if(q){$('msg').value=q.slice(0,500)}else log('സിസ്റ്റം ഓൺലൈൻ. നമസ്കാരം.');
+if(q){$('msg').value=q.slice(0,500)}else log(L('സിസ്റ്റം ഓൺലൈൻ. നമസ്കാരം.','System online. Hello.'));
 </script>
 </body>
 </html>
