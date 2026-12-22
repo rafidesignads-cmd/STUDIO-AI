@@ -1,7 +1,7 @@
 {
-  "name": "STUDIO AI App",
-  "short_name": "STUDIO AI",
-  "start_url": "./"
+  "name": "Maya Studio AI",
+  "short_name": "Maya AI",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
