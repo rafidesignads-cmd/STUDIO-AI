@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#020b18">
+<meta name="theme-color" content="#07111f">
 <link rel="icon" href="data:,">
 <title>Maya Studio AI</title>
 <style>
@@ -45,6 +45,14 @@ nav{position:static;flex:none;background:var(--bg)}
 input,select,textarea{font-size:16px}
 canvas{height:min(320px,38dvh)}
 .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+body[data-t="7"]{--bg:#06101d;--glow:#123d63;--c:#67e8f9;--line:#215d78;--panel:#091827ed;--t:#edfaff;--m:#91b7c9}
+body[data-t="7"] header{background:linear-gradient(90deg,#07111fdd,#0b2a41dd);box-shadow:0 8px 28px #02081466}
+body[data-t="7"] .p{border-radius:22px;border-color:#1c5a72;background:linear-gradient(145deg,#0b2032f2,#081521ed);box-shadow:0 16px 36px #02081166,inset 0 1px #6ee7f81f}
+body[data-t="7"] button,input,select,textarea{border-radius:12px;border-color:#23627a}
+body[data-t="7"] button:hover{background:#123c55;border-color:#67e8f9}
+body[data-t="7"] nav{background:#07111fd9;backdrop-filter:blur(16px);border-top-color:#1d5870}
+body[data-t="7"] nav button.on{color:#67e8f9;background:linear-gradient(180deg,#123c5500,#123c5577);box-shadow:inset 0 3px #67e8f9}
+body[data-t="7"] h2{letter-spacing:.02em;text-shadow:0 0 18px #67e8f955}
 body[data-t="1"]{--bg:#0b0d2e;--glow:#26308f;--c:#ff5c7a;--line:#4b55c4;--panel:#151a52d9}
 body[data-t="2"]{--bg:#02100f;--glow:#07393c;--c:#2ff5d0;--line:#14756b;--panel:#062321d9}
 body[data-t="4"]{--bg:#050a24;--glow:#14246b;--c:#8f9bff;--line:#3b4bb0;--panel:#0b1440d9}
@@ -261,7 +269,7 @@ function draw(){
  g.setLineDash([]);g.fillStyle='#fff';g.font='600 26px system-ui';g.textAlign='center';g.fillText('MAYA',X,Y+9)}
  requestAnimationFrame(draw)}
 
-const V='2.1';$('ver').textContent='v'+V;
+const V='2.2';$('ver').textContent='v'+V;
 const EN={'ഹോം':'Home','പ്ലാനർ':'Planner','ഡയറി':'Diary','ആരോഗ്യം':'Health','സെറ്റിംഗ്‌സ്':'Settings','ഇന്നത്തെ പരിപാടികൾ':"Today's plan",'ബ്രീഫിംഗ് കേൾക്കുക':'Play briefing','🎙️ സംസാരിക്കുക':'🎙️ Speak','ലൈവ് മോഡ്':'Live mode','നിശബ്ദം':'Mute','ചാറ്റ്':'Chat','ടൈപ്പ് ചെയ്യൂ…':'Type here…','അയക്കുക':'Send','ടാസ്‌ക്, റിമൈൻഡർ, പ്രോഗ്രാം':'Tasks, reminders, events','ടാസ്‌ക്':'Task','റിമൈൻഡർ':'Reminder','പ്രോഗ്രാം':'Event','എന്താണ്?':'What is it?','ചേർക്കുക':'Add','ഇന്ന് എന്തുണ്ടായി?':'What happened today?','WHOOP ആരോഗ്യം':'WHOOP health','പരിശോധിക്കുക':'Check','സെർവറിൽ നിന്ന് എടുക്കുക':'Fetch from server','നമ്പറുകൾ WHOOP ആപ്പിൽ നോക്കി ടൈപ്പ് ചെയ്യാം, അല്ലെങ്കിൽ സെറ്റിംഗ്‌സിൽ സെർവർ ലിങ്ക് നൽകാം.':'Type the numbers from the WHOOP app, or add a server link in Settings.','റിക്കവറി %':'Recovery %','വിശ്രമ ഹൃദയമിടിപ്പ്':'Resting heart rate','ഓക്സിജൻ %':'Oxygen %','ചർമ്മ താപം °C':'Skin temp °C','ഉറക്കം %':'Sleep %','സ്ട്രെയിൻ':'Strain','ശരാശരി HR':'Average HR','കൂടിയ HR':'Max HR','Gemini API key (ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിക്കും)':'Gemini API key (stored only on this device)','WHOOP സെർവർ ലിങ്ക് (JSON)':'WHOOP server link (JSON)','വോയിസ്':'Voice','പിച്ച്':'Pitch','വേഗം':'Speed','റോബോട്ട്':'Robot','സാധാരണ':'Normal','ഉയർന്നത്':'High','കേട്ടുനോക്കുക':'Test voice','മൊബൈൽ / ഡെസ്ക്ടോപ്പ് വ്യൂ':'Mobile / desktop view','നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക':'Allow notifications','തീം':'Theme','ഈ തീമിന് സ്വന്തം ഫോട്ടോ':'Your own photo for this theme','ഫോട്ടോ നീക്കുക':'Remove photo'};
 const nodes=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 for(let n;n=walk.nextNode();){const k=n.nodeValue.trim();if(EN[k])nodes.push([n,k])}
@@ -270,11 +278,11 @@ function translate(){const en=$('lang').value==='en-IN';document.documentElement
  nodes.forEach(([n,k])=>n.nodeValue=en?EN[k]:k);
  document.querySelectorAll('[placeholder]').forEach(e=>{e.dataset.ml??=e.placeholder;e.placeholder=en?EN[e.dataset.ml]||e.dataset.ml:e.dataset.ml});
  $('lb').textContent=en?'മലയാളം':'English';
- $('log_v').textContent=L('പതിപ്പ് 2.1: ശരിയായ മലയാളം വോയിസ്, ഭാഷ മാറ്റം, AI അവതാരണം, ഫുൾ സ്ക്രീൻ, 6 തീമുകൾ','Version 2.1: Malayalam voice, language switching, AI persona, full screen, 6 themes');render()}
+ $('log_v').textContent=L('പതിപ്പ് 2.2: പുതിയ Maya Aurora തീം, മികച്ച ഗ്ലാസ് ലേഔട്ട്, ഭാഷ മാറ്റം, AI അവതാരണം','Version 2.2: new Maya Aurora theme, polished glass layout, language switching, AI persona');render()}
 $('lang').addEventListener('change',translate);
 $('lb').onclick=()=>{$('lang').value=L('en-IN','ml-IN');save('lang',$('lang').value);translate()};
 function full(){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else alert(L('Safari-യിൽ Share → Add to Home Screen ചെയ്യുക.','In Safari use Share → Add to Home Screen.'))}
-const TN=['Virtual Assistant','Command Center','AI Core','Personal AI','Jarvix','Friday'];let theme=load('theme',3);
+const TN=['Virtual Assistant','Command Center','AI Core','Personal AI','Jarvix','Friday','Maya Aurora'];let theme=load('theme',7);
 function setTheme(n){theme=n;save('theme',n);document.body.dataset.t=n;
  const h=getComputedStyle(document.body).getPropertyValue('--c').trim().slice(1);rgb=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
  const ph=load('photo'+n,'');document.body.style.setProperty('--photo',ph?`linear-gradient(#000a,#000a),url(${ph})`:'linear-gradient(transparent,transparent)');
