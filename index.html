@@ -57,7 +57,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
-    /* Maya Aurora v4.5 theme */
+    /* Maya Aurora v4.6 theme */
     body {
       background:
         radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.10), transparent 28rem),
@@ -248,7 +248,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.5</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.6</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -313,7 +313,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.5</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.6</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -340,7 +340,7 @@
             <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30">🌤 --°C</span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Maya Aurora v4.5
+              Maya Aurora v4.6
             </span>
           </div>
         </div>
@@ -919,7 +919,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.5)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.6)</span>
               </div>
             </div>
 
@@ -1161,6 +1161,89 @@
             <div class="flex gap-2">
               <button id="btn-hr-connect" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Connect Bluetooth HR</button>
               <input id="hr-max-input" type="number" value="190" class="w-20 bg-studio-card2 border border-studio-border rounded-xl px-2 text-center text-xs text-white" title="Max HR" />
+            </div>
+          </div>
+
+          <!-- WHOOP Cloud API Settings -->
+          <div class="lg:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+                WHOOP Account &amp; Health Settings
+              </h3>
+              <button id="btn-whoop-save" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Save Settings</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <label class="space-y-1.5">WHOOP Access Token
+                <input id="whoop-token-input" type="password" autocomplete="off" placeholder="OAuth access token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">WHOOP Refresh Token
+                <input id="whoop-refresh-input" type="password" autocomplete="off" placeholder="Optional refresh token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">OAuth Client ID
+                <input id="whoop-client-input" type="text" autocomplete="off" placeholder="Client ID" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">OAuth Client Secret
+                <input id="whoop-secret-input" type="password" autocomplete="off" placeholder="For refresh only" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">Sync Interval
+                <select id="whoop-sync-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="900000">Every 15 minutes</option>
+                  <option value="1800000">Every 30 minutes</option>
+                  <option value="3600000">Every hour</option>
+                  <option value="21600000">Every 6 hours</option>
+                  <option value="86400000">Daily</option>
+                </select>
+              </label>
+              <label class="space-y-1.5">Units
+                <select id="whoop-unit-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="metric">Metric</option>
+                  <option value="imperial">Imperial</option>
+                </select>
+              </label>
+              <label class="space-y-1.5">Resting Heart Rate
+                <input id="whoop-rhr-input" type="number" min="30" max="180" value="60" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">Maximum Heart Rate
+                <input id="whoop-maxhr-input" type="number" min="100" max="230" value="190" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
+              </label>
+              <label class="space-y-1.5">Data Retention
+                <select id="whoop-retention-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                  <option value="365">1 year</option>
+                  <option value="0">Keep locally</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-enable" type="checkbox" checked class="accent-emerald-500" /> Enable WHOOP</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-auto" type="checkbox" checked class="accent-emerald-500" /> Auto Sync</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-recovery" type="checkbox" checked class="accent-emerald-500" /> Recovery</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-sleep" type="checkbox" checked class="accent-emerald-500" /> Sleep</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-strain" type="checkbox" checked class="accent-emerald-500" /> Strain</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-workout" type="checkbox" checked class="accent-emerald-500" /> Workouts</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-hrv" type="checkbox" checked class="accent-emerald-500" /> HRV</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-spo2" type="checkbox" checked class="accent-emerald-500" /> SpO2</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-notify" type="checkbox" checked class="accent-emerald-500" /> Alerts</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-low" type="checkbox" checked class="accent-emerald-500" /> Low Recovery</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-oversleep" type="checkbox" class="accent-emerald-500" /> Sleep Debt</label>
+              <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-debug" type="checkbox" class="accent-emerald-500" /> Debug Log</label>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80"><div class="text-[10px] text-slate-400">Recovery</div><div id="whoop-recovery-val" class="mt-1 text-xl font-bold text-emerald-300">--</div></div>
+              <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80"><div class="text-[10px] text-slate-400">Sleep</div><div id="whoop-sleep-val" class="mt-1 text-xl font-bold text-indigo-300">--</div></div>
+              <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80"><div class="text-[10px] text-slate-400">Strain</div><div id="whoop-strain-val" class="mt-1 text-xl font-bold text-amber-300">--</div></div>
+              <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80"><div class="text-[10px] text-slate-400">HRV / SpO2</div><div id="whoop-hrv-val" class="mt-1 text-xl font-bold text-cyan-300">--</div></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-whoop-sync" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium">Sync WHOOP Now</button>
+              <button id="btn-whoop-disconnect" type="button" class="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/30 text-red-300 text-xs font-medium">Disconnect</button>
+              <span id="whoop-sync-status" class="text-[11px] text-slate-400 ml-auto">Not connected</span>
             </div>
           </div>
 
@@ -5337,6 +5420,164 @@
           a.click();
           showToast('CSV exported', 'ok');
         });
+
+        // WHOOP Cloud API Settings & Sync
+        const whoopSettingKeys = [
+          'whoop-token-input','whoop-refresh-input','whoop-client-input','whoop-secret-input',
+          'whoop-sync-input','whoop-unit-input','whoop-rhr-input','whoop-maxhr-input','whoop-retention-input'
+        ];
+        const whoopToggleKeys = [
+          'whoop-enable','whoop-auto','whoop-recovery','whoop-sleep','whoop-strain','whoop-workout',
+          'whoop-hrv','whoop-spo2','whoop-notify','whoop-low','whoop-oversleep','whoop-debug'
+        ];
+
+        function loadWhoopSettings() {
+          whoopSettingKeys.forEach(id => {
+            const el = document.getElementById(id);
+            const val = storage.get('studio_ai_' + id, null);
+            if (el && val !== null) el.value = String(val);
+          });
+          whoopToggleKeys.forEach(id => {
+            const el = document.getElementById(id);
+            const val = storage.get('studio_ai_' + id, null);
+            if (el && val !== null) el.checked = Boolean(val);
+          });
+          const maxHr = storage.get('studio_ai_whoop-maxhr-input', 190);
+          const hrMax = document.getElementById('hr-max-input');
+          if (hrMax) hrMax.value = String(maxHr);
+          const savedData = storage.get('studio_ai_whoop_data', null);
+          renderWhoopData(savedData);
+        }
+
+        function saveWhoopSettings() {
+          whoopSettingKeys.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) storage.set('studio_ai_' + id, el.value);
+          });
+          whoopToggleKeys.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) storage.set('studio_ai_' + id, el.checked);
+          });
+          const hrMax = document.getElementById('hr-max-input');
+          const whoopMax = document.getElementById('whoop-maxhr-input');
+          if (hrMax && whoopMax) hrMax.value = whoopMax.value;
+          storage.set('studio_ai_hr_max', whoopMax?.value || 190);
+          showToast('WHOOP settings saved', 'ok');
+        }
+
+        function renderWhoopData(data) {
+          if (!data) return;
+          if (document.getElementById('whoop-recovery-val')) document.getElementById('whoop-recovery-val').textContent = data.recovery != null ? data.recovery + '%' : '--';
+          if (document.getElementById('whoop-sleep-val')) document.getElementById('whoop-sleep-val').textContent = data.sleep != null ? data.sleep + '%' : '--';
+          if (document.getElementById('whoop-strain-val')) document.getElementById('whoop-strain-val').textContent = data.strain != null ? Number(data.strain).toFixed(1) : '--';
+          if (document.getElementById('whoop-hrv-val')) document.getElementById('whoop-hrv-val').textContent = `${data.hrv != null ? data.hrv.toFixed(0) + ' ms' : '--'} / ${data.spo2 != null ? data.spo2.toFixed(1) + '%' : '--'}`;
+        }
+
+        async function refreshWhoopToken() {
+          const clientId = document.getElementById('whoop-client-input')?.value.trim();
+          const clientSecret = document.getElementById('whoop-secret-input')?.value.trim();
+          const refreshToken = document.getElementById('whoop-refresh-input')?.value.trim();
+          if (!clientId || !clientSecret || !refreshToken) throw new Error('Refresh requires Client ID, Client Secret and Refresh Token.');
+          const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: clientId, client_secret: clientSecret });
+          const res = await fetch('https://api.prod.whoop.com/oauth/oauth2/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error_description || data?.error || 'WHOOP token refresh failed');
+          if (data.access_token) {
+            document.getElementById('whoop-token-input').value = data.access_token;
+            storage.set('studio_ai_whoop-token-input', data.access_token);
+          }
+          if (data.refresh_token) {
+            document.getElementById('whoop-refresh-input').value = data.refresh_token;
+            storage.set('studio_ai_whoop-refresh-input', data.refresh_token);
+          }
+          return data.access_token;
+        }
+
+        async function whoopFetch(path, allowRefresh = true) {
+          let token = document.getElementById('whoop-token-input')?.value.trim();
+          if (!token) throw new Error('Add a WHOOP access token first.');
+          const base = 'https://api.prod.whoop.com/developer/v1';
+          let res = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
+          if (res.status === 401 && allowRefresh) {
+            token = await refreshWhoopToken();
+            res = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || data?.message || ('WHOOP API ' + res.status));
+          return data;
+        }
+
+        async function syncWhoopData() {
+          const status = document.getElementById('whoop-sync-status');
+          if (!document.getElementById('whoop-enable')?.checked) {
+            if (status) status.textContent = 'WHOOP is disabled';
+            return;
+          }
+          if (status) status.textContent = 'Syncing WHOOP...';
+          try {
+            const requests = [];
+            if (document.getElementById('whoop-recovery')?.checked) requests.push(whoopFetch('/recovery?pageSize=1').then(v => ({ recovery: v })));
+            if (document.getElementById('whoop-sleep')?.checked) requests.push(whoopFetch('/activity/sleep?pageSize=1').then(v => ({ sleep: v })));
+            if (document.getElementById('whoop-strain')?.checked) requests.push(whoopFetch('/cycle?pageSize=1').then(v => ({ strain: v })));
+            if (document.getElementById('whoop-workout')?.checked) requests.push(whoopFetch('/activity/workout?pageSize=1').then(v => ({ workout: v })));
+            const results = await Promise.all(requests);
+            const payload = {};
+            results.forEach(r => Object.assign(payload, r));
+
+            const recoveryRecord = payload.recovery?.records?.[0]?.score;
+            const sleepRecord = payload.sleep?.records?.[0]?.score;
+            const cycleRecord = payload.strain?.records?.[0]?.score;
+            const data = {
+              recovery: recoveryRecord?.recovery_score != null ? Number(recoveryRecord.recovery_score) : null,
+              sleep: sleepRecord?.sleep_performance_percentage != null ? Number(sleepRecord.sleep_performance_percentage) : null,
+              strain: cycleRecord?.strain != null ? Number(cycleRecord.strain) : null,
+              hrv: recoveryRecord?.hrv_rmssd_milli != null ? Number(recoveryRecord.hrv_rmssd_milli) : null,
+              spo2: recoveryRecord?.spo2_percentage != null ? Number(recoveryRecord.spo2_percentage) : null,
+              syncedAt: new Date().toISOString()
+            };
+            storage.set('studio_ai_whoop_data', data);
+            renderWhoopData(data);
+            if (status) status.textContent = 'Synced ' + new Date().toLocaleTimeString();
+            if (document.getElementById('whoop-notify')?.checked && data.recovery != null && data.recovery < 34 && document.getElementById('whoop-low')?.checked) {
+              showToast('WHOOP: recovery is low at ' + data.recovery + '%', 'warn');
+            }
+          } catch (err) {
+            if (status) status.textContent = err?.message || 'WHOOP sync failed';
+            showToast(status?.textContent || 'WHOOP sync failed', 'warn');
+          }
+        }
+
+        document.getElementById('btn-whoop-save')?.addEventListener('click', saveWhoopSettings);
+        document.getElementById('btn-whoop-sync')?.addEventListener('click', syncWhoopData);
+        document.getElementById('btn-whoop-disconnect')?.addEventListener('click', () => {
+          ['whoop-token-input','whoop-refresh-input','whoop-client-input','whoop-secret-input'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+            storage.remove('studio_ai_' + id);
+          });
+          storage.remove('studio_ai_whoop_data');
+          renderWhoopData({ recovery: null, sleep: null, strain: null, hrv: null, spo2: null });
+          document.getElementById('whoop-sync-status').textContent = 'Disconnected';
+          showToast('WHOOP disconnected', 'info');
+        });
+        loadWhoopSettings();
+
+        let whoopAutoTimer = null;
+        function scheduleWhoopSync() {
+          if (whoopAutoTimer) clearInterval(whoopAutoTimer);
+          if (!document.getElementById('whoop-auto')?.checked) return;
+          const interval = Number(document.getElementById('whoop-sync-input')?.value || 900000);
+          whoopAutoTimer = setInterval(() => {
+            if (document.getElementById('tab-tools') && !document.getElementById('tab-tools').classList.contains('hidden')) syncWhoopData();
+          }, interval);
+        }
+        document.getElementById('whoop-auto')?.addEventListener('change', scheduleWhoopSync);
+        document.getElementById('whoop-sync-input')?.addEventListener('change', scheduleWhoopSync);
+        scheduleWhoopSync();
 
         // Bluetooth Heart Rate (Whoop / BLE)
         document.getElementById('btn-hr-connect')?.addEventListener('click', async () => {
