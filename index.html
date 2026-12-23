@@ -191,6 +191,23 @@
         linear-gradient(145deg, #202a32, #11171c);
       background-size: 36px 36px, 36px 36px, auto, auto;
     }
+    .ledger-page .ledger-kpi {
+      min-height: 126px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 28px rgba(3, 7, 18, 0.22);
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+    .ledger-page .ledger-kpi:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .ledger-page .ledger-search {
+      background: rgba(148, 163, 184, 0.13);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
     @media (max-width: 639px) {
       .dashboard-home .home-tile { min-height: 96px; }
     }
@@ -1077,40 +1094,44 @@
       </section>
 
       <!-- TAB 6: DEBIT / CREDIT FAMILY LEDGER (Merged from bacup.py) -->
-      <section id="tab-ledger" class="tab-panel hidden space-y-5">
+      <section id="tab-ledger" class="tab-panel ledger-page hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold tracking-tight">Debit / Credit Ledger (വരവ്-ചെലവ്)</h2>
-            <p class="text-sm text-slate-400 mt-0.5">വരുമാനം, ചെലവുകൾ, ബാക്കി കൊടുക്കാനുള്ള തുക (Due), ലാഭം/നഷ്ടം എന്നിവയെല്ലാം ഇവിടെ ട്രാക്ക് ചെയ്യാം.</p>
+            <div class="text-[11px] uppercase tracking-[0.2em] font-semibold text-cyan-300">Money dashboard</div>
+            <h2 class="text-2xl font-bold tracking-tight mt-1">Family Ledger</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Track income, spending, balances and goals.</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <select id="led-filter-member" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-white"></select>
-            <input id="led-filter-month" type="month" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-1.5 text-xs text-cyan-300" />
-            <button id="btn-led-export" class="px-3 py-1.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/35 text-blue-200 text-xs font-medium">Export CSV</button>
+          <div class="flex items-center gap-2 flex-wrap sm:justify-end">
+            <label class="ledger-search flex items-center gap-2 px-3 py-2 rounded-full border min-w-0 flex-1 sm:flex-none sm:w-56">
+              <i data-lucide="search" class="w-4 h-4 text-slate-300 shrink-0"></i>
+              <input id="led-filter-search" type="search" aria-label="Search ledger transactions" placeholder="Search transactions" class="min-w-0 w-full bg-transparent border-0 !p-0 text-xs text-white placeholder:text-slate-300 focus:outline-none focus:ring-0" />
+            </label>
+            <select id="led-filter-member" aria-label="Filter by family member" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white"></select>
+            <input id="led-filter-month" type="month" aria-label="Filter by month" class="bg-studio-card border border-studio-border rounded-xl px-2.5 py-2 text-xs text-cyan-300" />
+            <button id="btn-led-export" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg shadow-blue-950/30">Export CSV</button>
           </div>
         </div>
 
-        <!-- KPI Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Credit (വരവ്)</div>
-            <div id="led-kpi-credit" class="text-lg font-bold text-emerald-400 mt-1 tabular-nums">₹0.00</div>
+        <div class="grid grid-cols-2 xl:grid-cols-5 gap-3">
+          <div class="ledger-kpi rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-sky-400 to-blue-600 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-white/85">Income</span><i data-lucide="trending-up" class="w-6 h-6 text-white/85"></i></div>
+            <div id="led-kpi-credit" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">₹0.00</div>
           </div>
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Debit (ചെലവ്)</div>
-            <div id="led-kpi-debit" class="text-lg font-bold text-red-400 mt-1 tabular-nums">₹0.00</div>
+          <div class="ledger-kpi rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-orange-400 to-rose-600 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-white/85">Expenses</span><i data-lucide="receipt" class="w-6 h-6 text-white/85"></i></div>
+            <div id="led-kpi-debit" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">₹0.00</div>
           </div>
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Profit / Loss</div>
-            <div id="led-kpi-pl" class="text-lg font-bold text-cyan-400 mt-1 tabular-nums">₹0.00</div>
+          <div class="ledger-kpi rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-400 to-green-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-white/85">Profit / loss</span><i data-lucide="chart-column" class="w-6 h-6 text-white/85"></i></div>
+            <div id="led-kpi-pl" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">₹0.00</div>
           </div>
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Pending Due</div>
-            <div id="led-kpi-due" class="text-lg font-bold text-amber-400 mt-1 tabular-nums">₹0.00</div>
+          <div class="ledger-kpi rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-violet-400 to-purple-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-white/85">Pending due</span><i data-lucide="clock-3" class="w-6 h-6 text-white/85"></i></div>
+            <div id="led-kpi-due" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">₹0.00</div>
           </div>
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-3.5 col-span-2 lg:col-span-1">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Need to Target</div>
-            <div id="led-kpi-need" class="text-lg font-bold text-purple-400 mt-1 tabular-nums">₹0.00</div>
+          <div class="ledger-kpi col-span-2 xl:col-span-1 rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-300 to-orange-500 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold uppercase tracking-wider text-white/85">To reach goal</span><i data-lucide="target" class="w-6 h-6 text-white/85"></i></div>
+            <div id="led-kpi-need" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">₹0.00</div>
           </div>
         </div>
 
@@ -4763,7 +4784,13 @@
           if (!per[m]) per[m] = { c: 0, d: 0 };
           if (e.type === 'CREDIT') per[m].c += Number(e.amount || 0); else per[m].d += Number(e.amount || 0);
         });
-        const shown = rows.filter(e => pf === 'All' || e.member === pf);
+        const searchFilter = document.getElementById('led-filter-search')?.value.trim().toLocaleLowerCase() || '';
+        const shown = rows.filter(e => {
+          if (pf !== 'All' && e.member !== pf) return false;
+          if (!searchFilter) return true;
+          const searchText = [e.date, e.type, e.member, e.category, e.payee, e.note].filter(Boolean).join(' ').toLocaleLowerCase();
+          return searchText.includes(searchFilter);
+        });
         shown.forEach(e => {
           if (e.type === 'CREDIT') mc += Number(e.amount || 0); else md += Number(e.amount || 0);
           mdue += Number(e.due || 0);
@@ -4795,7 +4822,7 @@
         setTxt('led-kpi-credit', `₹${mc.toFixed(2)}`);
         setTxt('led-kpi-debit', `₹${md.toFixed(2)}`);
         const plEl = document.getElementById('led-kpi-pl');
-        if (plEl) { plEl.textContent = `${pl >= 0 ? '+' : '-'}₹${Math.abs(pl).toFixed(2)}`; plEl.setAttribute('class', `text-lg font-bold mt-1 tabular-nums ${pl >= 0 ? 'text-emerald-400' : 'text-red-400'}`); }
+        if (plEl) { plEl.textContent = `${pl >= 0 ? '+' : '-'}₹${Math.abs(pl).toFixed(2)}`; plEl.setAttribute('class', 'text-xl sm:text-2xl font-bold mt-3 tabular-nums text-white'); }
         setTxt('led-kpi-due', `₹${mdue.toFixed(2)}`);
         setTxt('led-kpi-need', `₹${Math.max(0, target - allNet).toFixed(2)}`);
       }
@@ -5506,6 +5533,7 @@
         });
         document.getElementById('led-filter-member')?.addEventListener('change', renderLedger);
         document.getElementById('led-filter-month')?.addEventListener('change', renderLedger);
+        document.getElementById('led-filter-search')?.addEventListener('input', renderLedger);
         document.getElementById('btn-led-target')?.addEventListener('click', () => {
           storage.set('studio_ai_led_target', Number(document.getElementById('led-target').value || 0));
           renderLedger();
