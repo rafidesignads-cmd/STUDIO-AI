@@ -19,6 +19,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.3/dist/face-api.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -513,6 +514,14 @@
                     <button id="btn-dash-sync-save" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium shrink-0">Save</button>
                   </div>
                   <div class="text-[10px] text-slate-400">Status: <span id="dash-sync-state" class="font-semibold text-slate-300">Not connected</span></div>
+                </div>
+                <div class="space-y-2">
+                  <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">TV Channel (M3U8)</label>
+                  <div class="flex gap-1.5">
+                    <input id="dash-tv-url" type="url" placeholder="https://example.com/channel.m3u8" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
+                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">Play</button>
+                  </div>
+                  <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-slate-300">No channel added</span></div>
                 </div>
                 <div class="space-y-2 flex-1 min-h-0">
                   <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Recent Room Alerts</div>
@@ -2353,6 +2362,7 @@
         const ph = document.getElementById('dash-preview-placeholder');
         if (!v) return;
         if (stream) {
+          stopDashTv(false);
           v.setAttribute('playsinline', '');
           v.setAttribute('webkit-playsinline', '');
           v.muted = true;
@@ -2364,6 +2374,103 @@
           v.srcObject = null;
           v.classList.add('hidden');
           if (ph) ph.classList.remove('hidden');
+        }
+      }
+
+      function stopDashTv(clearStatus = true) {
+        if (window.dashTvHls) {
+          window.dashTvHls.destroy();
+          window.dashTvHls = null;
+        }
+        const v = document.getElementById('dash-preview-video');
+        if (v) {
+          v.pause();
+          v.removeAttribute('src');
+          v.load();
+          v.classList.add('hidden');
+        }
+        if (clearStatus) {
+          const status = document.getElementById('dash-tv-status');
+          if (status) {
+            status.textContent = 'No channel added';
+            status.className = 'font-semibold text-slate-300';
+          }
+        }
+        const ph = document.getElementById('dash-preview-placeholder');
+        if (ph) ph.classList.remove('hidden');
+      }
+
+      function playDashTvM3u8() {
+        const input = document.getElementById('dash-tv-url');
+        const status = document.getElementById('dash-tv-status');
+        const v = document.getElementById('dash-preview-video');
+        const ph = document.getElementById('dash-preview-placeholder');
+        if (!input || !v) return;
+
+        const url = input.value.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          showToast('Enter a valid M3U8 link starting with http:// or https://', 'err');
+          if (status) {
+            status.textContent = 'Invalid channel link';
+            status.className = 'font-semibold text-red-400';
+          }
+          return;
+        }
+
+        if (window.dashTvHls) {
+          window.dashTvHls.destroy();
+          window.dashTvHls = null;
+        }
+        v.srcObject = null;
+        v.removeAttribute('src');
+        v.load();
+
+        if (status) {
+          status.textContent = 'Loading channel...';
+          status.className = 'font-semibold text-amber-300';
+        }
+        setStreamPill('CONNECTING', 'wait');
+        storage.set('studio_ai_tv_m3u8', url);
+
+        const onPlaying = () => {
+          v.classList.remove('hidden');
+          if (ph) ph.classList.add('hidden');
+          if (status) {
+            status.textContent = 'Channel connected';
+            status.className = 'font-semibold text-emerald-400';
+          }
+          setStreamPill('STREAM LIVE', 'live');
+        };
+        const onError = () => {
+          if (status) {
+            status.textContent = 'Unable to play this channel';
+            status.className = 'font-semibold text-red-400';
+          }
+          setStreamPill('STREAM OFF', 'err');
+          showToast('Could not load the M3U8 channel', 'err');
+        };
+
+        v.addEventListener('playing', onPlaying, { once: true });
+        v.addEventListener('error', onError, { once: true });
+
+        if (window.Hls && Hls.isSupported()) {
+          window.dashTvHls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true
+          });
+          window.dashTvHls.loadSource(url);
+          window.dashTvHls.attachMedia(v);
+          window.dashTvHls.on(Hls.Events.MANIFEST_PARSED, () => {
+            v.play().catch(() => {});
+          });
+          window.dashTvHls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) onError();
+          });
+        } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+          v.src = url;
+          v.play().catch(onError);
+        } else {
+          onError();
         }
       }
 
@@ -2753,6 +2860,9 @@
         if (chInp && savedCh) chInp.value = savedCh;
         const dChInp = document.getElementById('dash-sync-channel');
         if (dChInp && savedCh) dChInp.value = savedCh;
+        const tvUrl = storage.get('studio_ai_tv_m3u8', '') || '';
+        const tvInp = document.getElementById('dash-tv-url');
+        if (tvInp && tvUrl) tvInp.value = tvUrl;
         connectRemoteAlertListener();
           const track = camStream.getVideoTracks()[0];
           const settings = track?.getSettings ? track.getSettings() : {};
@@ -5351,6 +5461,13 @@
         };
         document.getElementById('btn-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('cam-sync-channel')?.value));
         document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('dash-sync-channel')?.value));
+        document.getElementById('btn-dash-tv-play')?.addEventListener('click', playDashTvM3u8);
+        document.getElementById('dash-tv-url')?.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            playDashTvM3u8();
+          }
+        });
         document.getElementById('btn-dash-watch-remote')?.addEventListener('click', watchRemotePcCamera);
         document.getElementById('btn-dash-cctv-dim')?.addEventListener('click', openCctvDimMode);
         document.getElementById('cctv-dim-overlay')?.addEventListener('click', closeCctvDimMode);
