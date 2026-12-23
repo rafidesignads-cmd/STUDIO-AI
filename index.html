@@ -1281,6 +1281,17 @@
             </article>
           </div>
 
+          <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-4 text-sm font-semibold text-slate-200"><i data-lucide="user-round" class="w-4 h-4 text-cyan-300"></i> WHOOP profile &amp; measurements</div>
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 text-sm">
+              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Name</div><div id="whoop-profile-name" class="mt-1 font-medium text-slate-100">--</div></div>
+              <div class="col-span-2"><div class="text-[11px] uppercase tracking-wider text-slate-400">Email</div><div id="whoop-profile-email" class="mt-1 font-medium text-slate-100 break-all">--</div></div>
+              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Height</div><div id="whoop-height-val" class="mt-1 font-medium text-slate-100">--</div></div>
+              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Weight</div><div id="whoop-weight-val" class="mt-1 font-medium text-slate-100">--</div></div>
+              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Max heart rate</div><div id="whoop-maxhr-val" class="mt-1 font-medium text-slate-100">--</div></div>
+            </div>
+          </section>
+
           <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3">
@@ -1304,23 +1315,17 @@
               </summary>
               <div class="space-y-4 pt-4">
                 <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-400">
-                  <li>Create a WHOOP developer application and enable the recovery, sleep, and cycle scopes you need.</li>
-                  <li>Paste your OAuth access token below. Add a refresh token and client details if your application supports token refresh.</li>
-                  <li>Save settings, then select <strong class="text-slate-200">Connect &amp; Sync WHOOP</strong>.</li>
+                  <li>Register <code>http://localhost:5173/callback</code> as the redirect URL in your WHOOP developer app and enable <code>read:recovery</code>, <code>read:sleep</code>, <code>read:cycles</code>, <code>read:workout</code>, <code>read:profile</code>, and <code>read:body_measurement</code>.</li>
+                  <li>Run <code>node whoop-oauth.js</code> in a terminal and sign in using the printed URL. Paste both returned tokens below; keep the refresh token for future renewal with <code>node whoop-oauth.js --refresh</code>.</li>
+                  <li>Enable the data types below and select <strong class="text-slate-200">Connect &amp; Sync WHOOP</strong>.</li>
                 </ol>
-                <p class="text-[11px] text-amber-200/80">This static app uses tokens you provide; it does not perform WHOOP OAuth sign-in. Credentials are stored in this browser on this device.</p>
+                <p class="text-[11px] text-amber-200/80">The Node helper exchanges tokens locally so your client secret never enters this browser. The access and refresh tokens and synced data are stored on this device.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                   <label class="space-y-1.5">WHOOP Access Token
                     <input id="whoop-token-input" type="password" autocomplete="off" placeholder="OAuth access token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
                   </label>
                   <label class="space-y-1.5">WHOOP Refresh Token
                     <input id="whoop-refresh-input" type="password" autocomplete="off" placeholder="Optional refresh token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">OAuth Client ID
-                    <input id="whoop-client-input" type="text" autocomplete="off" placeholder="Client ID" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">OAuth Client Secret
-                    <input id="whoop-secret-input" type="password" autocomplete="off" placeholder="Used for token refresh" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
                   </label>
                   <label class="space-y-1.5">Sync Interval
                     <select id="whoop-sync-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
@@ -1361,6 +1366,8 @@
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-workout" type="checkbox" checked class="accent-emerald-500" /> Workouts</label>
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-hrv" type="checkbox" checked class="accent-emerald-500" /> HRV</label>
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-spo2" type="checkbox" checked class="accent-emerald-500" /> SpO₂</label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-profile" type="checkbox" class="accent-emerald-500" /> Profile</label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-measurement" type="checkbox" class="accent-emerald-500" /> Body measurements</label>
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-notify" type="checkbox" checked class="accent-emerald-500" /> Alerts</label>
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-low" type="checkbox" checked class="accent-emerald-500" /> Low Recovery</label>
                   <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-oversleep" type="checkbox" class="accent-emerald-500" /> Sleep Debt</label>
@@ -5563,12 +5570,12 @@
 
         // WHOOP Cloud API Settings & Sync
         const whoopSettingKeys = [
-          'whoop-token-input','whoop-refresh-input','whoop-client-input','whoop-secret-input',
+          'whoop-token-input','whoop-refresh-input',
           'whoop-sync-input','whoop-unit-input','whoop-rhr-input','whoop-maxhr-input','whoop-retention-input'
         ];
         const whoopToggleKeys = [
           'whoop-enable','whoop-auto','whoop-recovery','whoop-sleep','whoop-strain','whoop-workout',
-          'whoop-hrv','whoop-spo2','whoop-notify','whoop-low','whoop-oversleep','whoop-debug'
+          'whoop-hrv','whoop-spo2','whoop-profile','whoop-measurement','whoop-notify','whoop-low','whoop-oversleep','whoop-debug'
         ];
 
         function loadWhoopSettings() {
@@ -5608,15 +5615,29 @@
         function renderWhoopData(data) {
           if (!data) return;
           const formatMetric = (value, digits = 0) => value != null && Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '--';
+          const unit = document.getElementById('whoop-unit-input')?.value || 'metric';
+          const height = Number(data.heightMeter);
+          const weight = Number(data.weightKilogram);
+          const heightText = Number.isFinite(height) && height > 0
+            ? (unit === 'imperial' ? `${Math.floor(height * 3.28084)} ft ${Math.round((height * 3.28084 % 1) * 12)} in` : `${height.toFixed(2)} m`)
+            : '--';
+          const weightText = Number.isFinite(weight) && weight > 0
+            ? (unit === 'imperial' ? `${(weight * 2.20462).toFixed(1)} lb` : `${weight.toFixed(1)} kg`)
+            : '--';
           const metrics = {
-            'whoop-recovery-val': data.recovery != null ? `${formatMetric(data.recovery)}%` : '--',
+            'whoop-recovery-val': formatMetric(data.recovery),
             'whoop-sleep-val': data.sleep != null ? formatMetric(data.sleep) : '--',
             'whoop-strain-val': formatMetric(data.strain, 1),
             'whoop-respiratory-val': formatMetric(data.respiratoryRate, 1),
             'whoop-spo2-val': formatMetric(data.spo2, 1),
             'whoop-rhr-val': formatMetric(data.rhr),
             'whoop-hrv-val': formatMetric(data.hrv),
-            'whoop-skin-temp-val': data.skinTemp != null ? `${Number(data.skinTemp) > 0 ? '+' : ''}${formatMetric(data.skinTemp, 1)}` : '--'
+            'whoop-skin-temp-val': data.skinTemp != null ? `${Number(data.skinTemp) > 0 ? '+' : ''}${formatMetric(data.skinTemp, 1)}` : '--',
+            'whoop-profile-name': [data.firstName, data.lastName].filter(Boolean).join(' ') || '--',
+            'whoop-profile-email': data.email || '--',
+            'whoop-height-val': heightText,
+            'whoop-weight-val': weightText,
+            'whoop-maxhr-val': formatMetric(data.maxHeartRate)
           };
           Object.entries(metrics).forEach(([id, value]) => {
             const el = document.getElementById(id);
@@ -5624,40 +5645,13 @@
           });
         }
 
-        async function refreshWhoopToken() {
-          const clientId = document.getElementById('whoop-client-input')?.value.trim();
-          const clientSecret = document.getElementById('whoop-secret-input')?.value.trim();
-          const refreshToken = document.getElementById('whoop-refresh-input')?.value.trim();
-          if (!clientId || !clientSecret || !refreshToken) throw new Error('Refresh requires Client ID, Client Secret and Refresh Token.');
-          const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: clientId, client_secret: clientSecret });
-          const res = await fetch('https://api.prod.whoop.com/oauth/oauth2/token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error_description || data?.error || 'WHOOP token refresh failed');
-          if (data.access_token) {
-            document.getElementById('whoop-token-input').value = data.access_token;
-            storage.set('studio_ai_whoop-token-input', data.access_token);
-          }
-          if (data.refresh_token) {
-            document.getElementById('whoop-refresh-input').value = data.refresh_token;
-            storage.set('studio_ai_whoop-refresh-input', data.refresh_token);
-          }
-          return data.access_token;
-        }
-
-        async function whoopFetch(path, allowRefresh = true) {
-          let token = document.getElementById('whoop-token-input')?.value.trim();
+        async function whoopFetch(path) {
+          const token = document.getElementById('whoop-token-input')?.value.trim();
           if (!token) throw new Error('Add a WHOOP access token first.');
-          const base = 'https://api.prod.whoop.com/developer/v1';
-          let res = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
-          if (res.status === 401 && allowRefresh) {
-            token = await refreshWhoopToken();
-            res = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
-          }
+          const base = 'https://api.prod.whoop.com/developer/v2';
+          const res = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
           const data = await res.json();
+          if (res.status === 401) throw new Error('WHOOP access token expired or unauthorized. Run `node whoop-oauth.js --refresh` and replace both saved tokens.');
           if (!res.ok) throw new Error(data?.error?.message || data?.message || ('WHOOP API ' + res.status));
           return data;
         }
@@ -5671,28 +5665,52 @@
           if (status) status.textContent = 'Syncing WHOOP...';
           try {
             const requests = [];
-            if (document.getElementById('whoop-recovery')?.checked) requests.push(whoopFetch('/recovery?pageSize=1').then(v => ({ recovery: v })));
-            if (document.getElementById('whoop-sleep')?.checked) requests.push(whoopFetch('/activity/sleep?pageSize=1').then(v => ({ sleep: v })));
-            if (document.getElementById('whoop-strain')?.checked) requests.push(whoopFetch('/cycle?pageSize=1').then(v => ({ strain: v })));
-            if (document.getElementById('whoop-workout')?.checked) requests.push(whoopFetch('/activity/workout?pageSize=1').then(v => ({ workout: v })));
+            if (document.getElementById('whoop-recovery')?.checked) requests.push(whoopFetch('/recovery?limit=1').then(v => ({ recovery: v })));
+            if (document.getElementById('whoop-sleep')?.checked) requests.push(whoopFetch('/activity/sleep?limit=1').then(v => ({ sleep: v })));
+            if (document.getElementById('whoop-strain')?.checked) requests.push(whoopFetch('/cycle?limit=1').then(v => ({ strain: v })));
+            if (document.getElementById('whoop-workout')?.checked) requests.push(whoopFetch('/activity/workout?limit=1').then(v => ({ workout: v })));
+            if (document.getElementById('whoop-profile')?.checked) requests.push(whoopFetch('/user/profile/basic').then(v => ({ profile: v })));
+            if (document.getElementById('whoop-measurement')?.checked) requests.push(whoopFetch('/user/measurement/body').then(v => ({ measurement: v })));
             const results = await Promise.all(requests);
             const payload = {};
             results.forEach(r => Object.assign(payload, r));
 
+            const previousData = storage.get('studio_ai_whoop_data', {}) || {};
             const recoveryRecord = payload.recovery?.records?.[0]?.score;
             const sleepRecord = payload.sleep?.records?.[0]?.score;
             const cycleRecord = payload.strain?.records?.[0]?.score;
+            const profileRecord = payload.profile;
+            const measurementRecord = payload.measurement;
             const data = {
-              recovery: recoveryRecord?.recovery_score != null ? Number(recoveryRecord.recovery_score) : null,
-              sleep: sleepRecord?.sleep_performance_percentage != null ? Number(sleepRecord.sleep_performance_percentage) : null,
-              strain: cycleRecord?.strain != null ? Number(cycleRecord.strain) : null,
-              hrv: recoveryRecord?.hrv_rmssd_milli != null ? Number(recoveryRecord.hrv_rmssd_milli) : null,
-              spo2: recoveryRecord?.spo2_percentage != null ? Number(recoveryRecord.spo2_percentage) : null,
-              rhr: recoveryRecord?.resting_heart_rate != null ? Number(recoveryRecord.resting_heart_rate) : null,
-              skinTemp: recoveryRecord?.skin_temp_celsius != null ? Number(recoveryRecord.skin_temp_celsius) : null,
-              respiratoryRate: sleepRecord?.respiratory_rate != null ? Number(sleepRecord.respiratory_rate) : null,
+              ...previousData,
+              ...(payload.recovery ? {
+                recovery: recoveryRecord?.recovery_score ?? null,
+                hrv: recoveryRecord?.hrv_rmssd_milli ?? null,
+                spo2: recoveryRecord?.spo2_percentage ?? null,
+                rhr: recoveryRecord?.resting_heart_rate ?? null,
+                skinTemp: recoveryRecord?.skin_temp_celsius ?? null
+              } : {}),
+              ...(payload.sleep ? { sleep: sleepRecord?.sleep_performance_percentage ?? null, respiratoryRate: sleepRecord?.respiratory_rate ?? null } : {}),
+              ...(payload.strain ? { strain: cycleRecord?.strain ?? null } : {}),
+              ...(profileRecord ? { firstName: profileRecord.first_name, lastName: profileRecord.last_name, email: profileRecord.email } : {}),
+              ...(measurementRecord ? {
+                heightMeter: measurementRecord.height_meter,
+                weightKilogram: measurementRecord.weight_kilogram,
+                maxHeartRate: measurementRecord.max_heart_rate
+              } : {}),
               syncedAt: new Date().toISOString()
             };
+            for (const key of ['recovery', 'sleep', 'strain', 'hrv', 'spo2', 'rhr', 'skinTemp', 'respiratoryRate', 'heightMeter', 'weightKilogram', 'maxHeartRate']) {
+              if (data[key] != null && !Number.isFinite(Number(data[key]))) data[key] = null;
+            }
+            if (measurementRecord?.max_heart_rate != null) {
+              const maxHrInput = document.getElementById('whoop-maxhr-input');
+              if (maxHrInput) maxHrInput.value = String(measurementRecord.max_heart_rate);
+              storage.set('studio_ai_whoop-maxhr-input', measurementRecord.max_heart_rate);
+              const hrMax = document.getElementById('hr-max-input');
+              if (hrMax) hrMax.value = String(measurementRecord.max_heart_rate);
+              storage.set('studio_ai_hr_max', measurementRecord.max_heart_rate);
+            }
             storage.set('studio_ai_whoop_data', data);
             renderWhoopData(data);
             if (status) status.textContent = 'Synced ' + new Date().toLocaleTimeString();
@@ -5720,7 +5738,7 @@
           syncWhoopData();
         });
         document.getElementById('btn-whoop-disconnect')?.addEventListener('click', () => {
-          ['whoop-token-input','whoop-refresh-input','whoop-client-input','whoop-secret-input'].forEach(id => {
+          ['whoop-token-input','whoop-refresh-input'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
             storage.remove('studio_ai_' + id);
@@ -5743,6 +5761,7 @@
         }
         document.getElementById('whoop-auto')?.addEventListener('change', scheduleWhoopSync);
         document.getElementById('whoop-sync-input')?.addEventListener('change', scheduleWhoopSync);
+        document.getElementById('whoop-unit-input')?.addEventListener('change', () => renderWhoopData(storage.get('studio_ai_whoop_data', null)));
         scheduleWhoopSync();
 
         // Bluetooth Heart Rate (Whoop / BLE)
