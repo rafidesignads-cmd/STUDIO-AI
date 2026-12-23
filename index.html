@@ -205,6 +205,23 @@
       background: linear-gradient(145deg, rgba(20, 31, 52, 0.92), rgba(11, 18, 32, 0.96));
       border: 1px solid var(--home-border);
     }
+    .dashboard-home .home-live-assistant {
+      min-width: 250px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      box-shadow: 0 16px 38px rgba(2, 8, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .dashboard-home .home-live-assistant:hover {
+      border-color: rgba(103, 232, 249, 0.48);
+      box-shadow: 0 18px 44px rgba(34, 211, 238, 0.12);
+    }
+    .home-live-pulse {
+      animation: homeLivePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes homeLivePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.38); }
+      50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+    }
     .health-dashboard .health-metric-card {
       min-height: 150px;
       background: linear-gradient(145deg, rgba(38, 43, 50, 0.96), rgba(26, 31, 37, 0.98));
@@ -485,6 +502,19 @@
               <span class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora v4.6
               </span>
+              <button id="btn-dash-live-maya" class="home-live-assistant w-full md:w-auto rounded-2xl px-4 py-3 flex items-center gap-3 text-left transition">
+                <span class="relative w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                  <i data-lucide="mic" class="w-5 h-5 text-slate-950"></i>
+                  <span class="home-live-pulse absolute -right-0.5 -top-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+                </span>
+                <span class="min-w-0">
+                  <span class="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] font-bold text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Assistant
+                  </span>
+                  <span class="block text-sm font-bold text-white mt-1">മായയെ വിളിച്ച് സംസാരിക്കൂ</span>
+                  <span class="block text-[10px] text-cyan-100/70 mt-0.5">Voice chat • Instant welcome</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -4750,11 +4780,32 @@
         }
       }
 
-      function openLiveMode() {
+      function openLiveMode(autoStart = false) {
         document.getElementById('modal-live-ai').classList.remove('hidden');
         setLiveViewMode(liveViewMode || 'holo');
         setLiveVisualState('idle');
         if (window.lucide) lucide.createIcons();
+        if (!autoStart) return;
+
+        const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
+        const welcome = lang === 'ml-IN'
+          ? 'നമസ്കാരം Rafi! ഞാൻ Maya. സ്റ്റുഡിയോ AI Live Assistant തയ്യാർ. ഇനി നിങ്ങൾ എന്താണോ ചോദിക്കുന്നത്, മലയാളത്തിൽ പറയൂ.'
+          : 'Hello Rafi! I am Maya, your Studio AI Live Assistant. I am ready to listen.';
+        const aiCap = document.getElementById('live-ai-caption');
+        const userCap = document.getElementById('live-user-caption');
+        if (aiCap) aiCap.textContent = welcome;
+        if (userCap) userCap.classList.add('hidden');
+
+        unlockSpeechIOS();
+        liveTtsMuted = false;
+        liveVoiceLoop = true;
+        const speaker = startSpeaker(lang, (state) => setLiveVisualState(state));
+        speaker.push(welcome);
+        speaker.finish().then(() => {
+          if (liveVoiceLoop && !document.getElementById('modal-live-ai').classList.contains('hidden')) {
+            startLiveListening();
+          }
+        });
       }
 
       function closeLiveMode() {
@@ -5568,7 +5619,8 @@
         });
 
         // Live AI Mode (3D Robot + Voice + Video + Text) Listeners
-        document.getElementById('btn-open-live-mode')?.addEventListener('click', openLiveMode);
+        document.getElementById('btn-open-live-mode')?.addEventListener('click', () => openLiveMode(false));
+        document.getElementById('btn-dash-live-maya')?.addEventListener('click', () => openLiveMode(true));
         document.getElementById('btn-live-view-holo')?.addEventListener('click', () => setLiveViewMode('holo'));
         document.getElementById('btn-live-view-3d')?.addEventListener('click', () => setLiveViewMode('3d'));
         document.getElementById('btn-live-audio-mode')?.addEventListener('click', () => {
@@ -5996,6 +6048,7 @@
         renderLedger();
         renderFamPins();
         switchTab('dashboard');
+        setTimeout(() => openLiveMode(true), 900);
       });
     })();
   </script>
