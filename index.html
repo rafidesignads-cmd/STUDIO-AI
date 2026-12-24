@@ -1608,7 +1608,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.7</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.8.1</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1683,7 +1683,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.7</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.8.1</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1716,7 +1716,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.7</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.8.1</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -2634,7 +2634,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.7</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.8.1</span>)</span>
               </div>
             </div>
 
@@ -2854,261 +2854,187 @@
         </div>
       </section>
 
-      <!-- TAB 7: HEALTH (WHOOP/HR), NETWORK TOOLS, FAMILY MAP & SYSTEM DOCTOR -->
+      <!-- TAB 7: MY HEALTH & MEDICAL REPORT ONLY (No Network / PC / System Tools) -->
       <section id="tab-tools" class="tab-panel hidden space-y-5">
-        <button type="button" data-goto="mobilebox" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-teal-950/70 via-cyan-950/60 to-slate-900 border border-teal-400/35 hover:border-teal-300/60 text-left transition shadow-lg">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="icon-colorful icon-mobilebox shrink-0"><i data-lucide="monitor-smartphone" class="w-5 h-5"></i></span>
-            <div class="min-w-0">
-              <div class="text-sm font-bold text-white truncate">MobileBox — PC Remote Control</div>
-              <div class="text-[11px] text-teal-200/85 truncate">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മുഴുവൻ കൺട്രോൾ ചെയ്യാം</div>
+        <div id="health-hub-print-area" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-white">My Health &amp; Medical Report</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Muhammed Rafi C.K · 40 Y/M · Post-PCI RCA (2024) · Red = Heavy Risk · Green = Safe</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap hd-no-print">
+              <button id="hd-btn-log-life" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="calendar-heart" class="w-4 h-4"></i><span>Update Life Log</span>
+              </button>
+              <button id="hd-btn-print" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-100 text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="printer" class="w-4 h-4"></i><span>Print / PDF</span>
+              </button>
             </div>
           </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-teal-300 shrink-0"></i>
-        </button>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-bold tracking-tight">Health Monitor</h2>
-            <p class="text-sm text-slate-400 mt-0.5">WHOOP recovery and sleep metrics with live Bluetooth heart rate.</p>
-          </div>
-          <button id="btn-whoop-connect" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/30">
-            <i data-lucide="heart-pulse" class="w-4 h-4"></i><span>Connect WHOOP</span>
-          </button>
-        </div>
 
-        <div class="health-dashboard space-y-4">
-          <section class="health-heart-stage relative overflow-hidden rounded-2xl border border-white/10 p-5 md:p-7">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div>
-                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
-                  <i data-lucide="heart" class="w-5 h-5 text-sky-400 fill-current"></i> Heart rate
-                </div>
-                <div class="flex items-baseline gap-2 mt-3">
-                  <span id="hr-bpm-val" class="text-6xl md:text-7xl font-bold tabular-nums tracking-tight text-white">--</span>
-                  <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">BPM</span>
-                </div>
-                <div class="mt-1 text-sm text-slate-400">Live Bluetooth reading</div>
-              </div>
-              <div class="flex-1 min-w-0 md:max-w-xl">
-                <div class="flex items-center justify-between gap-3 mb-3">
-                  <span id="hr-zone-badge" class="px-3 py-1 rounded-full bg-slate-900/70 border border-white/10 text-xs text-slate-200">Zone 0</span>
-                  <label class="flex items-center gap-2 text-xs text-slate-400">Max HR
-                    <input id="hr-max-input" type="number" value="190" min="100" max="230" class="w-20 bg-slate-900/70 border border-white/10 rounded-lg px-2 py-1.5 text-center text-xs text-white" />
-                  </label>
-                </div>
-                <div class="h-12 flex items-center" aria-hidden="true">
-                  <div class="h-px w-full bg-gradient-to-r from-transparent via-sky-500 to-sky-400 shadow-[0_0_12px_rgba(14,165,233,0.8)]"></div>
-                  <span class="absolute right-7 w-4 h-4 rounded-full bg-white border-4 border-sky-500 shadow-[0_0_18px_rgba(14,165,233,0.8)]"></span>
-                </div>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 mt-2">
-                  <button id="btn-hr-connect" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Connect Bluetooth HR</button>
-                  <span id="hr-status-txt" class="text-[11px] text-slate-400">Turn on Heart Rate Broadcast on your WHOOP device first.</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="wind" class="w-5 h-5 text-slate-400 shrink-0"></i><span>Respiratory rate</span></div>
-              <div class="mt-5"><span id="whoop-respiratory-val" class="text-3xl sm:text-4xl font-bold tabular-nums">--</span><span class="ml-2 text-sm text-slate-400">rpm</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">Latest sleep measurement</div>
-            </article>
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="droplet" class="w-5 h-5 text-slate-400 shrink-0"></i><span>Blood oxygen (SpO₂)</span></div>
-              <div class="mt-5"><span id="whoop-spo2-val" class="text-3xl sm:text-4xl font-bold tabular-nums">--</span><span class="ml-1 text-2xl font-semibold">%</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">Latest recovery measurement</div>
-            </article>
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="heart-pulse" class="w-5 h-5 text-slate-400 shrink-0"></i><span>Resting heart rate</span></div>
-              <div class="mt-5"><span id="whoop-rhr-val" class="text-3xl sm:text-4xl font-bold tabular-nums">--</span><span class="ml-2 text-sm text-slate-400">bpm</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">Latest recovery measurement</div>
-            </article>
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="activity" class="w-5 h-5 text-slate-400 shrink-0"></i><span>Heart rate variability</span></div>
-              <div class="mt-5"><span id="whoop-hrv-val" class="text-3xl sm:text-4xl font-bold tabular-nums">--</span><span class="ml-2 text-sm text-slate-400">ms</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">Latest recovery measurement</div>
-            </article>
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="thermometer" class="w-5 h-5 text-slate-400 shrink-0"></i><span>Skin temperature deviation</span></div>
-              <div class="mt-5"><span id="whoop-skin-temp-val" class="text-3xl sm:text-4xl font-bold tabular-nums">--</span><span class="ml-1 text-sm text-slate-400">°C</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">Compared with your baseline</div>
-            </article>
-            <article class="health-metric-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-emerald-500/20">
-              <div class="flex items-start gap-3 text-xs font-semibold uppercase tracking-wider text-slate-300"><i data-lucide="battery-heart" class="w-5 h-5 text-emerald-400 shrink-0"></i><span>Recovery</span></div>
-              <div class="mt-5"><span id="whoop-recovery-val" class="text-3xl sm:text-4xl font-bold tabular-nums text-emerald-300">--</span><span class="ml-1 text-2xl font-semibold text-emerald-300">%</span></div>
-              <div class="mt-3 text-[11px] text-slate-400">WHOOP recovery score</div>
-            </article>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <article class="bg-studio-card border border-studio-border rounded-2xl p-4 flex items-center justify-between gap-3">
-              <div><div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sleep performance</div><div class="text-[11px] text-slate-500 mt-1">Latest sleep score</div></div>
-              <div class="text-2xl font-bold tabular-nums text-indigo-300"><span id="whoop-sleep-val">--</span><span class="text-sm ml-0.5">%</span></div>
-            </article>
-            <article class="bg-studio-card border border-studio-border rounded-2xl p-4 flex items-center justify-between gap-3">
-              <div><div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily strain</div><div class="text-[11px] text-slate-500 mt-1">Latest WHOOP cycle</div></div>
-              <div id="whoop-strain-val" class="text-2xl font-bold tabular-nums text-amber-300">--</div>
-            </article>
-          </div>
-
-          <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center gap-2 mb-4 text-sm font-semibold text-slate-200"><i data-lucide="user-round" class="w-4 h-4 text-cyan-300"></i> WHOOP profile &amp; measurements</div>
-            <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 text-sm">
-              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Name</div><div id="whoop-profile-name" class="mt-1 font-medium text-slate-100">--</div></div>
-              <div class="col-span-2"><div class="text-[11px] uppercase tracking-wider text-slate-400">Email</div><div id="whoop-profile-email" class="mt-1 font-medium text-slate-100 break-all">--</div></div>
-              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Height</div><div id="whoop-height-val" class="mt-1 font-medium text-slate-100">--</div></div>
-              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Weight</div><div id="whoop-weight-val" class="mt-1 font-medium text-slate-100">--</div></div>
-              <div><div class="text-[11px] uppercase tracking-wider text-slate-400">Max heart rate</div><div id="whoop-maxhr-val" class="mt-1 font-medium text-slate-100">--</div></div>
-            </div>
-          </section>
-
-          <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <span class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0"><i data-lucide="watch" class="w-5 h-5 text-emerald-300"></i></span>
+          <div class="health-dashboard space-y-4">
+            <!-- Hero Heart Stage: SAFE ECHO EF 70% + Dual WHOOP Bluetooth Buttons (Live HR & Live Strain) -->
+            <section class="health-heart-stage relative overflow-hidden rounded-2xl border-2 border-emerald-500/60 bg-gradient-to-br from-emerald-950/50 via-slate-900 to-slate-950 p-5 md:p-6">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div>
-                  <h3 class="font-semibold text-base">Connect your WHOOP</h3>
-                  <p class="text-xs text-slate-400 mt-1">Set up API access, save your credentials on this device, then sync your health metrics.</p>
+                  <div class="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                    <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i> SAFE · Heart Pumping (ECHO 31 Jul 2026)
+                  </div>
+                  <div class="flex items-baseline gap-2.5 mt-2">
+                    <span class="text-5xl md:text-6xl font-bold tabular-nums tracking-tight text-white">70%</span>
+                    <span class="text-base font-semibold text-emerald-300">EF · Strong</span>
+                  </div>
+                  <div class="mt-1.5 text-xs sm:text-sm text-emerald-100/90">ഹൃദയത്തിന്റെ പമ്പിംഗ് സേഫ് &amp; മികച്ച നിലയിൽ · No RWMA · Trace MR/TR · FS 40%</div>
+                </div>
+
+                <!-- WHOOP Bluetooth Live Heart Rate & Live Strain Panel (2 Dedicated Buttons) -->
+                <div class="flex-1 min-w-0 lg:max-w-xl rounded-xl border border-slate-700/80 bg-slate-950/70 p-3.5 space-y-3 hd-no-print">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-white flex items-center gap-1.5">
+                      <i data-lucide="bluetooth" class="w-3.5 h-3.5 text-sky-400"></i> WHOOP Bluetooth Live Monitor
+                    </div>
+                    <label class="text-[11px] text-slate-400 flex items-center gap-1.5">Max HR
+                      <input id="hr-max-input" type="number" value="180" min="110" max="220" class="w-14 bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-center text-[11px] text-white tabular-nums" />
+                    </label>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+                    <div class="rounded-lg border border-sky-500/35 bg-sky-950/30 p-2.5">
+                      <div class="text-[10.5px] text-sky-200/85">Live Heart Rate</div>
+                      <div class="flex items-baseline gap-1.5 mt-0.5">
+                        <span id="hr-bpm-val" class="text-2xl font-bold text-white">--</span>
+                        <span class="text-[11px] text-slate-300">BPM</span>
+                      </div>
+                      <div class="text-[10.5px] text-sky-300 mt-0.5"><span id="hr-zone-badge">Zone 0</span> · Rest 77 · Peak 161</div>
+                    </div>
+                    <div class="rounded-lg border border-emerald-500/35 bg-emerald-950/30 p-2.5">
+                      <div class="flex items-center justify-between gap-1 text-[10.5px] text-emerald-200/85">
+                        <span>Live Strain (0–21)</span>
+                        <button id="btn-strain-reset" type="button" class="text-[10px] text-slate-400 hover:text-white underline">Reset</button>
+                      </div>
+                      <div class="flex items-baseline gap-1.5 mt-0.5">
+                        <span id="bt-strain-val" class="text-2xl font-bold text-emerald-300">0.0</span>
+                        <span id="bt-strain-time" class="text-[11px] text-slate-300">00:00</span>
+                      </div>
+                      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5">
+                        <div id="bt-strain-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+                      </div>
+                      <div class="text-[10px] text-slate-300 mt-1">Peak HR: <span id="bt-strain-peak">--</span></div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button id="btn-hr-connect" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition whitespace-nowrap">
+                      Live Heart Rate (WHOOP BT)
+                    </button>
+                    <button id="btn-strain-connect" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition whitespace-nowrap">
+                      Live Strain (WHOOP BT)
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-slate-400">
+                    <span id="hr-status-txt">Enable Heart Rate Broadcast in your WHOOP app first.</span>
+                    <span class="text-slate-500">Strain computed live from HR</span>
+                  </div>
                 </div>
               </div>
-              <span id="whoop-sync-status" class="text-xs text-slate-400">Not connected</span>
+            </section>
+
+            <!-- Color-coded Risk (RED) / Watch (AMBER) / Safe (GREEN) Medical Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- HEAVY RISK (RED) -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-red-500/80 bg-red-950/55 shadow-[0_0_24px_rgba(239,68,68,0.16)]">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-red-200"><i data-lucide="flame" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i><span>Triglycerides (കൊഴുപ്പ്)</span></div>
+                <div class="mt-4"><span class="text-3xl sm:text-4xl font-bold tabular-nums text-red-100">214</span><span class="ml-1.5 text-xs text-red-200/85">mg/dL</span></div>
+                <div class="mt-2.5 text-[11px] text-red-200 leading-snug"><strong>HEAVY RISK · High ↑</strong> (Ref 50–165) · VLDL <strong class="tabular-nums">42.8</strong> ↑</div>
+              </article>
+
+              <!-- HEAVY RISK (RED) -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-red-500/80 bg-red-950/55 shadow-[0_0_24px_rgba(239,68,68,0.16)]">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-red-200"><i data-lucide="shield-alert" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i><span>HDL (Good Cholesterol)</span></div>
+                <div class="mt-4"><span class="text-3xl sm:text-4xl font-bold tabular-nums text-red-100">28</span><span class="ml-1.5 text-xs text-red-200/85">mg/dL</span></div>
+                <div class="mt-2.5 text-[11px] text-red-200 leading-snug"><strong>HEAVY RISK · Low ↓</strong> (&gt;55 optimal) · Ratio <strong class="tabular-nums">5.3</strong></div>
+              </article>
+
+              <!-- WATCH (AMBER) -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-amber-400/65 bg-amber-950/45">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-amber-200"><i data-lucide="gauge" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i><span>Blood Pressure (BP)</span></div>
+                <div class="mt-4"><span id="hd-card-bp-val" class="text-3xl sm:text-4xl font-bold tabular-nums text-amber-100">114/7x</span><span class="ml-1.5 text-xs text-amber-200/80">mmHg</span></div>
+                <div class="mt-2.5 text-[11px] text-amber-100/90 leading-snug"><strong>WATCH</strong> · TMT Rest <strong class="tabular-nums">130/90</strong> → Rec <strong class="tabular-nums">180/90</strong></div>
+              </article>
+
+              <!-- SAFE (GREEN) -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-emerald-500/65 bg-emerald-950/45 shadow-[0_0_18px_rgba(16,185,129,0.12)]">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-emerald-200"><i data-lucide="droplet" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>Blood Sugar (FBS)</span></div>
+                <div class="mt-4"><span id="hd-card-sugar-val" class="text-3xl sm:text-4xl font-bold tabular-nums text-white">97</span><span class="ml-1.5 text-xs text-emerald-200/80">mg/dL</span></div>
+                <div class="mt-2.5 text-[11px] text-emerald-200 leading-snug"><strong>SAFE · Normal</strong> (70–110) · ഫാസ്റ്റിംഗ് ഷുഗർ സേഫ്</div>
+              </article>
+
+              <!-- SAFE (GREEN) -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-emerald-500/65 bg-emerald-950/45 shadow-[0_0_18px_rgba(16,185,129,0.12)]">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-emerald-200"><i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>Total Cholesterol / LDL</span></div>
+                <div class="mt-4"><span class="text-3xl sm:text-4xl font-bold tabular-nums text-white">149</span><span class="ml-1.5 text-xs text-emerald-200/80">mg/dL</span></div>
+                <div class="mt-2.5 text-[11px] text-emerald-200 leading-snug"><strong>SAFE · Normal</strong> (&lt;200) · LDL <strong class="tabular-nums">78.2</strong> (ask doc &lt;55–70)</div>
+              </article>
+
+              <!-- SAFE (GREEN) with K+ note -->
+              <article class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between border-2 border-emerald-500/65 bg-emerald-950/45 shadow-[0_0_18px_rgba(16,185,129,0.12)]">
+                <div class="flex items-start gap-2.5 text-xs font-bold text-emerald-200"><i data-lucide="flask-conical" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i><span>Kidney &amp; Blood Panel</span></div>
+                <div class="mt-4"><span class="text-3xl sm:text-4xl font-bold tabular-nums text-white">1.1</span><span class="ml-1.5 text-xs text-emerald-200/80">Cr · Hb 14.5</span></div>
+                <div class="mt-2.5 text-[11px] text-emerald-200 leading-snug"><strong>SAFE</strong> · Urea 20 · Na⁺ 144 · K⁺ <strong class="text-amber-300 tabular-nums">5.4</strong> (watch)</div>
+              </article>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <a href="https://developer.whoop.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium">WHOOP Developer Portal ↗</a>
-              <button id="btn-whoop-sync" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Connect &amp; Sync WHOOP</button>
-              <button id="btn-whoop-disconnect" type="button" class="px-3 py-2 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/25 text-red-300 text-xs font-medium">Disconnect</button>
+
+            <!-- 2 Safe Highlight Cards: TMT & Resting ECG -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <article class="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/40 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="activity" class="w-4 h-4 text-emerald-300"></i></span>
+                  <div>
+                    <div class="text-xs font-bold text-white">TMT Stress Test (27 Nov 2026)</div>
+                    <div class="text-[11px] text-emerald-100/85 mt-0.5">SAFE · Bruce 10:28 · No angina · No ST-T changes</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 tabular-nums">
+                  <div class="text-xl font-bold text-emerald-300">11.8</div>
+                  <div class="text-[10.5px] font-semibold text-emerald-200">METs · Neg</div>
+                </div>
+              </article>
+              <article class="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/40 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="stethoscope" class="w-4 h-4 text-emerald-300"></i></span>
+                  <div>
+                    <div class="text-xs font-bold text-white">Resting ECG &amp; Inflammation</div>
+                    <div class="text-[11px] text-emerald-100/85 mt-0.5">SAFE · Enzymes Neg · ESR 8 · Uric Acid 5.4</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 tabular-nums">
+                  <div class="text-xl font-bold text-emerald-300">Sinus</div>
+                  <div class="text-[10.5px] text-emerald-200">CRP 2.5 mg/L</div>
+                </div>
+              </article>
             </div>
-            <details id="whoop-settings-panel" class="group border-t border-studio-border pt-3">
-              <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-medium text-slate-200">
-                <span class="flex items-center gap-2"><i data-lucide="settings-2" class="w-4 h-4 text-slate-400"></i> WHOOP setup &amp; sync settings</span>
-                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition group-open:rotate-180"></i>
-              </summary>
-              <div class="space-y-4 pt-4">
-                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-400">
-                  <li>Register <code>http://localhost:5173/callback</code> as the redirect URL in your WHOOP developer app and enable <code>read:recovery</code>, <code>read:sleep</code>, <code>read:cycles</code>, <code>read:workout</code>, <code>read:profile</code>, and <code>read:body_measurement</code>.</li>
-                  <li>Run <code>node whoop-oauth.js</code> in a terminal and sign in using the printed URL. Paste both returned tokens below; keep the refresh token for future renewal with <code>node whoop-oauth.js --refresh</code>.</li>
-                  <li>Enable the data types below and select <strong class="text-slate-200">Connect &amp; Sync WHOOP</strong>.</li>
-                </ol>
-                <p class="text-[11px] text-amber-200/80">The Node helper exchanges tokens locally so your client secret never enters this browser. The access and refresh tokens and synced data are stored on this device.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                  <label class="space-y-1.5">WHOOP Access Token
-                    <input id="whoop-token-input" type="password" autocomplete="off" placeholder="OAuth access token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">WHOOP Refresh Token
-                    <input id="whoop-refresh-input" type="password" autocomplete="off" placeholder="Optional refresh token" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">Sync Interval
-                    <select id="whoop-sync-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
-                      <option value="900000">Every 15 minutes</option>
-                      <option value="1800000">Every 30 minutes</option>
-                      <option value="3600000">Every hour</option>
-                      <option value="21600000">Every 6 hours</option>
-                      <option value="86400000">Daily</option>
-                    </select>
-                  </label>
-                  <label class="space-y-1.5">Units
-                    <select id="whoop-unit-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
-                      <option value="metric">Metric</option>
-                      <option value="imperial">Imperial</option>
-                    </select>
-                  </label>
-                  <label class="space-y-1.5">Resting Heart Rate Baseline
-                    <input id="whoop-rhr-input" type="number" min="30" max="180" value="60" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">Maximum Heart Rate
-                    <input id="whoop-maxhr-input" type="number" min="100" max="230" value="190" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-                  </label>
-                  <label class="space-y-1.5">Data Retention
-                    <select id="whoop-retention-input" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white">
-                      <option value="30">30 days</option>
-                      <option value="90">90 days</option>
-                      <option value="365">1 year</option>
-                      <option value="0">Keep locally</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-enable" type="checkbox" checked class="accent-emerald-500" /> Enable WHOOP</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-auto" type="checkbox" checked class="accent-emerald-500" /> Auto Sync</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-recovery" type="checkbox" checked class="accent-emerald-500" /> Recovery</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-sleep" type="checkbox" checked class="accent-emerald-500" /> Sleep</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-strain" type="checkbox" checked class="accent-emerald-500" /> Strain</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-workout" type="checkbox" checked class="accent-emerald-500" /> Workouts</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-hrv" type="checkbox" checked class="accent-emerald-500" /> HRV</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-spo2" type="checkbox" checked class="accent-emerald-500" /> SpO₂</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-profile" type="checkbox" class="accent-emerald-500" /> Profile</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-measurement" type="checkbox" class="accent-emerald-500" /> Body measurements</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-notify" type="checkbox" checked class="accent-emerald-500" /> Alerts</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-low" type="checkbox" checked class="accent-emerald-500" /> Low Recovery</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-oversleep" type="checkbox" class="accent-emerald-500" /> Sleep Debt</label>
-                  <label class="flex items-center gap-2 p-2 rounded-xl border border-studio-border bg-studio-bg"><input id="whoop-debug" type="checkbox" class="accent-emerald-500" /> Debug Log</label>
-                </div>
-                <div class="flex justify-end">
-                  <button id="btn-whoop-save" type="button" class="px-4 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-white text-xs font-medium">Save WHOOP Settings</button>
-                </div>
+
+            <!-- Medical Profile Card -->
+            <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-white"><i data-lucide="user-round" class="w-4 h-4 text-cyan-300"></i> Medical Profile &amp; Cardiac History</div>
+                <div class="text-xs font-semibold tabular-nums text-emerald-300">Meds: <span id="hd-top-med-count">0/3 today</span></div>
               </div>
-            </details>
-          </section>
-        </div>
-
-        <div class="pt-4 border-t border-studio-border">
-          <h3 class="text-sm font-semibold text-slate-300 mb-3">Network, Family &amp; System Tools</h3>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-          <!-- Router / Modem Quick Portal & DNS Shield (from bacup.py) -->
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
-            <h3 class="font-semibold text-sm flex items-center gap-2">
-              <i data-lucide="router" class="w-4 h-4 text-cyan-400"></i>
-              Modem Portal &amp; DNS Shield
-            </h3>
-            <div class="flex gap-2">
-              <input id="modem-ip-input" type="text" value="192.168.1.1" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-              <button id="btn-open-modem" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium shrink-0">Open Portal ↗</button>
-            </div>
-            <div class="bg-studio-bg rounded-xl p-3 border border-studio-border/80 text-xs space-y-1.5">
-              <div class="font-semibold text-amber-300">Scam &amp; Malware DNS Shield</div>
-              <div class="text-slate-400 text-[11px]">Primary: <code class="text-cyan-300">1.1.1.2</code> &nbsp;|&nbsp; Secondary: <code class="text-cyan-300">1.0.0.2</code> (Cloudflare Family/Malware Filter)</div>
-              <button class="copy-cmd-btn px-2.5 py-1 rounded-lg bg-studio-card2 hover:bg-slate-700 border border-studio-border text-[11px] text-slate-200" data-cmd="Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses '1.1.1.2','1.0.0.2' }; Clear-DnsClientCache">Copy Windows DNS Fix Command</button>
-            </div>
-          </div>
-
-          <!-- Family Location Pins / Parent Control (from bacup.py) -->
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
-            <h3 class="font-semibold text-sm flex items-center gap-2">
-              <i data-lucide="map-pin" class="w-4 h-4 text-red-400"></i>
-              Parent Control / Family Location Pins
-            </h3>
-            <form id="fam-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="fam-name" type="text" placeholder="Member (e.g. Adil)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-              <input id="fam-loc" type="text" placeholder="Lat,Lng or Map URL" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white" />
-              <button type="submit" class="py-2 rounded-xl bg-red-600/80 hover:bg-red-500 text-white text-xs font-medium">Pin Location</button>
-            </form>
-            <div id="fam-list" class="space-y-1.5 max-h-48 overflow-y-auto scrollbar-thin text-xs"></div>
-          </div>
-
-          <!-- System Doctor Quick Fix Command Board + Runtime Error Log (from bacup.py) -->
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
-            <h3 class="font-semibold text-sm flex items-center gap-2">
-              <i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i>
-              Windows System Doctor &amp; Error Log
-            </h3>
-            <p class="text-[11px] text-slate-400">Browser cannot execute OS commands directly—copy any fix below to run in Admin PowerShell.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="pnputil /scan-devices">🔧 Scan Drivers (pnputil)</button>
-              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="DISM /Online /Cleanup-Image /RestoreHealth; sfc /scannow">🩺 Repair OS (DISM + SFC)</button>
-              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="cleanmgr.exe">🧹 Disk Cleanup</button>
-              <button class="copy-cmd-btn p-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-left text-slate-200" data-cmd="ipconfig /flushdns">🌐 Flush DNS Cache</button>
-            </div>
-            <div class="pt-2 border-t border-studio-border/80">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] font-semibold text-slate-400 uppercase">App Error Log</span>
-                <button id="btn-clear-errlog" class="text-[10px] text-slate-500 hover:text-red-400">Clear</button>
+              <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5 text-xs">
+                <div class="col-span-2"><div class="text-[10.5px] text-slate-400">Patient Name</div><div class="mt-1 font-semibold text-white">Muhammed Rafi C.K (40 Y / Male)</div></div>
+                <div><div class="text-[10.5px] text-slate-400">MR Number</div><div class="mt-1 font-medium text-slate-200 tabular-nums">US5100000285118</div></div>
+                <div><div class="text-[10.5px] text-slate-400">History</div><div class="mt-1 font-medium text-amber-200">Post-PCI RCA (2024)</div></div>
+                <div><div class="text-[10.5px] text-slate-400">Cardiologist</div><div class="mt-1 font-medium text-slate-200">Dr. Neoman MK</div></div>
+                <div><div class="text-[10.5px] text-slate-400">Current Weight</div><div id="hd-profile-weight-val" class="mt-1 font-medium text-cyan-200 tabular-nums">Add in Life Log</div></div>
               </div>
-              <div id="app-error-log" class="bg-studio-bg rounded-xl p-2 text-[10px] font-mono text-slate-400 max-h-24 overflow-y-auto scrollbar-thin">No errors captured.</div>
-            </div>
+            </section>
+
+            <!-- Dynamic Medicines, Life Update, Full Lab Range Bars, TMT Chart & Doctors -->
+            <div id="hd-dynamic-root" class="space-y-4"></div>
+
+            <footer class="text-[11px] text-slate-400 leading-relaxed px-1">
+              <strong>Disclaimer:</strong> നിങ്ങളുടെ Jan–Nov 2026 മെഡിക്കൽ റിപ്പോർട്ടുകൾ എളുപ്പത്തിൽ കാണാൻ തയ്യാറാക്കിയ ഡിജിറ്റൽ സംഗ്രഹമാണിത് (രോഗനിർണ്ണയമല്ല). മരുന്നുകളിൽ മാറ്റം വരുത്തുന്നതിന് മുമ്പ് എപ്പോഴും കാർഡിയോളജിസ്റ്റിനെ സമീപിക്കുക.
+            </footer>
           </div>
         </div>
       </section>
@@ -3221,7 +3147,7 @@
             <div class="min-w-0">
               <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
                 MobileBox PC Control
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.7.7</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.8.1</span>
               </h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-0.5">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മൗസ്, കീബോർഡ്, സ്ക്രീൻ, മീഡിയ, ആപ്പുകൾ എന്നിവ കൺട്രോൾ ചെയ്യുക.</p>
             </div>
@@ -10474,58 +10400,8 @@
         document.getElementById('whoop-unit-input')?.addEventListener('change', () => renderWhoopData(storage.get('studio_ai_whoop_data', null)));
         scheduleWhoopSync();
 
-        // Bluetooth Heart Rate (Whoop / BLE)
-        document.getElementById('btn-hr-connect')?.addEventListener('click', async () => {
-          const st = document.getElementById('hr-status-txt');
-          if (!navigator.bluetooth) { if (st) st.textContent = 'Web Bluetooth not supported here (use Chrome/Edge).'; return; }
-          try {
-            const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
-            const sv = await (await dev.gatt.connect()).getPrimaryService('heart_rate');
-            const ch = await sv.getCharacteristic('heart_rate_measurement');
-            await ch.startNotifications();
-            if (st) st.textContent = 'Connected: ' + (dev.name || 'Sensor');
-            ch.addEventListener('characteristicvaluechanged', (ev) => {
-              const v = ev.target.value;
-              const bpm = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1);
-              document.getElementById('hr-bpm-val').textContent = String(bpm);
-              const maxHr = Number(document.getElementById('hr-max-input').value || 190);
-              const p = bpm / maxHr;
-              const z = p < 0.5 ? 0 : p < 0.6 ? 1 : p < 0.7 ? 2 : p < 0.8 ? 3 : p < 0.9 ? 4 : 5;
-              document.getElementById('hr-zone-badge').textContent = 'Zone ' + z;
-            });
-          } catch (err) {
-            if (st) st.textContent = 'Bluetooth: ' + (err?.message || 'cancelled');
-          }
-        });
-
-        // Modem Portal, Copy Fix Commands, Family Pins, Error Log
-        document.getElementById('btn-open-modem')?.addEventListener('click', () => {
-          const ip = (document.getElementById('modem-ip-input').value || '192.168.1.1').trim();
-          window.open(`http://${ip}`, '_blank', 'noopener,noreferrer');
-        });
-        document.querySelectorAll('.copy-cmd-btn').forEach(b => {
-          b.addEventListener('click', () => copyText(b.dataset.cmd));
-        });
-        document.getElementById('fam-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('fam-name').value.trim();
-          const loc = document.getElementById('fam-loc').value.trim();
-          if (!name || !loc) return;
-          famPins.unshift({ id: 'fp_' + Date.now(), name, loc, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-          storage.set('studio_ai_fam_pins', famPins);
-          document.getElementById('fam-name').value = '';
-          document.getElementById('fam-loc').value = '';
-          renderFamPins();
-          showToast('Location pinned', 'ok');
-        });
-        document.getElementById('fam-list')?.addEventListener('click', (e) => {
-          const d = e.target.closest('.fam-del');
-          if (d) { famPins = famPins.filter(x => x.id !== d.dataset.id); storage.set('studio_ai_fam_pins', famPins); renderFamPins(); }
-        });
-        document.getElementById('btn-clear-errlog')?.addEventListener('click', () => {
-          APP_ERRS.length = 0;
-          document.getElementById('app-error-log').textContent = 'No errors captured.';
-        });
+        // WHOOP Bluetooth Live HR & Live Strain are managed by health-dashboard.js.
+        // Non-health Network / Family / System tools have been removed from the Health page.
 
         // Initial render
         renderAiMessages();
@@ -10871,5 +10747,6 @@
 
   <script type="module" src="/google-drive.js"></script>
   <script defer src="./mobilebox.js"></script>
+  <script defer src="./health-dashboard.js"></script>
 </body>
 </html>

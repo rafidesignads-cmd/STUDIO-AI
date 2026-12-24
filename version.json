@@ -1,6 +1,6 @@
 {
-  "version": "4.7.7",
-  "build": 114,
-  "updatedAt": "2026-12-24T02:18:00-08:00",
-  "note": "Added MobileBox PC Remote Control page for connecting an Android phone to control your PC (live screen/web panel, multi-touch trackpad, keyboard, media/power controls, QR Android link, GitHub PhoneBox/MobileBox links, and downloadable Python PC bridge)."
+  "version": "4.8.1",
+  "build": 118,
+  "updatedAt": "2026-12-24T03:54:00-08:00",
+  "note": "Cleaned Health page to keep only health features (removed MobileBox, Network, Family & System tools), added dual WHOOP Bluetooth buttons for Live Heart Rate & Live Strain (0-21 HR-based), and styled Heavy Risk boxes in bold Red and Safe boxes in Green."
 }

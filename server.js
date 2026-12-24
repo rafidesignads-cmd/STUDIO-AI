@@ -320,6 +320,117 @@ app.get('/mobilebox.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'mobilebox.js'));
 });
 
+app.get('/health-dashboard.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'health-dashboard.js'));
+});
+
+// Serve static assets (including uploaded medical report scans in /public/assets)
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), {
+  maxAge: '7d',
+  fallthrough: true
+}));
+
+// Optional Apple Health webhook endpoint (works with iOS "Health Auto Export" app & Shortcuts)
+let latestAppleHealth = null;
+const AH_BOUNDS = {
+  rhr: [25, 220],
+  hrv: [1, 400],
+  spo2: [50, 100],
+  respiratoryRate: [4, 60],
+  hr: [25, 250],
+  sleepHours: [0, 24],
+  sleep: [0, 100],
+  skinTemp: [-10, 45],
+  steps: [0, 250000],
+  activeKcal: [0, 25000],
+  weightKilogram: [10, 400],
+  heightMeter: [0.4, 2.8]
+};
+
+function sanitizeAppleHealthPayload(body) {
+  const out = {};
+  if (!body || typeof body !== 'object') return out;
+  const setNum = (k, v) => {
+    const n = Number(v);
+    const b = AH_BOUNDS[k];
+    if (Number.isFinite(n) && b && n >= b[0] && n <= b[1]) out[k] = n;
+  };
+  const metrics = body.data && Array.isArray(body.data.metrics) ? body.data.metrics : (Array.isArray(body.metrics) ? body.metrics : null);
+  if (metrics) {
+    for (const item of metrics) {
+      const name = String(item && item.name || '').toLowerCase();
+      const arr = Array.isArray(item && item.data) ? item.data : [];
+      if (!arr.length) continue;
+      const last = arr[arr.length - 1];
+      const qty = last && (last.qty ?? last.Avg ?? last.value ?? last.totalSleep);
+      const n = Number(qty);
+      if (!Number.isFinite(n)) continue;
+      if (/resting.*heart/.test(name)) setNum('rhr', n);
+      else if (/variability|hrv/.test(name)) setNum('hrv', n);
+      else if (/oxygen|spo2/.test(name)) setNum('spo2', n <= 1 ? n * 100 : n);
+      else if (/respiratory/.test(name)) setNum('respiratoryRate', n);
+      else if (/heart_rate|^heart rate$/.test(name)) setNum('hr', n);
+      else if (/sleep/.test(name)) setNum('sleepHours', n > 24 ? Number((n / 60).toFixed(1)) : n);
+      else if (/step/.test(name)) setNum('steps', Math.round(arr.reduce((s, x) => s + (Number(x && (x.qty ?? x.value)) || 0), 0)));
+      else if (/active_energy|active energy|calories/.test(name)) setNum('activeKcal', Math.round(arr.reduce((s, x) => s + (Number(x && (x.qty ?? x.value)) || 0), 0)));
+      else if (/weight|body_mass|body mass/.test(name)) setNum('weightKilogram', n);
+      else if (/height/.test(name)) setNum('heightMeter', n > 3 ? n / 100 : n);
+      else if (/wrist.*temp|skin.*temp/.test(name)) setNum('skinTemp', n);
+    }
+  }
+  const aliases = {
+    rhr: ['rhr', 'restingHeartRate', 'resting_heart_rate'],
+    hrv: ['hrv', 'heartRateVariability', 'hrv_rmssd_milli'],
+    spo2: ['spo2', 'bloodOxygen', 'oxygenSaturation'],
+    respiratoryRate: ['respiratoryRate', 'resp', 'respiratory_rate'],
+    hr: ['hr', 'heartRate', 'bpm'],
+    sleepHours: ['sleepHours', 'sleep_hours', 'sleepHrs'],
+    sleep: ['sleep', 'sleepScore'],
+    skinTemp: ['skinTemp', 'wristTemp'],
+    steps: ['steps', 'stepCount'],
+    activeKcal: ['activeKcal', 'activeEnergy', 'calories', 'kcal'],
+    weightKilogram: ['weightKilogram', 'weightKg', 'weight'],
+    heightMeter: ['heightMeter', 'heightM', 'height']
+  };
+  for (const [key, list] of Object.entries(aliases)) {
+    for (const k of list) {
+      if (body[k] !== undefined && body[k] !== null && body[k] !== '') {
+        const n = Number(body[k]);
+        if (Number.isFinite(n)) {
+          setNum(key, key === 'spo2' && n <= 1 ? n * 100 : n);
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+app.post('/api/apple-health', express.json({ limit: '4mb' }), (req, res) => {
+  const requiredToken = process.env.APPLE_HEALTH_TOKEN || '';
+  if (requiredToken) {
+    const hdr = String(req.headers['x-apple-health-token'] || '');
+    const auth = String(req.headers.authorization || '');
+    const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
+    if (hdr !== requiredToken && bearer !== requiredToken) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized' });
+    }
+  }
+  const parsed = sanitizeAppleHealthPayload(req.body);
+  if (!Object.keys(parsed).length) {
+    return res.status(400).json({ ok: false, error: 'No recognized Apple Health metrics in payload' });
+  }
+  latestAppleHealth = { ...(latestAppleHealth || {}), ...parsed, syncedAt: new Date().toISOString() };
+  return res.json({ ok: true, data: latestAppleHealth });
+});
+
+app.get('/api/apple-health', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ ok: true, data: latestAppleHealth });
+});
+
 app.get('/firebase-applet-config.json', (_req, res) => {
   try {
     const raw = require('./firebase-applet-config.json');
@@ -350,7 +461,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|health-dashboard\.js$|assets\/|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
