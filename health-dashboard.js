@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.8.1 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
+/* Studio AI Hub v4.8.2 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
  * Contains ONLY health features (no network/system/PC tools).
  * Red boxes = Heavy Risk · Amber = Watch · Green boxes = Safe / Normal.
  * Non-diagnostic summary — always confirm treatment changes with cardiologist.
@@ -100,17 +100,60 @@
     }
   ];
 
-  // TMT / Exercise ECG Stress Test — 27 Nov 2026
+  // TMT / Exercise ECG Stress Test — 27 Nov 2026 (Metro Malabar Cardiac Centre, Manjeri)
+  const TMT_META = {
+    facility: 'METRO MALABAR CARDIAC CENTRE Manjeri',
+    patient: 'RAFI C.K (40 Y / M)',
+    date: '27-11-2026',
+    id: '24026234',
+    protocol: 'Bruce',
+    exerciseTime: '0:10:28',
+    predictedMhr: 180,
+    targetHr: 153,
+    achievedMaxHr: 161,
+    achievedPct: '89%',
+    restHr: 77,
+    restBp: '130/90',
+    maxSbp: 180,
+    maxBpHr: 28980,
+    maxMets: 11.8,
+    doctor: 'DR. NEOMAN M K (MBBS, MD(MED), DM (Cardiology))',
+    device: 'Schiller Spandan CS 10 Version:6.0.1',
+    note: '(Summary Report edited)'
+  };
+
+  const TMT_INTERPRETATION = [
+    'NORMAL HR & BP RESPONSE',
+    'NO ANGINA, ARRYTHMIA',
+    'GOOD EFFORT TOLERANCE',
+    'THR ACHIEVED',
+    'NO ST-T CHANGES NOTED DURING STUDY',
+    'TEST IS NEGATIVE FOR EXERCISE INDUCED ISCHEMIA AT ACHIEVED METS'
+  ];
+
+  const TMT_SCANS = [
+    {
+      src: '/assets/aistudio/IMG_9435_532c6ff5.jpeg',
+      title: 'TMT Test Details & Protocol Table',
+      caption: 'Sheet 1 · Bruce protocol stages, Speed, Grade, HR, BP, RPP, Max ST & ST Slope'
+    },
+    {
+      src: '/assets/aistudio/IMG_9434_d5c31b75.jpeg',
+      title: 'TMT Exercise Trend & Interpretation',
+      caption: 'Sheet 2 · Exercise Trend graph, interpretation bullets & cardiologist signature'
+    }
+  ];
+
   const TMT_STAGES = [
-    { label: 'Supine', short: 'Sup', time: '00:30', mets: 1.0, hr: 77, sbp: 130, dbp: 90, rpp: 10010, st: '2.48 V2' },
-    { label: 'PreTest', short: 'Pre', time: '00:18', mets: 1.0, hr: 75, sbp: 130, dbp: 90, rpp: 9750, st: '2.65 V2' },
-    { label: 'Stage 1', short: 'S1', time: '03:00', mets: 4.7, hr: 100, sbp: 130, dbp: 90, rpp: 13000, st: '2.48 V2' },
-    { label: 'Stage 2', short: 'S2', time: '03:00', mets: 7.0, hr: 119, sbp: 140, dbp: 90, rpp: 16660, st: '2.83 V2' },
-    { label: 'Stage 3', short: 'S3', time: '03:00', mets: 10.1, hr: 139, sbp: 150, dbp: 90, rpp: 20850, st: '2.30 V2' },
-    { label: 'Peak Exercise', short: 'Peak', time: '01:28', mets: 11.8, hr: 161, sbp: 150, dbp: 90, rpp: 24150, st: '1.95 V4' },
-    { label: 'Recovery 1', short: 'R1', time: '02:00', mets: 1.0, hr: 103, sbp: 180, dbp: 90, rpp: 18540, st: '4.25 V2' },
-    { label: 'Recovery 2', short: 'R2', time: '02:00', mets: 1.0, hr: 94, sbp: 170, dbp: 90, rpp: 15980, st: '3.01 V2' },
-    { label: 'Recovery 3', short: 'R3', time: '02:00', mets: 1.0, hr: 91, sbp: 160, dbp: 90, rpp: 14560, st: '3.01 V2' }
+    { label: 'Supine', short: 'Sup', time: '00:30', mets: 1.0, speed: 0, grade: 0, hr: 77, sbp: 130, dbp: 90, rpp: 10010, st: '2.48 V2', slope: '3.61 V2' },
+    { label: 'PreTest', short: 'Pre', time: '00:18', mets: 1.0, speed: 1.6, grade: 0, hr: 75, sbp: 130, dbp: 90, rpp: 9750, st: '2.65 V2', slope: '3.82 V2' },
+    { label: 'Stage 1', short: 'S1', time: '03:00', mets: 4.7, speed: 2.7, grade: 10, hr: 100, sbp: 130, dbp: 90, rpp: 13000, st: '2.48 V2', slope: '3.4 V2' },
+    { label: 'Stage 2', short: 'S2', time: '03:00', mets: 7.0, speed: 4, grade: 12, hr: 119, sbp: 140, dbp: 90, rpp: 16660, st: '2.83 V2', slope: '3.61 V2' },
+    { label: 'Stage 3', short: 'S3', time: '03:00', mets: 10.1, speed: 5.5, grade: 14, hr: 139, sbp: 150, dbp: 90, rpp: 20850, st: '2.3 V2', slope: '2.97 V2' },
+    { label: 'Peak Exercise', short: 'Peak', time: '01:28', mets: 11.8, speed: 6.8, grade: 16, hr: 161, sbp: 150, dbp: 90, rpp: 24150, st: '1.95 V4', slope: '1.91 I' },
+    { label: 'Recovery 1', short: 'R1', time: '02:00', mets: 1.0, speed: 0, grade: 0, hr: 103, sbp: 180, dbp: 90, rpp: 18540, st: '4.25 V2', slope: '5.73 V2' },
+    { label: 'Recovery 2', short: 'R2', time: '02:00', mets: 1.0, speed: 0, grade: 0, hr: 94, sbp: 170, dbp: 90, rpp: 15980, st: '3.01 V2', slope: '4.03 V2' },
+    { label: 'Recovery 3', short: 'R3', time: '02:00', mets: 1.0, speed: 0, grade: 0, hr: 91, sbp: 160, dbp: 90, rpp: 14560, st: '3.01 V2', slope: '4.25 V2' }
   ];
 
   // ECHO — 31 Jul 2026
@@ -131,6 +174,8 @@
   let activeSection = 'overview';
   let tmtIdx = 5;
   let prevRxOpen = false;
+  let tmtLightboxIdx = null;
+  let tmtLightboxZoom = false;
 
   // --- Shared WHOOP / Standard BLE Heart Rate & Live Strain State ---
   let bleDevice = null;
@@ -411,14 +456,134 @@
             ${hits}
           </svg>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2 pt-2 border-t border-slate-800 text-xs tabular-nums">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mt-2 pt-2 border-t border-slate-800 text-xs tabular-nums">
           <div><span class="text-slate-400 block text-[10.5px]">Stage</span><strong class="text-white">${esc(cur.label)} (${esc(cur.time)})</strong></div>
           <div><span class="text-slate-400 block text-[10.5px]">Heart Rate</span><strong class="text-sky-300">${cur.hr} bpm</strong></div>
           <div><span class="text-slate-400 block text-[10.5px]">BP</span><strong class="text-amber-300">${cur.sbp}/${cur.dbp} mmHg</strong></div>
           <div><span class="text-slate-400 block text-[10.5px]">METs</span><strong class="text-emerald-300">${cur.mets}</strong></div>
+          <div><span class="text-slate-400 block text-[10.5px]">Speed</span><strong class="text-slate-200">${cur.speed} km/h</strong></div>
+          <div><span class="text-slate-400 block text-[10.5px]">Grade</span><strong class="text-slate-200">${cur.grade}%</strong></div>
           <div><span class="text-slate-400 block text-[10.5px]">Max ST</span><strong class="text-slate-200">${esc(cur.st)}</strong></div>
+          <div><span class="text-slate-400 block text-[10.5px]">ST Slope</span><strong class="text-slate-200">${esc(cur.slope)} mV/s</strong></div>
         </div>
       </div>`;
+  }
+
+  function renderTmtScansGrid(compact) {
+    return `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${TMT_SCANS.map((sc, idx) => `
+          <button type="button" data-tmt-scan="${idx}" class="hd-tmt-scan-btn group text-left rounded-xl border border-emerald-500/40 bg-slate-950/75 hover:border-emerald-400 overflow-hidden transition-colors flex flex-col">
+            <div class="relative w-full ${compact ? 'h-40' : 'aspect-[4/3] sm:aspect-[3/4] max-h-[380px]'} bg-slate-900 flex items-center justify-center overflow-hidden">
+              <img src="${esc(sc.src)}" alt="${esc(sc.title)}" referrerpolicy="no-referrer" loading="lazy"
+                class="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-200"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+              <div class="hidden absolute inset-0 flex-col items-center justify-center gap-1.5 text-slate-400 text-xs p-4 text-center">
+                <span class="font-semibold text-slate-200">Scan preview unavailable</span>
+                <span>${esc(sc.title)}</span>
+              </div>
+              <span class="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-slate-950/85 border border-slate-700 text-[10.5px] font-semibold text-emerald-300 hd-no-print">Tap to zoom</span>
+            </div>
+            <div class="p-3 border-t border-slate-800">
+              <div class="text-xs font-bold text-white">${esc(sc.title)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${esc(sc.caption)}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>`;
+  }
+
+  function renderTmtQuickCard() {
+    return `
+      <section class="bg-studio-card border-2 border-emerald-500/55 rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-heart" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              TMT Report &amp; Original Scans (27 Nov 2026)
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5">SAFE · Negative for Ischemia · 11.8 METs · Bruce 10:28 · Dr. Neoman MK</p>
+          </div>
+          <button type="button" data-hd-open-tmt="1" class="hd-no-print inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap shrink-0">
+            View Full TMT &amp; Table →
+          </button>
+        </div>
+        ${renderTmtScansGrid(true)}
+      </section>`;
+  }
+
+  function closeTmtLightbox() {
+    tmtLightboxIdx = null;
+    tmtLightboxZoom = false;
+    const existing = document.getElementById('hd-tmt-lightbox');
+    if (existing) existing.remove();
+  }
+
+  function openTmtLightbox(idx) {
+    const safeIdx = Math.max(0, Math.min(TMT_SCANS.length - 1, Number(idx) || 0));
+    tmtLightboxIdx = safeIdx;
+    tmtLightboxZoom = false;
+    renderTmtLightbox();
+  }
+
+  function renderTmtLightbox() {
+    const existing = document.getElementById('hd-tmt-lightbox');
+    if (tmtLightboxIdx === null) {
+      if (existing) existing.remove();
+      return;
+    }
+    const sc = TMT_SCANS[tmtLightboxIdx];
+    let modal = existing;
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'hd-tmt-lightbox';
+      modal.className = 'fixed inset-0 z-[9999] bg-slate-950/95 flex flex-col hd-no-print';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Original TMT Report Scan Viewer');
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/95 shrink-0">
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white truncate">${esc(sc.title)} <span class="text-slate-400 font-normal">(${tmtLightboxIdx + 1}/${TMT_SCANS.length})</span></div>
+          <div class="text-[11px] text-slate-400 truncate">${esc(sc.caption)}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="hd-lb-prev" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">← Prev</button>
+          <button type="button" id="hd-lb-next" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Next →</button>
+          <button type="button" id="hd-lb-zoom" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white">${tmtLightboxZoom ? 'Fit' : 'Zoom'}</button>
+          <button type="button" id="hd-lb-close" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-semibold text-white">Close ✕</button>
+        </div>
+      </div>
+      <div id="hd-lb-backdrop" class="flex-1 overflow-auto flex ${tmtLightboxZoom ? 'items-start justify-start p-4' : 'items-center justify-center p-3 sm:p-6'}">
+        <img src="${esc(sc.src)}" alt="${esc(sc.title)}" referrerpolicy="no-referrer"
+          class="${tmtLightboxZoom ? 'max-w-none w-[160%] sm:w-[130%] h-auto' : 'max-w-full max-h-full w-auto h-auto object-contain'} rounded-lg shadow-2xl bg-slate-900"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="hidden flex-col items-center justify-center gap-2 text-slate-300 text-sm p-8 text-center">
+          <div class="font-bold text-white">Could not load TMT report image</div>
+          <div class="text-xs text-slate-400">${esc(sc.title)}</div>
+        </div>
+      </div>`;
+
+    modal.querySelector('#hd-lb-close')?.addEventListener('click', closeTmtLightbox);
+    modal.querySelector('#hd-lb-prev')?.addEventListener('click', () => {
+      tmtLightboxIdx = (tmtLightboxIdx - 1 + TMT_SCANS.length) % TMT_SCANS.length;
+      tmtLightboxZoom = false;
+      renderTmtLightbox();
+    });
+    modal.querySelector('#hd-lb-next')?.addEventListener('click', () => {
+      tmtLightboxIdx = (tmtLightboxIdx + 1) % TMT_SCANS.length;
+      tmtLightboxZoom = false;
+      renderTmtLightbox();
+    });
+    modal.querySelector('#hd-lb-zoom')?.addEventListener('click', () => {
+      tmtLightboxZoom = !tmtLightboxZoom;
+      renderTmtLightbox();
+    });
+    modal.querySelector('#hd-lb-backdrop')?.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'hd-lb-backdrop') closeTmtLightbox();
+    });
   }
 
   function renderLabCard(item) {
@@ -622,7 +787,7 @@
     let body = '';
 
     if (activeSection === 'overview') {
-      body = `<div class="space-y-4">${renderMedsSection(medLog)}${renderLifeUpdateSection()}</div>`;
+      body = `<div class="space-y-4">${renderMedsSection(medLog)}${renderTmtQuickCard()}${renderLifeUpdateSection()}</div>`;
     } else if (activeSection === 'labs') {
       body = `<div class="space-y-4">${LAB_GROUPS.map((g) => `
         <section class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-3.5">
@@ -637,30 +802,118 @@
         <section class="bg-studio-card border border-emerald-500/45 rounded-2xl p-4 sm:p-5 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-white">TMT / Exercise ECG Stress Test (27 Nov 2026)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Metro Malabar Cardiac Centre, Manjeri · Dr. Neoman MK · ID ${PATIENT.tmtId} · Bruce 10:28</p>
+              <h3 class="text-base font-bold text-white">TMT / Exercise ECG Stress Test (${esc(TMT_META.date)})</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${esc(TMT_META.facility)} · ${esc(TMT_META.patient)} · ID ${esc(TMT_META.id)} · ${esc(TMT_META.protocol)} ${esc(TMT_META.exerciseTime)}</p>
             </div>
             <span class="text-xs font-bold text-emerald-300 shrink-0">SAFE · Negative for Ischemia</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs tabular-nums">
-            <div class="rounded-xl border-2 border-emerald-500/60 bg-emerald-950/40 p-3"><div class="text-emerald-200/80">Max METs / Time</div><div class="text-base font-bold text-white mt-0.5">11.8 · 10:28</div></div>
-            <div class="rounded-xl border border-emerald-500/50 bg-emerald-950/35 p-3"><div class="text-emerald-200/80">Heart Rate</div><div class="text-base font-bold text-sky-300 mt-0.5">77 → 161 bpm</div><div class="text-[10.5px] text-slate-300">89% of predicted 180</div></div>
-            <div class="rounded-xl border border-amber-400/60 bg-amber-950/40 p-3"><div class="text-amber-200/80">BP (Rest → Rec)</div><div class="text-base font-bold text-amber-200 mt-0.5">130/90 → 180/90</div><div class="text-[10.5px] text-amber-200/75">WATCH · Peak 150/90</div></div>
-            <div class="rounded-xl border-2 border-emerald-500/60 bg-emerald-950/40 p-3"><div class="text-emerald-200/80">Resting ECG</div><div class="text-base font-bold text-emerald-300 mt-0.5">Sinus Rhythm</div><div class="text-[10.5px] text-emerald-200/80">SAFE · Enzymes Neg</div></div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs tabular-nums">
+            <div class="rounded-xl border-2 border-emerald-500/60 bg-emerald-950/40 p-3">
+              <div class="text-emerald-200/80">Max METs / Time</div>
+              <div class="text-base font-bold text-white mt-0.5">${TMT_META.maxMets} · 10:28</div>
+              <div class="text-[10.5px] text-emerald-200/80">Bruce Protocol</div>
+            </div>
+            <div class="rounded-xl border border-emerald-500/50 bg-emerald-950/35 p-3">
+              <div class="text-emerald-200/80">Heart Rate</div>
+              <div class="text-base font-bold text-sky-300 mt-0.5">${TMT_META.restHr} → ${TMT_META.achievedMaxHr} bpm</div>
+              <div class="text-[10.5px] text-slate-300">${TMT_META.achievedPct} of MHR ${TMT_META.predictedMhr} · Target ${TMT_META.targetHr}</div>
+            </div>
+            <div class="rounded-xl border border-amber-400/60 bg-amber-950/40 p-3">
+              <div class="text-amber-200/80">BP (Rest → Rec)</div>
+              <div class="text-base font-bold text-amber-200 mt-0.5">${TMT_META.restBp} → ${TMT_META.maxSbp}/90</div>
+              <div class="text-[10.5px] text-amber-200/75">WATCH · Peak 150/90</div>
+            </div>
+            <div class="rounded-xl border border-emerald-500/50 bg-emerald-950/35 p-3">
+              <div class="text-emerald-200/80">Max BP × HR</div>
+              <div class="text-base font-bold text-white mt-0.5">${TMT_META.maxBpHr.toLocaleString()}</div>
+              <div class="text-[10.5px] text-emerald-200/80">RPP Peak 24,150</div>
+            </div>
+            <div class="rounded-xl border-2 border-emerald-500/60 bg-emerald-950/40 p-3 col-span-2 sm:col-span-1">
+              <div class="text-emerald-200/80">Resting ECG</div>
+              <div class="text-base font-bold text-emerald-300 mt-0.5">Sinus Rhythm</div>
+              <div class="text-[10.5px] text-emerald-200/80">SAFE · Enzymes Neg</div>
+            </div>
           </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+            <div class="lg:col-span-2 rounded-xl border-2 border-emerald-500/65 bg-emerald-950/40 p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-emerald-300 text-sm">Doctor's Interpretation (SAFE · NEGATIVE)</div>
+                <span class="text-[10.5px] text-emerald-200/80">${esc(TMT_META.device)}</span>
+              </div>
+              <p class="text-slate-100 leading-relaxed">
+                Patient exercised according to <strong>Bruce Protocol</strong> for <strong>${esc(TMT_META.exerciseTime)}</strong> achieving a work level of <strong>${TMT_META.maxMets} METs</strong>. Resting HR <strong>${TMT_META.restHr} bpm</strong> rose to max HR <strong>${TMT_META.achievedMaxHr} bpm (${TMT_META.achievedPct} of Predicted MHR ${TMT_META.predictedMhr}, Target HR ${TMT_META.targetHr})</strong>. Resting BP <strong>${TMT_META.restBp} mmHg</strong> rose to max BP <strong>${TMT_META.maxSbp} mmHg</strong>.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                ${TMT_INTERPRETATION.map((line) => `
+                  <div class="flex items-start gap-2 text-emerald-100 font-semibold">
+                    <span class="text-emerald-400 shrink-0">✓</span>
+                    <span>${esc(line)}</span>
+                  </div>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-emerald-500/25 text-[11.5px] text-emerald-50/90 leading-relaxed">
+                <strong>മലയാളം സംഗ്രഹം:</strong> വ്യായാമ സമയത്ത് നെഞ്ചുവേദനയോ, താളം തെറ്റലോ, ST-T മാറ്റങ്ങളോ ഉണ്ടായിട്ടില്ല. ഹൃദയത്തിന് നല്ല വ്യായാമ ശേഷിയുണ്ട് (<strong>11.8 METs</strong>), ഇസ്കീമിയയ്ക്ക് (രക്തയോട്ടക്കുറവിന്) തെളിവില്ല — ടെസ്റ്റ് <strong>നെഗറ്റീവ് (SAFE)</strong> ആണ്.
+              </div>
+              <div class="text-[10.5px] text-slate-300/85 pt-1">
+                <strong>${esc(TMT_META.doctor)}</strong> · ${esc(TMT_META.note)}
+              </div>
+            </div>
+            <div class="rounded-xl border border-amber-400/60 bg-amber-950/35 p-4 flex flex-col justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="font-bold text-amber-300 text-sm">WATCH · Recovery BP</div>
+                <p class="text-amber-50/90 leading-relaxed">Peak Exercise BP <strong>150/90</strong> ആയിരുന്നത് <strong>Recovery 1</strong>-ൽ <strong>180/90</strong> ആയി ഉയർന്നു (Recovery 2: <strong>170/90</strong>, Recovery 3: <strong>160/90</strong>).</p>
+                <p class="text-[11.5px] text-amber-100/85 leading-relaxed">അടുത്ത കാർഡിയോളജി ചെക്കപ്പിൽ ഡോക്ടറോട് ഈ റിക്കവറി ബിപി കൂടി കാണിക്കുക.</p>
+              </div>
+              <div class="text-[10.5px] text-amber-200/80 border-t border-amber-400/25 pt-2">Predicted MHR: ${TMT_META.predictedMhr} · Target HR: ${TMT_META.targetHr} · Achieved: ${TMT_META.achievedMaxHr}</div>
+            </div>
+          </div>
+
           ${renderTmtChart()}
+
           <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left min-w-[560px] border-collapse tabular-nums">
-              <thead><tr class="border-b border-slate-800 text-slate-400"><th class="py-2 pr-3">Stage</th><th class="py-2 pr-3">Time</th><th class="py-2 pr-3 text-right">METs</th><th class="py-2 pr-3 text-right">HR</th><th class="py-2 pr-3 text-right">BP</th><th class="py-2 pr-3 text-right">RPP</th><th class="py-2 text-right">Max ST</th></tr></thead>
+            <table class="w-full text-xs text-left min-w-[740px] border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-3">Stage</th>
+                  <th class="py-2 pr-3">Time</th>
+                  <th class="py-2 pr-3 text-right">METs</th>
+                  <th class="py-2 pr-3 text-right">Speed (km/h)</th>
+                  <th class="py-2 pr-3 text-right">Grade (%)</th>
+                  <th class="py-2 pr-3 text-right">HR (bpm)</th>
+                  <th class="py-2 pr-3 text-right">BP (mmHg)</th>
+                  <th class="py-2 pr-3 text-right">RPP</th>
+                  <th class="py-2 pr-3 text-right">Max ST (mm)</th>
+                  <th class="py-2 text-right">ST Slope (mV/s)</th>
+                </tr>
+              </thead>
               <tbody class="divide-y divide-slate-800/70">
                 ${TMT_STAGES.map((s, i) => `
-                  <tr class="hd-tmt-row cursor-pointer ${i === tmtIdx ? 'bg-sky-500/10 text-white' : 'hover:bg-slate-800/40 text-slate-200'}" data-tmt-idx="${i}">
-                    <td class="py-2 pr-3 font-semibold">${esc(s.label)}</td><td class="py-2 pr-3 text-slate-400">${esc(s.time)}</td><td class="py-2 pr-3 text-right">${s.mets}</td>
-                    <td class="py-2 pr-3 text-right font-semibold text-sky-300">${s.hr}</td><td class="py-2 pr-3 text-right font-semibold text-amber-300">${s.sbp}/${s.dbp}</td>
-                    <td class="py-2 pr-3 text-right text-slate-300">${s.rpp.toLocaleString()}</td><td class="py-2 text-right text-slate-300">${esc(s.st)}</td>
+                  <tr class="hd-tmt-row cursor-pointer ${i === tmtIdx ? 'bg-sky-500/15 text-white' : 'hover:bg-slate-800/40 text-slate-200'}" data-tmt-idx="${i}">
+                    <td class="py-2 pr-3 font-semibold">${esc(s.label)}</td>
+                    <td class="py-2 pr-3 text-slate-400">${esc(s.time)}</td>
+                    <td class="py-2 pr-3 text-right">${s.mets}</td>
+                    <td class="py-2 pr-3 text-right text-slate-300">${s.speed}</td>
+                    <td class="py-2 pr-3 text-right text-slate-300">${s.grade}</td>
+                    <td class="py-2 pr-3 text-right font-semibold text-sky-300">${s.hr}</td>
+                    <td class="py-2 pr-3 text-right font-semibold ${s.sbp >= 170 ? 'text-amber-300' : 'text-amber-200'}">${s.sbp}/${s.dbp}</td>
+                    <td class="py-2 pr-3 text-right text-slate-300">${s.rpp.toLocaleString()}</td>
+                    <td class="py-2 pr-3 text-right text-slate-300">${esc(s.st)}</td>
+                    <td class="py-2 text-right text-slate-300">${esc(s.slope)}</td>
                   </tr>`).join('')}
               </tbody>
             </table>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-bold text-white">Original TMT Report Scans (2)</h4>
+                <p class="text-xs text-slate-400 mt-0.5">യഥാർത്ഥ റിപ്പോർട്ട് ഫോട്ടോകൾ — വലുതാക്കി കാണാൻ ടാപ്പ് ചെയ്യുക.</p>
+              </div>
+              <button type="button" data-tmt-scan="0" class="hd-tmt-scan-btn hd-no-print self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300">Open Fullscreen Viewer</button>
+            </div>
+            ${renderTmtScansGrid(false)}
           </div>
           <div class="pt-4 border-t border-slate-800 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -740,6 +993,14 @@
 
     mount.querySelectorAll('.hd-tmt-hit, .hd-tmt-row').forEach((el) => {
       el.addEventListener('click', () => { tmtIdx = Number(el.getAttribute('data-tmt-idx')) || 0; render(); });
+    });
+
+    mount.querySelectorAll('.hd-tmt-scan-btn').forEach((el) => {
+      el.addEventListener('click', () => { openTmtLightbox(Number(el.getAttribute('data-tmt-scan')) || 0); });
+    });
+
+    mount.querySelectorAll('[data-hd-open-tmt]').forEach((el) => {
+      el.addEventListener('click', () => { openTmtTab(); });
     });
 
     mount.querySelector('#hd-life-form')?.addEventListener('submit', (e) => {
@@ -848,7 +1109,32 @@
     });
   }
 
-  window.HealthHubDashboard = { render, syncTopCardsFromLife, disconnectBle };
+  function openTmtTab(openScanIdx) {
+    activeSection = 'tmt';
+    render();
+    setTimeout(() => {
+      document.getElementById('hd-dynamic-root')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    if (typeof openScanIdx === 'number') {
+      openTmtLightbox(openScanIdx);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (tmtLightboxIdx === null) return;
+    if (e.key === 'Escape') closeTmtLightbox();
+    else if (e.key === 'ArrowLeft') {
+      tmtLightboxIdx = (tmtLightboxIdx - 1 + TMT_SCANS.length) % TMT_SCANS.length;
+      tmtLightboxZoom = false;
+      renderTmtLightbox();
+    } else if (e.key === 'ArrowRight') {
+      tmtLightboxIdx = (tmtLightboxIdx + 1) % TMT_SCANS.length;
+      tmtLightboxZoom = false;
+      renderTmtLightbox();
+    }
+  });
+
+  window.HealthHubDashboard = { render, syncTopCardsFromLife, disconnectBle, openTmtTab, openTmtLightbox };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

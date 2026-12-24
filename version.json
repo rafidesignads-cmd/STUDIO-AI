@@ -1,6 +1,6 @@
 {
-  "version": "4.8.1",
-  "build": 118,
-  "updatedAt": "2026-12-24T03:54:00-08:00",
-  "note": "Cleaned Health page to keep only health features (removed MobileBox, Network, Family & System tools), added dual WHOOP Bluetooth buttons for Live Heart Rate & Live Strain (0-21 HR-based), and styled Heavy Risk boxes in bold Red and Safe boxes in Green."
+  "version": "4.8.2",
+  "build": 119,
+  "updatedAt": "2026-12-24T04:12:00-08:00",
+  "note": "Added full TMT stress test report (27 Nov 2026) including Bruce protocol speed/grade/ST slope table, full doctor interpretation, Malayalam summary, recovery BP watch note, and both original uploaded TMT report scans with full-screen zoom viewer."
 }
