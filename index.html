@@ -270,19 +270,18 @@
       100% { top: 6%; opacity: 0.2; }
     }
   
-    /* --- Maya AI Live NOVA Cute Robot Avatar (Compact Embedded) --- */
+    /* --- Home Maya Robot Card + Expanded Agent Modal (NOVA Style) --- */
     @keyframes holoFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
+      50% { transform: translateY(-6px); }
     }
-    @keyframes holoSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes holoPulseGlow {
       0%, 100% { opacity: 0.55; transform: scale(0.96); }
       50% { opacity: 0.95; transform: scale(1.06); }
     }
     @keyframes holoEqBar {
-      0%, 100% { transform: scaleY(0.22); }
-      50% { transform: scaleY(1); }
+      0%, 100% { transform: scaleY(0.26); opacity: 0.72; }
+      50% { transform: scaleY(1); opacity: 1; }
     }
     @keyframes novaLookLR {
       0%, 18%   { transform: translateX(0px); }
@@ -309,18 +308,108 @@
       60%      { transform: scaleY(0.88) scaleX(1.02); opacity: 0.96; }
     }
     @keyframes novaAntennaPulse {
-      0%, 100% { opacity: 0.7; transform: scale(0.92); }
+      0%, 100% { opacity: 0.72; transform: scale(0.92); }
       50%      { opacity: 1; transform: scale(1.18); }
     }
     @keyframes novaFrameShift {
       0%, 100% { background-position: 0% 50%; }
       50%      { background-position: 100% 50%; }
     }
+    .nova-eyes-track {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: novaLookLR 6.5s ease-in-out infinite;
+    }
+    .nova-eyes-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: novaBlink 5.2s ease-in-out infinite;
+    }
+    .nova-mouth {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: novaMouthIdle 2.8s ease-in-out infinite;
+    }
+    .nova-antenna-tip {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: novaAntennaPulse 2.2s ease-in-out infinite;
+    }
+    #home-maya-card {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 196px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(124, 58, 237, 0.58) 0%, rgba(30, 27, 75, 0.92) 48%, rgba(6, 11, 20, 0.98) 100%);
+      border: 1.5px solid rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.18), inset 0 0 24px rgba(168, 85, 247, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    @media (min-width: 1024px) {
+      #home-maya-card {
+        margin-right: 0;
+        height: 204px;
+      }
+    }
+    #home-maya-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(103, 232, 249, 0.75);
+      box-shadow: 0 0 34px rgba(34, 211, 238, 0.3), inset 0 0 28px rgba(236, 72, 153, 0.22);
+    }
+    #home-maya-card:active {
+      transform: scale(0.98);
+    }
+    #home-maya-card .home-robot-svg {
+      width: 124px;
+      height: 124px;
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.48));
+      animation: holoFloat 3.2s ease-in-out infinite;
+    }
+    #home-maya-card .home-wave {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      height: 18px;
+      margin-top: 2px;
+    }
+    #home-maya-card .home-wave span {
+      width: 5px;
+      height: 16px;
+      border-radius: 99px;
+      background: linear-gradient(to top, #22d3ee, #a855f7, #ec4899);
+      transform-origin: center;
+      animation: holoEqBar 1.15s ease-in-out infinite;
+    }
+    #home-maya-card .home-wave span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+    #home-maya-card .home-wave span:nth-child(3) { animation-delay: 0.3s; height: 18px; }
+    #home-maya-card .home-wave span:nth-child(4) { animation-delay: 0.45s; height: 13px; }
+    #home-maya-card .home-wave span:nth-child(5) { animation-delay: 0.6s; height: 15px; }
+    #home-maya-card .tap-hint {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(248, 250, 252, 0.85);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      padding: 2px 11px;
+      border-radius: 99px;
+      backdrop-filter: blur(4px);
+    }
     #holo-ai-stage {
       background:
         radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.24), transparent 58%),
         radial-gradient(circle at 82% 75%, rgba(236, 72, 153, 0.26), transparent 58%),
-        linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.94));
+        linear-gradient(135deg, rgba(30, 27, 75, 0.96), rgba(15, 23, 42, 0.96));
       transition: background 0.45s ease;
     }
     #holo-ai-stage .holo-side-beam-l,
@@ -336,62 +425,32 @@
       animation-delay: -2.2s;
     }
     #holo-ai-stage .holo-orb {
-      position: relative; width: 72px; height: 72px;
+      position: relative; width: 88px; height: 88px;
       display: flex; align-items: center; justify-content: center;
       animation: holoFloat 3.6s ease-in-out infinite;
     }
-    @media (min-width: 640px) {
-      #holo-ai-stage .holo-orb { width: 82px; height: 82px; }
-    }
     #holo-ai-stage .nova-frame {
-      position: relative; width: 68px; height: 68px; border-radius: 18px; padding: 2px;
+      position: relative; width: 84px; height: 84px; border-radius: 20px; padding: 2px;
       background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
       background-size: 260% 260%;
       animation: novaFrameShift 6s ease-in-out infinite;
       box-shadow:
-        0 0 16px rgba(56, 189, 248, 0.38),
+        0 0 18px rgba(56, 189, 248, 0.38),
         0 0 28px rgba(168, 85, 247, 0.34),
         0 0 12px rgba(244, 114, 182, 0.28);
       overflow: hidden;
     }
-    @media (min-width: 640px) {
-      #holo-ai-stage .nova-frame { width: 76px; height: 76px; border-radius: 20px; }
-    }
     #holo-ai-stage .nova-frame-inner {
-      width: 100%; height: 100%; border-radius: 16px; overflow: hidden;
+      width: 100%; height: 100%; border-radius: 18px; overflow: hidden;
       background:
         radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.45), transparent 52%),
         radial-gradient(circle at 82% 24%, rgba(244, 114, 182, 0.48), transparent 54%),
         radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.55), transparent 58%),
         linear-gradient(160deg, #171547 0%, #2b1457 52%, #4a154b 100%);
-      position: relative;
       display: flex; align-items: center; justify-content: center;
     }
-    @media (min-width: 640px) {
-      #holo-ai-stage .nova-frame-inner { border-radius: 18px; }
-    }
-    #holo-ai-stage .nova-eyes-track {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: novaLookLR 6.5s ease-in-out infinite;
-    }
-    #holo-ai-stage .nova-eyes-blink {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: novaBlink 5.4s ease-in-out infinite;
-    }
-    #holo-ai-stage .nova-mouth {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: novaMouthIdle 2.8s ease-in-out infinite;
-    }
-    #holo-ai-stage .nova-antenna-tip {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: novaAntennaPulse 2.2s ease-in-out infinite;
-    }
     #holo-ai-stage .holo-eq-bar {
-      width: 3px; height: 14px; border-radius: 9999px;
+      width: 3.5px; height: 14px; border-radius: 9999px;
       background: linear-gradient(180deg, #67e8f9, #a855f7, #ec4899);
       box-shadow: 0 0 6px rgba(103, 232, 249, 0.55);
       transform-origin: center;
@@ -520,13 +579,13 @@
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel dashboard-home space-y-5">
         <div class="home-hero rounded-[1.5rem] p-4 md:p-5">
-          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] gap-4 items-center">
+          <div class="relative z-10 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-4 items-center">
             <div class="min-w-0">
               <div id="dash-greeting" class="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-cyan-300 font-semibold">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></span> Studio is ready
               </div>
               <h2 class="text-2xl md:text-3xl font-bold tracking-tight mt-1.5">Good evening, Rafi</h2>
-              <p class="text-xs md:text-sm text-slate-300/80 mt-1 max-w-md">Everything you need, organized into one private command center.</p>
+              <p class="text-xs md:text-sm text-slate-300/80 mt-1.5 max-w-md">Everything you need, organized into one private command center.</p>
               <div class="flex items-center gap-2 flex-wrap mt-3">
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20">
@@ -542,80 +601,48 @@
               </div>
             </div>
 
-            <!-- Embedded Live AI Assistant (Compact inside Welcome Banner) -->
-            <div id="modal-live-ai" class="relative w-full min-w-0 rounded-2xl border border-cyan-400/25 bg-[#060913]/85 backdrop-blur-md overflow-hidden flex flex-col shadow-xl shadow-black/30">
-              <!-- Compact Top Bar -->
-              <div class="px-3 py-2 flex items-center justify-between border-b border-studio-border/80 bg-studio-bg/85 gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span id="live-state-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-white leading-tight truncate">Maya AI Live</div>
-                    <div id="live-state-label" class="text-[10px] text-cyan-300 truncate">Ready — സംസാരിക്കൂ അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <div class="flex items-center bg-studio-card2 border border-studio-border rounded-lg p-0.5 text-[10px] font-semibold">
-                    <button id="btn-live-view-holo" class="px-2 py-0.5 rounded-md bg-cyan-600/30 text-cyan-200 transition">Holo</button>
-                    <button id="btn-live-view-3d" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">3D</button>
-                  </div>
-                  <button id="btn-live-flip-cam" class="hidden px-1.5 py-1 rounded-lg bg-studio-card border border-studio-border text-[10px] text-slate-200 hover:bg-studio-card2 transition" title="Switch Front / Rear camera">
-                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                  </button>
-                  <button id="btn-close-live-mode" class="px-2 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-300 text-[10px] font-semibold flex items-center gap-1 transition" title="Stop live voice/camera">
-                    <i data-lucide="phone-off" class="w-3 h-3"></i>
-                    <span>Stop</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Compact Center Stage: Shrunk Hologram / 3D Avatar + Live Transcript -->
-              <div class="relative px-3 py-2.5 flex items-center gap-3 bg-[#060913]/75 min-h-[108px]">
-                <div id="holo-ai-stage" data-state="idle" class="relative shrink-0 w-[96px] sm:w-[108px] flex flex-col items-center justify-center gap-1.5 py-1.5 rounded-xl overflow-hidden">
-                  <div class="holo-side-beam-l"></div>
-                  <div class="holo-side-beam-r"></div>
-                  <div class="holo-orb">
-                    <div class="nova-frame" role="img" aria-label="Maya NOVA cute robot avatar">
-                      <div class="nova-frame-inner">
-                        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <!-- 1. HOME PAGE: Full NOVA Robot Card (Tap to Open Expanded Agent Modal) -->
+            <div id="home-maya-card" role="button" tabindex="0" aria-label="Open Maya AI Live Assistant" class="w-full md:w-[270px] shrink-0">
+              <svg viewBox="0 0 120 120" class="home-robot-svg" xmlns="http://www.w3.org/2000/svg">
                           <defs>
-                            <linearGradient id="novaSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="homeNovaSilver" x1="0%" y1="0%" x2="100%" y2="100%">
                               <stop offset="0%" stop-color="#ffffff"/>
                               <stop offset="45%" stop-color="#dbe4f0"/>
                               <stop offset="80%" stop-color="#94a3b8"/>
                               <stop offset="100%" stop-color="#64748b"/>
                             </linearGradient>
-                            <linearGradient id="novaBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <linearGradient id="homeNovaBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                               <stop offset="0%" stop-color="#f1f5f9"/>
                               <stop offset="55%" stop-color="#cbd5e1"/>
                               <stop offset="100%" stop-color="#64748b"/>
                             </linearGradient>
-                            <linearGradient id="novaVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <linearGradient id="homeNovaVisor" x1="0%" y1="0%" x2="0%" y2="100%">
                               <stop offset="0%" stop-color="#0f172a"/>
                               <stop offset="50%" stop-color="#020617"/>
                               <stop offset="100%" stop-color="#0b1529"/>
                             </linearGradient>
-                            <linearGradient id="novaEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <linearGradient id="homeNovaEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                               <stop offset="0%" stop-color="#a5f3fc"/>
                               <stop offset="55%" stop-color="#22d3ee"/>
                               <stop offset="100%" stop-color="#06b6d4"/>
                             </linearGradient>
-                            <linearGradient id="novaMouthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <linearGradient id="homeNovaMouthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                               <stop offset="0%" stop-color="#fb923c"/>
                               <stop offset="50%" stop-color="#fdba74"/>
                               <stop offset="100%" stop-color="#f97316"/>
                             </linearGradient>
-                            <linearGradient id="novaEarRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="homeNovaEarRing" x1="0%" y1="0%" x2="100%" y2="100%">
                               <stop offset="0%" stop-color="#38bdf8"/>
                               <stop offset="100%" stop-color="#f472b6"/>
                             </linearGradient>
-                            <filter id="novaCyanGlow" x="-60%" y="-60%" width="220%" height="220%">
+                            <filter id="homeNovaCyanGlow" x="-60%" y="-60%" width="220%" height="220%">
                               <feGaussianBlur stdDeviation="2.8" result="b"/>
                               <feMerge>
                                 <feMergeNode in="b"/>
                                 <feMergeNode in="SourceGraphic"/>
                               </feMerge>
                             </filter>
-                            <filter id="novaOrangeGlow" x="-60%" y="-60%" width="220%" height="220%">
+                            <filter id="homeNovaOrangeGlow" x="-60%" y="-60%" width="220%" height="220%">
                               <feGaussianBlur stdDeviation="2.2" result="b"/>
                               <feMerge>
                                 <feMergeNode in="b"/>
@@ -623,132 +650,51 @@
                               </feMerge>
                             </filter>
                           </defs>
-
-                          <!-- Futuristic subtle sparkles & glow rings -->
-                          <circle cx="60" cy="58" r="46" fill="none" stroke="rgba(165,243,252,0.16)" stroke-width="1" stroke-dasharray="4 5"/>
+                          <circle cx="60" cy="58" r="46" fill="none" stroke="rgba(165,243,252,0.18)" stroke-width="1" stroke-dasharray="4 5"/>
                           <circle cx="20" cy="22" r="1.8" fill="#67e8f9" opacity="0.85"/>
                           <circle cx="100" cy="26" r="1.6" fill="#f9a8d4" opacity="0.85"/>
                           <circle cx="16" cy="74" r="1.3" fill="#c4b5fd" opacity="0.8"/>
                           <circle cx="104" cy="68" r="1.4" fill="#67e8f9" opacity="0.75"/>
-
-                          <!-- Antenna -->
-                          <rect x="57.5" y="11" width="5" height="15" rx="2.5" fill="url(#novaSilver)"/>
-                          <circle cx="60" cy="10" r="5" fill="#22d3ee" filter="url(#novaCyanGlow)" class="nova-antenna-tip"/>
+                          <rect x="57.5" y="11" width="5" height="15" rx="2.5" fill="url(#homeNovaSilver)"/>
+                          <circle cx="60" cy="10" r="5" fill="#22d3ee" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
                           <circle cx="58.5" cy="8.5" r="1.6" fill="#ffffff" opacity="0.9"/>
-
-                          <!-- Cute Metallic Shoulders / Body -->
-                          <path d="M30 118 C30 96, 42 89, 60 89 C78 89, 90 96, 90 118 Z" fill="url(#novaBodyGrad)" stroke="#e2e8f0" stroke-width="1.2"/>
+                          <path d="M30 118 C30 96, 42 89, 60 89 C78 89, 90 96, 90 118 Z" fill="url(#homeNovaBodyGrad)" stroke="#e2e8f0" stroke-width="1.2"/>
                           <path d="M46 95 C52 99, 68 99, 74 95" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-                          <!-- Glowing Chest Core -->
                           <circle cx="60" cy="104" r="5.2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.1"/>
-                          <circle cx="60" cy="104" r="3" fill="#22d3ee" filter="url(#novaCyanGlow)"/>
+                          <circle cx="60" cy="104" r="3" fill="#22d3ee" filter="url(#homeNovaCyanGlow)"/>
                           <circle cx="59" cy="103" r="1" fill="#ffffff"/>
-
-                          <!-- Side Ear Pods / Headphones -->
-                          <rect x="12" y="47" width="12" height="26" rx="6" fill="url(#novaSilver)" stroke="#475569" stroke-width="1"/>
-                          <rect x="10" y="52" width="4" height="16" rx="2" fill="url(#novaEarRing)" filter="url(#novaCyanGlow)"/>
-                          <rect x="96" y="47" width="12" height="26" rx="6" fill="url(#novaSilver)" stroke="#475569" stroke-width="1"/>
-                          <rect x="106" y="52" width="4" height="16" rx="2" fill="url(#novaEarRing)" filter="url(#novaCyanGlow)"/>
-
-                          <!-- Neck -->
+                          <rect x="12" y="47" width="12" height="26" rx="6" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
+                          <rect x="10" y="52" width="4" height="16" rx="2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
+                          <rect x="96" y="47" width="12" height="26" rx="6" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
+                          <rect x="106" y="52" width="4" height="16" rx="2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
                           <rect x="51" y="83" width="18" height="9" rx="4" fill="#475569"/>
-
-                          <!-- Metallic Silver Helmet / Head -->
-                          <rect x="21" y="24" width="78" height="64" rx="30" fill="url(#novaSilver)" stroke="#f8fafc" stroke-width="1.2"/>
-                          <!-- Top helmet specular highlight -->
+                          <rect x="21" y="24" width="78" height="64" rx="30" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1.2"/>
                           <path d="M36 33 C48 26, 72 26, 84 33" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
-
-                          <!-- Dark Glossy Visor Face Screen -->
-                          <rect x="28" y="35" width="64" height="43" rx="18" fill="url(#novaVisor)" stroke="rgba(103,232,249,0.55)" stroke-width="1.4"/>
-                          <!-- Visor inner glass sheen -->
+                          <rect x="28" y="35" width="64" height="43" rx="18" fill="url(#homeNovaVisor)" stroke="rgba(103,232,249,0.55)" stroke-width="1.4"/>
                           <path d="M36 42 C45 38, 60 38, 68 41 C54 42, 43 45, 36 52 Z" fill="rgba(255,255,255,0.12)"/>
-
-                          <!-- Glowing Cyan LED Eyes (Look Left-Right & Blink) -->
                           <g class="nova-eyes-track">
-                            <g class="nova-eyes-blink" filter="url(#novaCyanGlow)">
-                              <rect x="39" y="45" width="14" height="17" rx="7" fill="url(#novaEyeGrad)"/>
+                            <g class="nova-eyes-blink" filter="url(#homeNovaCyanGlow)">
+                              <rect x="39" y="45" width="14" height="17" rx="7" fill="url(#homeNovaEyeGrad)"/>
                               <circle cx="43.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
                               <circle cx="48.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
-                              <rect x="67" y="45" width="14" height="17" rx="7" fill="url(#novaEyeGrad)"/>
+                              <rect x="67" y="45" width="14" height="17" rx="7" fill="url(#homeNovaEyeGrad)"/>
                               <circle cx="71.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
                               <circle cx="76.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
                             </g>
                           </g>
-
-                          <!-- Rosy subtle cheek glow -->
                           <ellipse cx="38" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
                           <ellipse cx="82" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
-
-                          <!-- Glowing Orange Smiling LED Mouth -->
-                          <g class="nova-mouth" filter="url(#novaOrangeGlow)">
-                            <path d="M49 66.5 Q60 75 71 66.5" fill="none" stroke="url(#novaMouthGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                          <g class="nova-mouth" filter="url(#homeNovaOrangeGlow)">
+                            <path d="M49 66.5 Q60 75 71 66.5" fill="none" stroke="url(#homeNovaMouthGrad)" stroke-width="3.2" stroke-linecap="round"/>
                             <circle cx="51" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
                             <circle cx="60" cy="71" r="1.1" fill="#fff7ed" opacity="0.9"/>
                             <circle cx="69" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
                           </g>
                         </svg>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1 h-4 z-10" aria-hidden="true">
-                    <span class="holo-eq-bar" style="animation-delay:0.05s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.22s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.12s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.35s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.0s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.28s"></span>
-                    <span class="holo-eq-bar" style="animation-delay:0.16s"></span>
-                  </div>
-                </div>
-
-                <!-- Optional 3D Robotic Face Stage -->
-                <div id="robot-3d-stage" class="hidden shrink-0 w-[96px] sm:w-[108px] h-[108px] rounded-xl overflow-hidden bg-[#060913]"></div>
-
-                <!-- Live Subtitles / Transcript Box -->
-                <div class="flex-1 min-w-0 z-10">
-                  <div id="live-transcript-box" class="bg-slate-950/70 backdrop-blur-md border border-cyan-500/20 rounded-xl px-3 py-2 text-left max-h-[96px] overflow-y-auto scrollbar-thin shadow-inner">
-                    <div id="live-user-caption" class="text-[10px] text-cyan-300 italic hidden mb-0.5 truncate"></div>
-                    <div id="live-ai-caption" class="text-xs text-white leading-relaxed">നമസ്കാരം! ലൈവ് ഓഡിയോ ചാറ്റോ വീഡിയോ + ഓഡിയോ ചാറ്റോ തിരഞ്ഞെടുത്ത് മലയാളത്തിൽ സംസാരിക്കൂ.</div>
-                  </div>
-                </div>
-
-                <!-- Optional Live Camera PiP for Video Chat -->
-                <div id="live-video-pip" class="hidden absolute top-2 right-2 w-20 sm:w-24 aspect-video rounded-lg overflow-hidden border border-cyan-500/60 shadow-lg bg-black z-20">
-                  <video id="live-video-el" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover"></video>
-                  <span class="absolute bottom-0.5 left-1 text-[8px] px-1 py-0.5 rounded bg-red-600/90 text-white font-semibold">CAM</span>
-                </div>
+              <div class="home-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
               </div>
-
-              <!-- Compact Bottom Controls -->
-              <div class="px-3 py-2 border-t border-studio-border/80 bg-studio-bg/90 space-y-2">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <button id="btn-live-audio-mode" class="px-2.5 py-1 rounded-full bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-[10px] font-semibold flex items-center gap-1 transition">
-                      <i data-lucide="radio" class="w-3 h-3"></i>
-                      <span>Audio</span>
-                    </button>
-                    <button id="btn-live-video-audio-mode" class="px-2.5 py-1 rounded-full bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 text-cyan-200 text-[10px] font-semibold flex items-center gap-1 transition">
-                      <i data-lucide="video" class="w-3 h-3"></i>
-                      <span>Video + Audio</span>
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <button id="btn-live-cam-toggle" class="w-8 h-8 rounded-full bg-studio-card2 hover:bg-cyan-600/25 border border-studio-border text-slate-200 flex items-center justify-center transition" title="Toggle Live Video Camera">
-                      <i data-lucide="video-off" id="live-cam-icon" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <button id="btn-live-mic-toggle" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/25 transition" title="Start / Stop Live Voice">
-                      <i data-lucide="mic" id="live-mic-icon" class="w-4 h-4"></i>
-                    </button>
-                    <button id="btn-live-mute-tts" class="w-8 h-8 rounded-full bg-studio-card2 hover:bg-purple-600/25 border border-studio-border text-slate-200 flex items-center justify-center transition" title="Mute / Unmute AI Voice">
-                      <i data-lucide="volume-2" id="live-tts-icon" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                </div>
-                <form id="live-text-form" class="flex items-center gap-1.5">
-                  <input id="live-text-input" type="text" placeholder="Maya live chat — മലയാളത്തിൽ ടൈപ്പ് ചെയ്യൂ..." class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
-                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold shrink-0 transition">Send</button>
-                </form>
-              </div>
+              <div class="tap-hint">Maya തുറക്കാൻ ടാപ്പ് ചെയ്യുക</div>
             </div>
           </div>
         </div>
@@ -846,9 +792,10 @@
                   <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">TV Channel (M3U8)</label>
                   <div class="flex gap-1.5">
                     <input id="dash-tv-url" type="url" placeholder="https://example.com/channel.m3u8" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
-                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">Play</button>
+                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0" title="Save &amp; play M3U8 stream">Save</button>
+                    <button id="btn-dash-tv-clear" class="px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold shrink-0" title="Remove saved M3U8 link">✕</button>
                   </div>
-                  <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-slate-300">No channel added</span></div>
+                  <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-slate-300">ലിങ്ക് നൽകിയിട്ടില്ല</span></div>
                 </div>
                 <div class="space-y-2 flex-1 min-h-0">
                   <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Recent Room Alerts</div>
@@ -1839,7 +1786,7 @@
   </div>
 
   <!-- AI API Settings Modal -->
-  <div id="modal-ai-settings" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-ai-settings" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-studio-card border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
@@ -1885,6 +1832,196 @@
     </div>
   </div>
 
+  <!-- 2. Expanded Maya AI Live Agent Modal (Opens on Robot Card Tap with Audio Unlock) -->
+  <div id="modal-live-ai" class="hidden fixed inset-0 z-[55] bg-[#040810]/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 safe-pt safe-pb overflow-y-auto">
+    <div class="w-full max-w-[460px] bg-[#0c1626] border border-cyan-400/25 rounded-[24px] p-4 shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col gap-3.5">
+      <!-- Agent Header -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="live-state-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0 shadow-[0_0_10px_#22d3ee]"></span>
+          <div class="min-w-0">
+            <div class="text-base font-bold text-white leading-tight truncate">Maya AI Live</div>
+            <div id="live-state-label" class="text-[11px] text-cyan-300 truncate">തയ്യാറാണ്...</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-live-open-key" class="px-2.5 py-1 rounded-full bg-purple-950/50 hover:bg-purple-900/60 border border-purple-400/45 text-purple-200 text-[11px] font-semibold flex items-center gap-1 transition" title="Gemini API Key Settings">
+            <i data-lucide="key-round" class="w-3 h-3"></i>
+            <span>Key</span>
+          </button>
+          <div class="flex items-center bg-studio-card2 border border-studio-border rounded-full p-0.5 text-[11px] font-semibold">
+            <button id="btn-live-view-holo" class="px-2.5 py-1 rounded-full bg-cyan-600/30 text-cyan-200 transition">Holo</button>
+            <button id="btn-live-view-3d" class="px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition">3D</button>
+          </div>
+          <button id="btn-live-flip-cam" class="hidden px-2 py-1.5 rounded-full bg-studio-card border border-studio-border text-xs text-slate-200 hover:bg-studio-card2 transition" title="Switch Front / Rear camera">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btn-close-live-mode" class="px-3 py-1 rounded-full bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/60 text-rose-300 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="phone-off" class="w-3 h-3"></i>
+            <span>Stop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Box: Mini NOVA Robot Avatar / 3D Stage + Live Chat Display -->
+      <div class="relative flex items-stretch gap-3">
+        <div id="holo-ai-stage" data-state="idle" class="relative w-[124px] min-w-[124px] rounded-[18px] border border-purple-500/45 flex flex-col items-center justify-center gap-1.5 p-2 overflow-hidden">
+          <div class="holo-side-beam-l"></div>
+          <div class="holo-side-beam-r"></div>
+          <div class="holo-orb">
+            <div class="nova-frame" role="img" aria-label="Maya NOVA cute robot avatar">
+              <div class="nova-frame-inner">
+                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                          <defs>
+                            <linearGradient id="novaSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#ffffff"/>
+                              <stop offset="45%" stop-color="#dbe4f0"/>
+                              <stop offset="80%" stop-color="#94a3b8"/>
+                              <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="novaBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#f1f5f9"/>
+                              <stop offset="55%" stop-color="#cbd5e1"/>
+                              <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="novaVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#0f172a"/>
+                              <stop offset="50%" stop-color="#020617"/>
+                              <stop offset="100%" stop-color="#0b1529"/>
+                            </linearGradient>
+                            <linearGradient id="novaEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#a5f3fc"/>
+                              <stop offset="55%" stop-color="#22d3ee"/>
+                              <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                            <linearGradient id="novaMouthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stop-color="#fb923c"/>
+                              <stop offset="50%" stop-color="#fdba74"/>
+                              <stop offset="100%" stop-color="#f97316"/>
+                            </linearGradient>
+                            <linearGradient id="novaEarRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#38bdf8"/>
+                              <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                            <filter id="novaCyanGlow" x="-60%" y="-60%" width="220%" height="220%">
+                              <feGaussianBlur stdDeviation="2.8" result="b"/>
+                              <feMerge>
+                                <feMergeNode in="b"/>
+                                <feMergeNode in="SourceGraphic"/>
+                              </feMerge>
+                            </filter>
+                            <filter id="novaOrangeGlow" x="-60%" y="-60%" width="220%" height="220%">
+                              <feGaussianBlur stdDeviation="2.2" result="b"/>
+                              <feMerge>
+                                <feMergeNode in="b"/>
+                                <feMergeNode in="SourceGraphic"/>
+                              </feMerge>
+                            </filter>
+                          </defs>
+                          <circle cx="60" cy="58" r="46" fill="none" stroke="rgba(165,243,252,0.18)" stroke-width="1" stroke-dasharray="4 5"/>
+                          <circle cx="20" cy="22" r="1.8" fill="#67e8f9" opacity="0.85"/>
+                          <circle cx="100" cy="26" r="1.6" fill="#f9a8d4" opacity="0.85"/>
+                          <circle cx="16" cy="74" r="1.3" fill="#c4b5fd" opacity="0.8"/>
+                          <circle cx="104" cy="68" r="1.4" fill="#67e8f9" opacity="0.75"/>
+                          <rect x="57.5" y="11" width="5" height="15" rx="2.5" fill="url(#novaSilver)"/>
+                          <circle cx="60" cy="10" r="5" fill="#22d3ee" filter="url(#novaCyanGlow)" class="nova-antenna-tip"/>
+                          <circle cx="58.5" cy="8.5" r="1.6" fill="#ffffff" opacity="0.9"/>
+                          <path d="M30 118 C30 96, 42 89, 60 89 C78 89, 90 96, 90 118 Z" fill="url(#novaBodyGrad)" stroke="#e2e8f0" stroke-width="1.2"/>
+                          <path d="M46 95 C52 99, 68 99, 74 95" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                          <circle cx="60" cy="104" r="5.2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.1"/>
+                          <circle cx="60" cy="104" r="3" fill="#22d3ee" filter="url(#novaCyanGlow)"/>
+                          <circle cx="59" cy="103" r="1" fill="#ffffff"/>
+                          <rect x="12" y="47" width="12" height="26" rx="6" fill="url(#novaSilver)" stroke="#475569" stroke-width="1"/>
+                          <rect x="10" y="52" width="4" height="16" rx="2" fill="url(#novaEarRing)" filter="url(#novaCyanGlow)"/>
+                          <rect x="96" y="47" width="12" height="26" rx="6" fill="url(#novaSilver)" stroke="#475569" stroke-width="1"/>
+                          <rect x="106" y="52" width="4" height="16" rx="2" fill="url(#novaEarRing)" filter="url(#novaCyanGlow)"/>
+                          <rect x="51" y="83" width="18" height="9" rx="4" fill="#475569"/>
+                          <rect x="21" y="24" width="78" height="64" rx="30" fill="url(#novaSilver)" stroke="#f8fafc" stroke-width="1.2"/>
+                          <path d="M36 33 C48 26, 72 26, 84 33" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+                          <rect x="28" y="35" width="64" height="43" rx="18" fill="url(#novaVisor)" stroke="rgba(103,232,249,0.55)" stroke-width="1.4"/>
+                          <path d="M36 42 C45 38, 60 38, 68 41 C54 42, 43 45, 36 52 Z" fill="rgba(255,255,255,0.12)"/>
+                          <g class="nova-eyes-track">
+                            <g class="nova-eyes-blink" filter="url(#novaCyanGlow)">
+                              <rect x="39" y="45" width="14" height="17" rx="7" fill="url(#novaEyeGrad)"/>
+                              <circle cx="43.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
+                              <circle cx="48.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
+                              <rect x="67" y="45" width="14" height="17" rx="7" fill="url(#novaEyeGrad)"/>
+                              <circle cx="71.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
+                              <circle cx="76.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
+                            </g>
+                          </g>
+                          <ellipse cx="38" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
+                          <ellipse cx="82" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
+                          <g class="nova-mouth" filter="url(#novaOrangeGlow)">
+                            <path d="M49 66.5 Q60 75 71 66.5" fill="none" stroke="url(#novaMouthGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="51" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
+                            <circle cx="60" cy="71" r="1.1" fill="#fff7ed" opacity="0.9"/>
+                            <circle cx="69" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
+                          </g>
+                        </svg>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 h-4 z-10" aria-hidden="true">
+            <span class="holo-eq-bar" style="animation-delay:0.05s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.22s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.12s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.35s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.0s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.28s"></span>
+            <span class="holo-eq-bar" style="animation-delay:0.16s"></span>
+          </div>
+        </div>
+
+        <!-- Optional 3D Robotic Face Stage -->
+        <div id="robot-3d-stage" class="hidden w-[124px] min-w-[124px] h-[132px] rounded-[18px] border border-purple-500/45 overflow-hidden bg-[#060913]"></div>
+
+        <!-- Live Subtitles / Chat Display Box -->
+        <div id="live-transcript-box" class="flex-1 min-w-0 bg-[#08101c] border border-slate-400/20 rounded-[18px] p-3 text-left max-h-[144px] min-h-[132px] overflow-y-auto scrollbar-thin shadow-inner">
+          <div id="live-user-caption" class="text-[11px] text-cyan-300 italic hidden mb-1"></div>
+          <div id="live-ai-caption" class="text-[13px] text-slate-100 leading-relaxed">നമസ്കാരം Rafi! ഞാൻ Maya. സ്റ്റുഡിയോ AI Live Assistant തയ്യാർ. ഇനി നിങ്ങൾ എന്താണ് ചോദിക്കുന്നത്?</div>
+        </div>
+
+        <!-- Optional Live Camera PiP for Video Chat -->
+        <div id="live-video-pip" class="hidden absolute top-2 right-2 w-24 aspect-video rounded-xl overflow-hidden border-2 border-cyan-400/70 shadow-xl bg-black z-20">
+          <video id="live-video-el" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover"></video>
+          <span class="absolute bottom-0.5 left-1 text-[8px] px-1 py-0.5 rounded bg-red-600/90 text-white font-semibold">CAM</span>
+        </div>
+      </div>
+
+      <!-- Mode Pills -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="btn-live-audio-mode" class="px-4 py-2 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+          <span>Audio</span>
+        </button>
+        <button id="btn-live-video-audio-mode" class="px-4 py-2 rounded-full bg-[#0f1e30] hover:bg-cyan-500/20 border border-cyan-400/35 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="video" class="w-3.5 h-3.5"></i>
+          <span>Video + Audio</span>
+        </button>
+      </div>
+
+      <!-- Circular Controls Row -->
+      <div class="flex items-center gap-3">
+        <button id="btn-live-cam-toggle" class="w-12 h-12 rounded-full bg-[#0f1d30] hover:bg-cyan-600/25 border border-slate-400/30 text-slate-200 flex items-center justify-center transition" title="Toggle Live Video Camera">
+          <i data-lucide="video-off" id="live-cam-icon" class="w-5 h-5"></i>
+        </button>
+        <button id="btn-live-mic-toggle" class="w-14 h-14 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 hover:from-teal-300 hover:to-cyan-400 text-[#041016] flex items-center justify-center shadow-[0_0_22px_rgba(20,184,166,0.45)] transition" title="Start / Stop Live Voice">
+          <i data-lucide="mic" id="live-mic-icon" class="w-6 h-6"></i>
+        </button>
+        <button id="btn-live-mute-tts" class="w-12 h-12 rounded-full bg-[#0f1d30] hover:bg-purple-600/25 border border-slate-400/30 text-slate-200 flex items-center justify-center transition" title="Mute / Unmute AI Voice">
+          <i data-lucide="volume-2" id="live-tts-icon" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Pill Text Input Form -->
+      <form id="live-text-form" class="flex items-center gap-2">
+        <input id="live-text-input" type="text" placeholder="Maya live chat — മലയാളത്തിൽ ടൈപ്പ് ചെയ്യൂ..." class="flex-1 min-w-0 bg-[#08101c] border border-slate-400/25 rounded-full px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" style="border-radius: 9999px !important;" />
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-white text-sm font-bold shrink-0 transition">Send</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Alfred-style CCTV Dark Dim / Wake Lock Overlay -->
   <div id="cctv-dim-overlay" class="hidden fixed inset-0 z-[58] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer">
     <div class="text-center space-y-3 opacity-35">
@@ -1918,7 +2055,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
     (function () {
@@ -2630,7 +2767,40 @@
         if (ph) ph.classList.remove('hidden');
       }
 
-      function playDashTvM3u8() {
+      function clearDashTvM3u8() {
+        storage.remove('studio_ai_tv_m3u8');
+        const input = document.getElementById('dash-tv-url');
+        if (input) input.value = '';
+        stopDashTv(false);
+        const status = document.getElementById('dash-tv-status');
+        if (status) {
+          status.textContent = 'നീക്കം ചെയ്തു';
+          status.className = 'font-semibold text-slate-300';
+        }
+        setStreamPill('STREAM OFF', 'idle');
+        showToast('Saved M3U8 link removed', 'info');
+      }
+
+      function initSavedDashTvM3u8() {
+        const savedUrl = String(storage.get('studio_ai_tv_m3u8', '') || '').trim();
+        const input = document.getElementById('dash-tv-url');
+        const status = document.getElementById('dash-tv-status');
+        if (!savedUrl) {
+          if (status) {
+            status.textContent = 'ലിങ്ക് നൽകിയിട്ടില്ല';
+            status.className = 'font-semibold text-slate-300';
+          }
+          return;
+        }
+        if (input) input.value = savedUrl;
+        if (status) {
+          status.textContent = 'സേവ് ചെയ്ത ലിങ്ക് ✓';
+          status.className = 'font-semibold text-emerald-400';
+        }
+        playDashTvM3u8(true);
+      }
+
+      function playDashTvM3u8(silent = false) {
         const input = document.getElementById('dash-tv-url');
         const status = document.getElementById('dash-tv-status');
         const v = document.getElementById('dash-preview-video');
@@ -2639,9 +2809,9 @@
 
         const url = input.value.trim();
         if (!/^https?:\/\//i.test(url)) {
-          showToast('Enter a valid M3U8 link starting with http:// or https://', 'err');
+          if (!silent) showToast('Enter a valid M3U8 link starting with http:// or https://', 'err');
           if (status) {
-            status.textContent = 'Invalid channel link';
+            status.textContent = url ? 'Invalid channel link' : 'ലിങ്ക് നൽകുക!';
             status.className = 'font-semibold text-red-400';
           }
           return;
@@ -2655,29 +2825,29 @@
         v.removeAttribute('src');
         v.load();
 
+        storage.set('studio_ai_tv_m3u8', url);
         if (status) {
-          status.textContent = 'Loading channel...';
+          status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓' : 'സേവ് ചെയ്തു ✓ Loading...';
           status.className = 'font-semibold text-amber-300';
         }
         setStreamPill('CONNECTING', 'wait');
-        storage.set('studio_ai_tv_m3u8', url);
 
         const onPlaying = () => {
           v.classList.remove('hidden');
           if (ph) ph.classList.add('hidden');
           if (status) {
-            status.textContent = 'Channel connected';
+            status.textContent = 'സേവ് ചെയ്ത ലിങ്ക് ✓ Live';
             status.className = 'font-semibold text-emerald-400';
           }
           setStreamPill('STREAM LIVE', 'live');
         };
         const onError = () => {
           if (status) {
-            status.textContent = 'Unable to play this channel';
-            status.className = 'font-semibold text-red-400';
+            status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓ (Offline)' : 'Unable to play this channel';
+            status.className = silent ? 'font-semibold text-amber-300' : 'font-semibold text-red-400';
           }
-          setStreamPill('STREAM OFF', 'err');
-          showToast('Could not load the M3U8 channel', 'err');
+          setStreamPill('STREAM OFF', silent ? 'idle' : 'err');
+          if (!silent) showToast('Could not load the M3U8 channel', 'err');
         };
 
         v.addEventListener('playing', onPlaying, { once: true });
@@ -2698,7 +2868,7 @@
           });
         } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
           v.src = url;
-          v.play().catch(onError);
+          v.play().catch(() => {});
         } else {
           onError();
         }
@@ -3242,6 +3412,7 @@
         } catch (_) {}
         if (!('speechSynthesis' in window)) return;
         try {
+          window.speechSynthesis.getVoices();
           if (speechUnlocked) return;
           const u = new SpeechSynthesisUtterance(' ');
           u.volume = 0;
@@ -4725,14 +4896,14 @@
           holo?.classList.remove('hidden');
           r3d?.classList.add('hidden');
           robot3D.stopLoop();
-          if (bh) bh.className = 'px-2 py-0.5 rounded-md bg-cyan-600/30 text-cyan-200 transition';
-          if (b3) b3.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+          if (bh) bh.className = 'px-2.5 py-1 rounded-full bg-cyan-600/30 text-cyan-200 transition';
+          if (b3) b3.className = 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition';
         } else {
           holo?.classList.add('hidden');
           r3d?.classList.remove('hidden');
           setTimeout(() => { robot3D.init(); robot3D.resize(); robot3D.startLoop(); }, 40);
-          if (b3) b3.className = 'px-2 py-0.5 rounded-md bg-purple-600/30 text-purple-200 transition';
-          if (bh) bh.className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+          if (b3) b3.className = 'px-2.5 py-1 rounded-full bg-purple-600/30 text-purple-200 transition';
+          if (bh) bh.className = 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition';
         }
       }
 
@@ -4918,12 +5089,9 @@
       }
 
       function openLiveMode(autoStart = false) {
-        const dashTab = document.getElementById('tab-dashboard');
-        if (dashTab && dashTab.classList.contains('hidden')) {
-          switchTab('dashboard');
-          document.querySelector('#tab-dashboard .home-hero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        document.getElementById('modal-live-ai')?.classList.remove('hidden');
+        unlockSpeechIOS();
+        const modal = document.getElementById('modal-live-ai');
+        if (modal) modal.classList.remove('hidden');
         setLiveViewMode(liveViewMode || 'holo');
         setLiveVisualState('idle');
         if (window.lucide) lucide.createIcons();
@@ -4938,13 +5106,15 @@
         if (aiCap) aiCap.textContent = welcome;
         if (userCap) userCap.classList.add('hidden');
 
-        unlockSpeechIOS();
         liveTtsMuted = false;
+        const ic = document.getElementById('live-tts-icon');
+        if (ic) ic.setAttribute('data-lucide', 'volume-2');
+        if (window.lucide) lucide.createIcons();
         liveVoiceLoop = true;
         const speaker = startSpeaker(lang, (state) => setLiveVisualState(state));
         speaker.push(welcome);
         speaker.finish().then(() => {
-          if (liveVoiceLoop && !document.getElementById('modal-live-ai').classList.contains('hidden')) {
+          if (liveVoiceLoop && modal && !modal.classList.contains('hidden')) {
             startLiveListening();
           }
         });
@@ -4959,7 +5129,7 @@
         if (liveRecognition) { try { liveRecognition.abort(); } catch (_) {} liveRecognition = null; }
         robot3D.stopLoop();
         setLiveVisualState('idle');
-        // Keep Maya embedded inside the dashboard welcome banner when stopped
+        document.getElementById('modal-live-ai')?.classList.add('hidden');
       }
 
       // ---------- Dashboard Update ----------
@@ -5278,6 +5448,7 @@
         };
         document.getElementById('btn-ai-settings')?.addEventListener('click', openAiSettings);
         document.getElementById('btn-ai-open-key-bar')?.addEventListener('click', openAiSettings);
+        document.getElementById('btn-live-open-key')?.addEventListener('click', openAiSettings);
         document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
           const val = document.getElementById('ai-api-key-input').value.trim();
           const modVal = document.getElementById('ai-model-select').value;
@@ -5722,11 +5893,12 @@
         };
         document.getElementById('btn-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('cam-sync-channel')?.value));
         document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('dash-sync-channel')?.value));
-        document.getElementById('btn-dash-tv-play')?.addEventListener('click', playDashTvM3u8);
+        document.getElementById('btn-dash-tv-play')?.addEventListener('click', () => playDashTvM3u8(false));
+        document.getElementById('btn-dash-tv-clear')?.addEventListener('click', clearDashTvM3u8);
         document.getElementById('dash-tv-url')?.addEventListener('keydown', (event) => {
           if (event.key === 'Enter') {
             event.preventDefault();
-            playDashTvM3u8();
+            playDashTvM3u8(false);
           }
         });
         document.getElementById('btn-dash-watch-remote')?.addEventListener('click', watchRemotePcCamera);
@@ -5763,6 +5935,10 @@
         // Live AI Mode (3D Robot + Voice + Video + Text) Listeners
         document.getElementById('btn-open-live-mode')?.addEventListener('click', () => openLiveMode(false));
         document.getElementById('btn-dash-live-maya')?.addEventListener('click', () => openLiveMode(true));
+        const homeMayaCard = document.getElementById('home-maya-card');
+        homeMayaCard?.addEventListener('click', () => openLiveMode(true));
+        homeMayaCard?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLiveMode(true); } });
+        document.getElementById('modal-live-ai')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLiveMode(); });
         document.getElementById('btn-live-view-holo')?.addEventListener('click', () => setLiveViewMode('holo'));
         document.getElementById('btn-live-view-3d')?.addEventListener('click', () => setLiveViewMode('3d'));
         document.getElementById('btn-live-audio-mode')?.addEventListener('click', () => {
@@ -6202,7 +6378,8 @@
         renderLedger();
         renderFamPins();
         switchTab('dashboard');
-        setTimeout(() => openLiveMode(true), 900);
+        initSavedDashTvM3u8();
+        // Keep Home robot card visible on startup; tap card to unlock mobile audio & open Maya AI Live
       });
     })();
   </script>
