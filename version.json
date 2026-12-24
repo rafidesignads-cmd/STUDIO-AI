@@ -1,6 +1,6 @@
 {
-  "version": "4.8.3",
-  "build": 120,
-  "updatedAt": "2026-12-24T04:22:30-08:00",
-  "note": "Added cache-busting query for health-dashboard.js so the updated TMT report & scans load immediately on all devices, switched TMT scan previews to eager async load, and renamed the sidebar link to My Health."
+  "version": "4.9.0",
+  "build": 121,
+  "updatedAt": "2026-12-24T04:42:00-08:00",
+  "note": "Added Personal Assistant Voice Control (Malayalam & English) across all pages with floating mic button (Alt+V), natural language scheduling for events/tasks/notes/navigation/daily briefing, GPS reverse-geocoding (/api/reverse-geocode), saved places manager, and event + scheduling-origin location tagging with Google Maps links."
 }

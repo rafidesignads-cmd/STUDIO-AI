@@ -1608,7 +1608,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.8.3</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.9.0</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1683,7 +1683,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.8.3</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.9.0</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1716,7 +1716,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.8.3</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.9.0</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -1724,6 +1724,10 @@
                     <span class="home-live-pulse absolute -right-0.5 -top-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-slate-900"></span>
                   </span>
                   <span>Greet Maya</span>
+                </button>
+                <button id="btn-dash-voice-control" type="button" class="rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 bg-gradient-to-r from-cyan-600/30 to-purple-600/30 hover:from-cyan-500/40 hover:to-purple-500/40 border border-cyan-400/35 text-[11px] font-semibold text-white transition">
+                  <i data-lucide="audio-lines" class="w-3.5 h-3.5 text-cyan-300"></i>
+                  <span>Voice Control</span>
                 </button>
               </div>
             </div>
@@ -2386,24 +2390,44 @@
       <!-- TAB 4: REMINDERS & APPS -->
       <section id="tab-reminders" class="tab-panel hidden space-y-6">
         <div>
-          <h2 class="text-2xl font-bold tracking-tight">Reminders &amp; Connected Apps</h2>
-          <p class="text-sm text-slate-400 mt-0.5">വർക്ക്/പ്രോഗ്രാം റിമൈൻഡറുകൾ സെറ്റ് ചെയ്യുക; Calendar, Gmail, WhatsApp എന്നിവയിലേക്ക് വേഗത്തിൽ എത്തുക.</p>
+          <h2 class="text-2xl font-bold tracking-tight">Personal Schedule, Voice &amp; Reminders</h2>
+          <p class="text-sm text-slate-400 mt-0.5">വോയിസ് കൺട്രോൾ ഉപയോഗിച്ച് ടാസ്ക്കുകളും ഇവന്റുകളും ലൊക്കേഷനും ഉൾപ്പെടെ സെറ്റ് ചെയ്യാം.</p>
         </div>
 
-        <!-- Add Reminder Form -->
+        <!-- Personal Assistant Briefing + Current Location + Saved Places Hub -->
+        <div id="pa-reminders-hub" class="space-y-3"></div>
+
+        <!-- Add Reminder / Event Form with Voice & Location -->
         <div class="bg-studio-card border border-studio-border rounded-2xl p-4 md:p-5 space-y-3">
-          <h3 class="font-semibold text-sm flex items-center gap-2">
-            <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-400"></i>
-            New Work / Program Reminder
-          </h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-400"></i>
+              New Event / Task Reminder (ലൊക്കേഷനും വോയിസും)
+            </h3>
+            <button type="button" id="btn-rem-voice-fill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-400/35 text-cyan-200 text-xs font-semibold transition">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+              <span>Voice Fill</span>
+            </button>
+          </div>
           <form id="rem-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="rem-title" type="text" placeholder="Reminder title (e.g. Live News Intro)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <input id="rem-title" type="text" placeholder="Event / Reminder title (e.g. Doctor checkup)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
             <input id="rem-datetime" type="datetime-local" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
             <select id="rem-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
               <option value="Broadcast">Broadcast / Program</option>
               <option value="Work">Work / Edit</option>
+              <option value="Meeting">Meeting / Event</option>
+              <option value="Health">Health / Doctor</option>
               <option value="Personal">Personal</option>
             </select>
+            <select id="rem-priority" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+              <option value="HIGH">Priority: HIGH</option>
+              <option value="MEDIUM" selected>Priority: MEDIUM</option>
+              <option value="LOW">Priority: LOW</option>
+            </select>
+            <div class="sm:col-span-2 flex gap-2">
+              <input id="rem-location" type="text" placeholder="📍 Event location (e.g. Metro Hospital, Studio)" class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+              <button type="button" id="btn-rem-loc-gps" title="Use current GPS location" class="px-3 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-semibold shrink-0">📍 GPS</button>
+            </div>
             <select id="rem-repeat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
               <option value="none">ആവർത്തനമില്ല (ഒരു തവണ)</option>
               <option value="daily">ദിവസവും</option>
@@ -2412,9 +2436,14 @@
               <option value="monthly">മാസംതോറും</option>
             </select>
             <input id="rem-until" type="date" title="ആവർത്തനം അവസാനിക്കുന്ന തീയതി (വേണ്ടെങ്കിൽ ഒഴിവാക്കാം)" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <input id="rem-notes" type="text" placeholder="Notes / details (optional)" class="sm:col-span-2 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+            <label class="flex items-center gap-2 text-xs text-slate-300 px-1 cursor-pointer">
+              <input type="checkbox" id="rem-tag-origin" checked class="accent-emerald-500 rounded" />
+              <span id="rem-origin-preview" class="truncate">Tag scheduling location</span>
+            </label>
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
-              Add Reminder
+              Add Event / Reminder
             </button>
           </form>
         </div>
@@ -2438,18 +2467,27 @@
         <!-- Merged from Kunjappu: Active Projects / Priorities + Mini Calendar + Quick Notes -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="lg:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
-            <h3 class="font-semibold text-sm flex items-center gap-2">
-              <i data-lucide="folder-kanban" class="w-4 h-4 text-purple-400"></i>
-              Active Projects &amp; Priorities (പ്രധാന ജോലികൾ)
-            </h3>
-            <form id="proj-form" class="flex flex-col sm:flex-row gap-2">
-              <input id="proj-name" type="text" placeholder="Project / Task name..." required class="flex-1 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
-              <select id="proj-priority" class="bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="folder-kanban" class="w-4 h-4 text-purple-400"></i>
+                Active Projects &amp; Tasks (പ്രധാന ജോലികൾ)
+              </h3>
+              <button type="button" id="btn-proj-voice-fill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-purple-200 text-[11px] font-semibold">
+                <i data-lucide="mic" class="w-3 h-3"></i> Voice
+              </button>
+            </div>
+            <form id="proj-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="proj-name" type="text" placeholder="Project / Task name..." required class="sm:col-span-5 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              <div class="sm:col-span-4 flex gap-1.5">
+                <input id="proj-location" type="text" placeholder="📍 Location (optional)" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+                <button type="button" id="btn-proj-loc-gps" title="Use current GPS" class="px-2 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-[11px] shrink-0">📍</button>
+              </div>
+              <select id="proj-priority" class="sm:col-span-2 bg-studio-card2 border border-studio-border rounded-xl px-2 py-2 text-xs text-white">
                 <option value="HIGH">HIGH</option>
                 <option value="MEDIUM" selected>MEDIUM</option>
                 <option value="LOW">LOW</option>
               </select>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">+ Add</button>
+              <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium shrink-0">+</button>
             </form>
             <div id="proj-list" class="space-y-2"></div>
           </div>
@@ -2634,7 +2672,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.8.3</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.9.0</span>)</span>
               </div>
             </div>
 
@@ -3148,7 +3186,7 @@
             <div class="min-w-0">
               <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
                 MobileBox PC Control
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.8.3</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.9.0</span>
               </h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-0.5">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മൗസ്, കീബോർഡ്, സ്ക്രീൻ, മീഡിയ, ആപ്പുകൾ എന്നിവ കൺട്രോൾ ചെയ്യുക.</p>
             </div>
@@ -4258,32 +4296,54 @@
         const catColors = {
           Broadcast: 'bg-red-500/15 text-red-300 border-red-500/30',
           Work: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-          Personal: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          Meeting: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+          Health: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          Personal: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+        };
+        const prColors = {
+          HIGH: 'bg-red-500/20 text-red-300 border-red-500/40',
+          MEDIUM: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+          LOW: 'bg-slate-700/40 text-slate-300 border-slate-600/40'
         };
 
         list.innerHTML = filtered.map(r => {
           const dt = new Date(r.datetime);
           const isOverdue = !r.done && !isNaN(dt) && dt.getTime() < Date.now();
           const dtStr = isNaN(dt) ? r.datetime : dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const pr = r.priority || 'MEDIUM';
+          const locUrl = r.location ? ((window.PersonalAssistant && window.PersonalAssistant.mapUrlFor) ? window.PersonalAssistant.mapUrlFor(r.location, r.locationLat, r.locationLon) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.location)}`) : '';
           return `
-            <div class="bg-studio-card border ${isOverdue ? 'border-red-500/50' : 'border-studio-border'} rounded-2xl p-3.5 flex items-center gap-3">
-              <button class="rem-toggle w-6 h-6 rounded-lg border ${r.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 hover:border-blue-400'} flex items-center justify-center shrink-0 transition" data-id="${escapeHtml(r.id)}" aria-label="Toggle done">
+            <div class="bg-studio-card border ${isOverdue ? 'border-red-500/50' : (pr === 'HIGH' && !r.done ? 'border-amber-500/45' : 'border-studio-border')} rounded-2xl p-3.5 flex items-start gap-3">
+              <button class="rem-toggle mt-0.5 w-6 h-6 rounded-lg border ${r.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 hover:border-blue-400'} flex items-center justify-center shrink-0 transition" data-id="${escapeHtml(r.id)}" aria-label="Toggle done">
                 ${r.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
               </button>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-medium ${r.done ? 'line-through text-slate-500' : 'text-white'} truncate">${escapeHtml(r.title)}</div>
-                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                <div class="text-sm font-medium ${r.done ? 'line-through text-slate-500' : 'text-white'} break-words">${escapeHtml(r.title)}${r.voiceCreated ? ' <span class="text-[10px] text-cyan-400 font-normal" title="Added via Voice">🎤</span>' : ''}</div>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                   <span class="text-[11px] ${isOverdue ? 'text-red-400 font-semibold' : 'text-slate-400'}">${escapeHtml(dtStr)}${isOverdue ? ' • Due' : ''}</span>
                   <span class="text-[10px] px-2 py-0.5 rounded-full border ${catColors[r.category] || catColors.Work}">${escapeHtml(r.category)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold ${prColors[pr] || prColors.MEDIUM}">${escapeHtml(pr)}</span>
                   ${r.repeat && r.repeat !== 'none' ? `<span class="text-[10px] px-2 py-0.5 rounded-full border border-purple-500/30 bg-purple-500/15 text-purple-300">🔁 ${escapeHtml(repeatLabel(r))}</span>` : ''}
                 </div>
+                ${r.location || r.scheduledFrom ? `
+                  <div class="flex items-center gap-2 mt-1.5 flex-wrap text-[11px]">
+                    ${r.location ? `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 hover:underline">📍 ${escapeHtml(r.location)} <span class="text-[10px]">Map ↗</span></a>` : ''}
+                    ${r.scheduledFrom ? `<span class="text-slate-400">From: ${escapeHtml(r.scheduledFrom)}</span>` : ''}
+                  </div>` : ''}
+                ${r.notes ? `<div class="text-[11px] text-slate-300/90 mt-1">${escapeHtml(r.notes)}</div>` : ''}
               </div>
-              <button class="rem-delete p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition" data-id="${escapeHtml(r.id)}" aria-label="Delete">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button class="rem-speak p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition" data-id="${escapeHtml(r.id)}" aria-label="Speak reminder" title="Speak aloud">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <button class="rem-delete p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition" data-id="${escapeHtml(r.id)}" aria-label="Delete">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>`;
         }).join('');
         if (window.lucide) lucide.createIcons();
+        if (window.PersonalAssistant && typeof window.PersonalAssistant.renderHub === 'function') window.PersonalAssistant.renderHub();
       }
 
       function checkDueReminders() {
@@ -4295,9 +4355,9 @@
             const t = new Date(r.datetime).getTime();
             if (!isNaN(t) && t <= now) {
               changed = true;
-              showToast(`Reminder due: ${r.title}`, 'warn');
+              showToast(`Reminder due: ${r.title}${r.location ? ' @ ' + r.location : ''}`, 'warn');
               notifyReminder(r);
-              if (speakDue !== false) speakReminderAloud(r.title);
+              if (speakDue !== false) speakReminderAloud(r.location ? `${r.title} (${r.location})` : r.title);
               if (r.repeat && r.repeat !== 'none') {
                 const nx = nextRepeatIso(r);
                 if (nx) { r.datetime = nx; r.notified = false; } else { r.notified = true; r.done = true; }
@@ -6496,7 +6556,8 @@
       }
       function notifyReminder(r) {
         try {
-          if ('Notification' in window && Notification.permission === 'granted') new Notification('⏰ ' + r.title, { body: r.category || '' });
+          const body = [r.category || '', r.location ? `📍 ${r.location}` : ''].filter(Boolean).join(' • ');
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('⏰ ' + r.title, { body });
         } catch (_) {}
       }
       function ensureNotifyPermission() {
@@ -8330,20 +8391,24 @@
         if (!el) return;
         if (!projects.length) { el.innerHTML = `<div class="text-xs text-slate-500 py-2">No active projects yet.</div>`; return; }
         const pCol = { HIGH: 'text-red-300 bg-red-500/15 border-red-500/30', MEDIUM: 'text-amber-300 bg-amber-500/15 border-amber-500/30', LOW: 'text-sky-300 bg-sky-500/15 border-sky-500/30' };
-        el.innerHTML = projects.map(p => `
+        el.innerHTML = projects.map(p => {
+          const locUrl = p.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location)}` : '';
+          return `
           <div class="bg-studio-bg border border-studio-border/80 rounded-xl p-2.5 flex items-center gap-2.5">
             <input type="checkbox" class="proj-chk accent-purple-500" data-id="${escapeHtml(p.id)}" ${p.pct >= 100 ? 'checked' : ''} />
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-semibold truncate ${p.pct >= 100 ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(p.name)}</span>
                 <span class="text-[9px] px-1.5 py-0.5 rounded border ${pCol[p.pr] || pCol.MEDIUM}">${escapeHtml(p.pr)}</span>
+                ${p.location ? `<a href="${escapeHtml(locUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-300 hover:underline">📍 ${escapeHtml(p.location)}</a>` : ''}
               </div>
               <div class="h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-purple-500" style="width:${Math.min(100, Math.max(0, Number(p.pct)||0))}%"></div></div>
             </div>
             <input type="number" min="0" max="100" value="${Number(p.pct)||0}" class="proj-pct w-14 bg-studio-card2 border border-studio-border rounded-lg px-1.5 py-1 text-[11px] text-center text-white" data-id="${escapeHtml(p.id)}" />
             <button class="proj-del text-slate-500 hover:text-red-400 text-xs px-1" data-id="${escapeHtml(p.id)}">✕</button>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
+        if (window.PersonalAssistant && typeof window.PersonalAssistant.renderHub === 'function') window.PersonalAssistant.renderHub();
       }
 
       // Daily Tracker (Work / Practice / Gym)
@@ -8836,16 +8901,35 @@
           const title = document.getElementById('rem-title').value.trim();
           const datetime = document.getElementById('rem-datetime').value;
           const category = document.getElementById('rem-cat').value;
+          const priority = document.getElementById('rem-priority')?.value || 'MEDIUM';
+          const location = (document.getElementById('rem-location')?.value || '').trim();
+          const notes = (document.getElementById('rem-notes')?.value || '').trim();
+          const tagOrigin = document.getElementById('rem-tag-origin')?.checked !== false;
+          const activeLoc = tagOrigin && window.PersonalAssistant ? window.PersonalAssistant.getActiveLocation() : null;
           if (!title || !datetime) return;
           const repeat = document.getElementById('rem-repeat')?.value || 'none';
           const until = document.getElementById('rem-until')?.value || '';
-          const nr = { id: 'r_' + Date.now(), title, datetime, category, done: false, notified: false };
+          const nr = {
+            id: 'r_' + Date.now(),
+            title,
+            datetime,
+            category,
+            priority,
+            location,
+            notes,
+            scheduledFrom: activeLoc ? activeLoc.name : '',
+            fromLat: activeLoc && activeLoc.lat != null ? activeLoc.lat : null,
+            fromLon: activeLoc && activeLoc.lon != null ? activeLoc.lon : null,
+            done: false,
+            notified: false
+          };
           if (repeat !== 'none') { nr.repeat = repeat; if (until) nr.until = until; }
           reminders.push(nr);
           ensureNotifyPermission();
           document.getElementById('rem-title').value = '';
+          if (document.getElementById('rem-notes')) document.getElementById('rem-notes').value = '';
           saveReminders();
-          showToast('Reminder added', 'ok');
+          showToast(`Scheduled: ${title}${location ? ' @ ' + location : ''}`, 'ok');
         });
         document.querySelectorAll('.rem-filter').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -8859,8 +8943,12 @@
         });
         document.getElementById('rem-list')?.addEventListener('click', (e) => {
           const tog = e.target.closest('.rem-toggle');
+          const spk = e.target.closest('.rem-speak');
           const del = e.target.closest('.rem-delete');
-          if (tog) {
+          if (spk) {
+            const item = reminders.find(r => r.id === spk.dataset.id);
+            if (item) speakReminderAloud(item.location ? `${item.title}. Location: ${item.location}` : item.title);
+          } else if (tog) {
             const item = reminders.find(r => r.id === tog.dataset.id);
             if (item) {
               if (!item.done && item.repeat && item.repeat !== 'none') {
@@ -10100,9 +10188,19 @@
           e.preventDefault();
           const name = document.getElementById('proj-name').value.trim();
           const pr = document.getElementById('proj-priority').value;
+          const location = (document.getElementById('proj-location')?.value || '').trim();
+          const activeLoc = window.PersonalAssistant ? window.PersonalAssistant.getActiveLocation() : null;
           if (!name) return;
-          projects.unshift({ id: 'p_' + Date.now(), name, pr, pct: 0 });
+          projects.unshift({
+            id: 'p_' + Date.now(),
+            name,
+            pr,
+            pct: 0,
+            location,
+            scheduledFrom: activeLoc ? activeLoc.name : ''
+          });
           document.getElementById('proj-name').value = '';
+          if (document.getElementById('proj-location')) document.getElementById('proj-location').value = '';
           saveProjects();
         });
         document.getElementById('proj-list')?.addEventListener('change', (e) => {
@@ -10415,7 +10513,33 @@
         renderTracker();
         renderMiniCalendar();
         renderLedger();
-        renderFamPins();
+        // Expose safe bridge for Personal Assistant voice control & location module
+        window.StudioAssistantBridge = {
+          getReminders: () => reminders,
+          getProjects: () => projects,
+          addReminder: (r) => { reminders.push(r); saveReminders(); },
+          removeReminderById: (id) => { reminders = reminders.filter(x => x.id !== id); saveReminders(); },
+          completeReminderById: (id) => {
+            const it = reminders.find(x => x.id === id);
+            if (it) { it.done = true; saveReminders(); }
+          },
+          addProject: (p) => { projects.unshift(p); saveProjects(); },
+          removeProjectById: (id) => { projects = projects.filter(x => x.id !== id); saveProjects(); },
+          appendQuickNote: (text) => {
+            const cur = storage.get('studio_ai_quick_notes', '') || '';
+            const nv = (cur ? cur + '\n' : '') + '• ' + text;
+            storage.set('studio_ai_quick_notes', nv);
+            const box = document.getElementById('quick-notes-box');
+            if (box) box.value = nv;
+          },
+          switchTab,
+          showToast,
+          speakText,
+          speakReminderAloud,
+          ensureNotifyPermission
+        };
+
+        renderReminders();
         switchTab('dashboard');
         initSavedDashTvM3u8();
 
@@ -10748,6 +10872,7 @@
 
   <script type="module" src="/google-drive.js"></script>
   <script defer src="./mobilebox.js"></script>
-  <script defer src="./health-dashboard.js?v=4.8.3"></script>
+  <script defer src="./health-dashboard.js?v=4.9.0"></script>
+  <script defer src="./personal-assistant.js?v=4.9.0"></script>
 </body>
 </html>

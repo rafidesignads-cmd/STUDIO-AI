@@ -326,6 +326,64 @@ app.get('/health-dashboard.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'health-dashboard.js'));
 });
 
+app.get('/personal-assistant.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'personal-assistant.js'));
+});
+
+// Reverse geocode proxy (GPS coords -> readable place name) for location-tagged scheduling
+const geoCache = new Map();
+app.get('/api/reverse-geocode', async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return res.status(400).json({ error: 'Invalid coordinates' });
+  }
+  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  const cached = geoCache.get(key);
+  if (cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+    return res.json(cached.data);
+  }
+  const fallback = {
+    label: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+    city: '',
+    area: '',
+    fullAddress: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+    lat,
+    lon
+  };
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=16&addressdetails=1`;
+    const r = await fetch(url, {
+      headers: {
+        'User-Agent': 'StudioAIHubPersonalAssistant/1.0',
+        'Accept-Language': 'en'
+      },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!r.ok) return res.json(fallback);
+    const data = await r.json();
+    const addr = data && data.address ? data.address : {};
+    const area = addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.locality || addr.hamlet || '';
+    const city = addr.city || addr.town || addr.county || addr.state_district || addr.state || '';
+    const label = [area, city && city !== area ? city : ''].filter(Boolean).join(', ') || (data.name || fallback.label);
+    const out = {
+      label,
+      city,
+      area,
+      fullAddress: data.display_name || label,
+      lat,
+      lon
+    };
+    if (geoCache.size > 200) geoCache.clear();
+    geoCache.set(key, { ts: Date.now(), data: out });
+    return res.json(out);
+  } catch {
+    return res.json(fallback);
+  }
+});
+
 // Serve static assets (including uploaded medical report scans in /public/assets)
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), {
   maxAge: '7d',
@@ -461,7 +519,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|health-dashboard\.js$|assets\/|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|health-dashboard\.js$|personal-assistant\.js$|assets\/|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
