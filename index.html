@@ -224,6 +224,77 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.38); }
       50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
     }
+    /* --- Hero Google News Malayalam Breaking Ticker (Clean Plain Text, No Box) --- */
+    @keyframes dashGnewsFadeIn {
+      0%   { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    #dash-gnews-ticker {
+      margin-top: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      max-width: 520px;
+    }
+    #dash-gnews-dot {
+      flex-shrink: 0;
+      width: 6px;
+      height: 6px;
+      margin-top: 6px;
+      border-radius: 9999px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    }
+    #dash-gnews-link {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: inline;
+      text-decoration: none;
+      color: rgba(241, 245, 249, 0.92);
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #dash-gnews-link:hover {
+      color: #fde047;
+      text-decoration: underline;
+    }
+    #dash-gnews-link.is-switching {
+      animation: dashGnewsFadeIn 0.35s ease-out;
+    }
+    #dash-gnews-source {
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-left: 5px;
+      white-space: nowrap;
+    }
+    #dash-gnews-refresh {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(148, 163, 184, 0.85);
+      background: transparent;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #dash-gnews-refresh:hover {
+      color: #fde047;
+    }
     .health-dashboard .health-metric-card {
       min-height: 150px;
       background: linear-gradient(145deg, rgba(38, 43, 50, 0.96), rgba(26, 31, 37, 0.98));
@@ -1206,10 +1277,59 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 16px 12px;
+      padding: 0;
       background: transparent;
       border: 0;
       overflow: hidden;
+    }
+
+    .dash-news-slide-link {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px 26px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: filter 0.16s ease;
+    }
+
+    .dash-news-slide-link:hover,
+    .dash-news-slide-link:active {
+      filter: brightness(1.08);
+    }
+
+    .dash-news-slide-link:hover .dash-news-slide-meta {
+      color: #ffe600;
+      border-color: rgba(255, 230, 0, 0.7);
+    }
+
+    .dash-news-slide-meta {
+      position: absolute;
+      right: 10px;
+      bottom: 7px;
+      z-index: 5;
+      font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 230, 0, 0.38);
+      border-radius: 999px;
+      padding: 2px 8px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      max-width: 72%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.16s ease, border-color 0.16s ease;
     }
 
     .dash-news-slide-text {
@@ -1384,7 +1504,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.6</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.2</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1454,7 +1574,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1">v4.6</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.2</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1479,11 +1599,18 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></span> Studio is ready
               </div>
               <h2 class="text-2xl md:text-3xl font-bold tracking-tight mt-1.5">Good evening, Rafi</h2>
-              <p class="text-xs md:text-sm text-slate-300/80 mt-1.5 max-w-md">Everything you need, organized into one private command center.</p>
+              <div id="dash-gnews-ticker" aria-live="polite" title="Google News മലയാളം പ്രധാന വാർത്തകൾ">
+                <span id="dash-gnews-dot" class="animate-pulse" aria-hidden="true"></span>
+                <span class="min-w-0 flex-1">
+                  <a id="dash-gnews-link" href="https://news.google.com/?hl=ml&amp;gl=IN&amp;ceid=IN:ml" target="_blank" rel="noopener noreferrer">പ്രധാന വാർത്തകൾ ലോഡ് ചെയ്യുന്നു...</a><span id="dash-gnews-source"></span>
+                </span>
+                <button type="button" id="dash-gnews-refresh" title="വാർത്തകൾ പുതുക്കുക" aria-label="വാർത്തകൾ പുതുക്കുക">↻</button>
+              </div>
               <div class="flex items-center gap-2 flex-wrap mt-3">
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora v4.6
+                <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.2</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -1808,14 +1935,14 @@
                   <div class="text-[10px] text-slate-400">Status: <span id="dash-sync-state" class="font-semibold text-slate-300">Not connected</span></div>
                 </div>
                 <div class="space-y-2">
-                  <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">Smart Live / News URL</label>
+                  <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">Breaking News / Live URL</label>
                   <div class="flex gap-1.5">
-                    <input id="dash-tv-url" type="url" placeholder="M3U8, YouTube, or News website URL" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
-                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0" title="Save &amp; load M3U8, YouTube, or News link">Save</button>
-                    <button id="btn-dash-tv-clear" class="px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold shrink-0" title="Clear saved link">✕</button>
+                    <input id="dash-tv-url" type="url" placeholder="Default: Google News ML (or YouTube / .m3u8)" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
+                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0" title="Save custom Breaking News, YouTube, or .m3u8 link">Save</button>
+                    <button id="btn-dash-tv-clear" class="px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold shrink-0" title="Reset to default Google News Malayalam breaking news">✕</button>
                   </div>
-                  <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-slate-300">ലിങ്ക് നൽകിയിട്ടില്ല</span></div>
-                  <div class="text-[10px] text-slate-500">Auto-detects .m3u8 live TV, YouTube embeds, and website news (Malayalam AI bullets).</div>
+                  <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-emerald-400">Default Breaking News</span></div>
+                  <div class="text-[10px] text-slate-500">Default shows breaking news links. Add YouTube or .m3u8 only to play video.</div>
                 </div>
                 <div class="space-y-2 flex-1 min-h-0">
                   <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Recent Room Alerts</div>
@@ -2279,7 +2406,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version v4.6)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.2</span>)</span>
               </div>
             </div>
 
@@ -4131,12 +4258,19 @@
         } else {
           v.srcObject = null;
           v.classList.add('hidden');
-          if (ph) ph.classList.remove('hidden');
+          if (isDashInDefaultBreakingMode()) {
+            applyDefaultBreakingNewsToBox(window.__dashGnewsItems || []);
+          } else if (ph) {
+            ph.classList.remove('hidden');
+          }
         }
       }
 
+      const DEFAULT_BREAKING_NEWS_URL = 'https://news.google.com/rss?hl=ml&gl=IN&ceid=IN:ml';
+      const DEFAULT_BREAKING_NEWS_FALLBACK_LINK = 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml';
       const SMART_NEWS_CACHE_KEY = 'studio_ai_news_cache';
       let currentDashNewsBullets = [];
+      let currentDashNewsSourceUrl = DEFAULT_BREAKING_NEWS_URL;
       let dashNewsTickerTimer = null;
       let dashNewsTickerResetTimer = null;
       let dashNewsTickerIndex = 0;
@@ -4146,6 +4280,71 @@
       const DASH_NEWS_SLIDE_HEIGHT = 190;
 
       let dashNewsTickerItems = [];
+
+      function normalizeDashNewsItem(item, fallbackLink = '', fallbackSource = '') {
+        if (item && typeof item === 'object') {
+          const title = String(item.title || item.text || '').replace(/^[-*•\d.)\s]+/, '').trim();
+          const rawLink = String(item.link || fallbackLink || '').trim();
+          const link = /^https?:\/\//i.test(rawLink) ? rawLink : (/^https?:\/\//i.test(fallbackLink) ? fallbackLink : '');
+          const source = String(item.source || fallbackSource || '').trim();
+          return title ? { title, link, source } : null;
+        }
+        const title = String(item || '').replace(/^[-*•\d.)\s]+/, '').trim();
+        if (!title) return null;
+        const link = /^https?:\/\//i.test(fallbackLink) ? fallbackLink : '';
+        return { title, link, source: fallbackSource || '' };
+      }
+
+      function pickBreakingNewsItems(items, max = 10) {
+        const list = (Array.isArray(items) ? items : [])
+          .map(it => normalizeDashNewsItem(it, DEFAULT_BREAKING_NEWS_FALLBACK_LINK, ''))
+          .filter(Boolean);
+        if (!list.length) return [];
+        const breakingRe = /(ബ്രേക്കിംഗ്|അടിയന്തര|പ്രധാന|വൻ|തീരുമാനം|മുന്നറിയിപ്പ്|പ്രഖ്യാപിച്ചു|വിധി|അപകടം|മരണം|തിരഞ്ഞെടുപ്പ്|ബജറ്റ്|പോലീസ്|പൊലീസ്|സർക്കാർ|അറസ്റ്റ്|ലോക്ക്|നിരോധനം|ഹർത്താൽ|സമരം|മഴ|പ്രളയം|സ്വർണം|വില|പിടിയിൽ|രാജി|breaking|urgent|alert|live|latest|major|announced|verdict|accident|death|election|budget|police|govt|arrest|warning|strike)/i;
+        const prioritized = list.filter(it => breakingRe.test(it.title));
+        const seen = new Set();
+        const combined = [];
+        for (const it of [...prioritized, ...list]) {
+          const k = it.title.toLowerCase();
+          if (seen.has(k)) continue;
+          seen.add(k);
+          combined.push(it);
+          if (combined.length >= max) break;
+        }
+        return combined;
+      }
+
+      function isDashInDefaultBreakingMode() {
+        const v = document.getElementById('dash-preview-video');
+        if (v && v.srcObject) return false;
+        const saved = String(storage.get('studio_ai_tv_m3u8', '') || '').trim();
+        if (!saved) return true;
+        return saved === DEFAULT_BREAKING_NEWS_URL;
+      }
+
+      function applyDefaultBreakingNewsToBox(rawItems, timeLabel = '') {
+        if (!isDashInDefaultBreakingMode()) return;
+        const status = document.getElementById('dash-tv-status');
+        const breaking = pickBreakingNewsItems(rawItems, 10);
+        if (breaking.length) {
+          currentDashNewsSourceUrl = DEFAULT_BREAKING_NEWS_URL;
+          const lbl = timeLabel || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          renderDashNewsBullets('Breaking News • Google News ML', breaking, `Tap headline to open • ${lbl}`, DEFAULT_BREAKING_NEWS_FALLBACK_LINK);
+          if (status) {
+            status.textContent = 'Default Breaking News ✓ Live';
+            status.className = 'font-semibold text-emerald-400';
+          }
+          setStreamPill('BREAKING NEWS', 'live');
+        } else {
+          renderDashNewsBullets('Breaking News • Google News ML', [{ title: 'പ്രധാന ബ്രേക്കിംഗ് വാർത്തകൾ ലോഡ് ചെയ്യുന്നു...', link: DEFAULT_BREAKING_NEWS_FALLBACK_LINK, source: 'Google News' }], 'Connecting to Google News ML...', DEFAULT_BREAKING_NEWS_FALLBACK_LINK);
+          if (status) {
+            status.textContent = 'Default Breaking News loading...';
+            status.className = 'font-semibold text-amber-300';
+          }
+          setStreamPill('LOADING NEWS', 'wait');
+        }
+      }
+      window.__applyDefaultBreakingNews = applyDefaultBreakingNewsToBox;
 
       function stopDashNewsTicker() {
         if (dashNewsTickerTimer) {
@@ -4201,16 +4400,31 @@
         return lines;
       }
 
-      function renderActiveBroadcastSlide(text, slideIdx) {
+      function renderActiveBroadcastSlide(rawItem, slideIdx) {
         const list = document.getElementById('dash-news-list');
         if (!list) return;
         list.innerHTML = '';
+        const item = normalizeDashNewsItem(rawItem, currentDashNewsSourceUrl === DEFAULT_BREAKING_NEWS_URL ? DEFAULT_BREAKING_NEWS_FALLBACK_LINK : currentDashNewsSourceUrl, '');
+        if (!item) return;
+
         const li = document.createElement('li');
         li.className = 'dash-news-slide';
+
+        const hasLink = /^https?:\/\//i.test(item.link || '');
+        const container = document.createElement(hasLink ? 'a' : 'div');
+        container.className = 'dash-news-slide-link';
+        if (hasLink) {
+          container.href = item.link;
+          container.target = '_blank';
+          container.rel = 'noopener noreferrer';
+          container.setAttribute('aria-label', `${item.title} — Open link`);
+          container.title = `${item.title}${item.source ? ' (' + item.source + ')' : ''} — Open article`;
+        }
+
         const p = document.createElement('p');
         p.className = 'dash-news-slide-text is-entering';
 
-        const lines = splitHeadlineIntoBroadcastLines(text);
+        const lines = splitHeadlineIntoBroadcastLines(item.title);
         const evenPattern = slideIdx % 2 === 0;
         lines.forEach((ln, i) => {
           const sp = document.createElement('span');
@@ -4220,7 +4434,16 @@
           p.appendChild(sp);
         });
 
-        li.appendChild(p);
+        container.appendChild(p);
+
+        if (hasLink) {
+          const metaBadge = document.createElement('span');
+          metaBadge.className = 'dash-news-slide-meta';
+          metaBadge.textContent = `${item.source || 'Read News'} ↗`;
+          container.appendChild(metaBadge);
+        }
+
+        li.appendChild(container);
         list.appendChild(li);
       }
 
@@ -4338,31 +4561,29 @@
         storage.remove('studio_ai_tv_m3u8');
         storage.remove(SMART_NEWS_CACHE_KEY);
         currentDashNewsBullets = [];
+        currentDashNewsSourceUrl = DEFAULT_BREAKING_NEWS_URL;
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
         const input = document.getElementById('dash-tv-url');
         if (input) input.value = '';
         stopDashTv(false);
-        const list = document.getElementById('dash-news-list');
-        if (list) list.innerHTML = '';
-        const status = document.getElementById('dash-tv-status');
-        if (status) {
-          status.textContent = 'നീക്കം ചെയ്തു';
-          status.className = 'font-semibold text-slate-300';
+        applyDefaultBreakingNewsToBox(window.__dashGnewsItems || []);
+        if (typeof window.__refreshDashGoogleNews === 'function' && !(window.__dashGnewsItems || []).length) {
+          window.__refreshDashGoogleNews(true);
         }
-        setStreamPill('STREAM OFF', 'idle');
-        showToast('Saved link cleared', 'info');
+        showToast('Default breaking news restored', 'info');
       }
 
-      function renderDashNewsBullets(sourceLabel, bullets, metaText) {
+      function renderDashNewsBullets(sourceLabel, bullets, metaText, fallbackLink = '') {
         const srcEl = document.getElementById('dash-news-source');
         const metaEl = document.getElementById('dash-news-meta');
-        if (srcEl) srcEl.textContent = sourceLabel || 'Website Summary';
+        if (srcEl) srcEl.textContent = sourceLabel || 'Breaking News';
         if (metaEl) metaEl.textContent = metaText || '';
 
-        const cleaned = bullets
-          .map(b => String(b || '').replace(/^[-*•\d.)\s]+/, '').trim())
+        const effectiveFallback = fallbackLink || (currentDashNewsSourceUrl === DEFAULT_BREAKING_NEWS_URL ? DEFAULT_BREAKING_NEWS_FALLBACK_LINK : currentDashNewsSourceUrl);
+        const cleaned = (Array.isArray(bullets) ? bullets : [])
+          .map(b => normalizeDashNewsItem(b, effectiveFallback, ''))
           .filter(Boolean);
-        currentDashNewsBullets = cleaned;
+        currentDashNewsBullets = cleaned.map(it => it.title);
         dashNewsTickerItems = cleaned;
 
         setDashPreviewMode('news');
@@ -4370,122 +4591,329 @@
         startDashNewsTicker(cleaned.length);
       }
 
-      function stripHtmlClientSide(rawHtml) {
+      function stripHtmlClientSide(rawHtml, baseUrl = '') {
+        const raw = String(rawHtml || '');
         const parser = new DOMParser();
-        const doc = parser.parseFromString(String(rawHtml || ''), 'text/html');
-        doc.querySelectorAll('script,style,noscript,svg,iframe,nav,footer,header,aside').forEach(el => el.remove());
-        const title = (doc.title || '').trim();
         const headlines = [];
+        const items = [];
         const seen = new Set();
-        const addH = (t) => {
-          const c = String(t || '').replace(/\s+/g, ' ').trim();
-          if (c.length < 18 || c.length > 220) return;
+        const resolveUrl = (href) => {
+          const h = String(href || '').trim();
+          if (!h) return '';
+          if (/^https?:\/\//i.test(h)) return h;
+          if (baseUrl) {
+            try { return new URL(h, baseUrl).href; } catch (_) {}
+          }
+          return '';
+        };
+        const addH = (t, link = '', source = '') => {
+          const c = String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (c.length < 16 || c.length > 240) return;
           const k = c.toLowerCase();
           if (seen.has(k)) return;
           seen.add(k);
           headlines.push(c);
+          items.push({ title: c, link: resolveUrl(link), source: String(source || '').trim() });
         };
-        doc.querySelectorAll('h1,h2,h3').forEach(el => { if (headlines.length < 14) addH(el.textContent); });
+
+        // Handle RSS / Atom XML feeds cleanly in the browser (preserves article links!)
+        if (/<rss[\s>]|<feed[\s>]|<channel[\s>]/i.test(raw)) {
+          try {
+            const xdoc = parser.parseFromString(raw, 'text/xml');
+            const chTitle = (xdoc.querySelector('channel > title, feed > title')?.textContent || '').trim();
+            xdoc.querySelectorAll('item, entry').forEach(node => {
+              if (headlines.length >= 16) return;
+              const t = node.querySelector('title')?.textContent || '';
+              const src = node.querySelector('source')?.textContent || chTitle;
+              const lEl = node.querySelector('link');
+              const l = (lEl?.getAttribute('href') || lEl?.textContent || '').trim();
+              addH(t, l, src);
+            });
+            if (headlines.length) {
+              return { title: chTitle, headlines, items, text: headlines.join('. ') };
+            }
+          } catch (_) {}
+        }
+
+        const doc = parser.parseFromString(raw, 'text/html');
+        doc.querySelectorAll('script,style,noscript,svg,iframe,nav,footer,header,aside').forEach(el => el.remove());
+        const title = (doc.title || '').trim();
+        doc.querySelectorAll('h1,h2,h3,a[class*="title"],a[class*="head"]').forEach(el => {
+          if (headlines.length >= 16) return;
+          const anchor = el.tagName === 'A' ? el : (el.querySelector('a[href]') || el.closest('a[href]'));
+          const href = anchor ? anchor.getAttribute('href') : '';
+          addH(el.textContent, href, '');
+        });
         const text = (doc.body?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 12000);
-        return { title, headlines, text };
+        return { title, headlines, items, text };
+      }
+
+      async function fetchWithTimeoutClient(url, ms = 7500) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
+      function parseReadableJinaText(rawText, fallbackTitle = '', baseUrl = '') {
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let title = fallbackTitle;
+        const headlines = [];
+        const items = [];
+        const seen = new Set();
+        for (const l of lines) {
+          if (/^Title:\s*/i.test(l)) { title = l.replace(/^Title:\s*/i, '').trim(); continue; }
+          if (/^(URL Source|Markdown Content|Published Time|Image):/i.test(l)) continue;
+          let extractedLink = '';
+          const mdLink = l.match(/\[([^\]]{14,200})\]\((https?:\/\/[^)\s]+)\)/);
+          if (mdLink) extractedLink = mdLink[2];
+          const clean = l
+            .replace(/^#+\s*/, '')
+            .replace(/^[-*•]\s*/, '')
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/[*_`]+/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (clean.length >= 22 && clean.length <= 210 && !/^(menu|home|sign in|login|subscribe|privacy|cookie|advertisement)/i.test(clean)) {
+            const k = clean.toLowerCase();
+            if (!seen.has(k)) {
+              seen.add(k);
+              headlines.push(clean);
+              items.push({ title: clean, link: extractedLink || baseUrl, source: '' });
+            }
+          }
+          if (headlines.length >= 16) break;
+        }
+        return {
+          title,
+          headlines,
+          items,
+          text: lines.join(' ').replace(/\s+/g, ' ').trim().slice(0, 12000)
+        };
       }
 
       async function fetchNewsPageText(url) {
-        // 1. Primary: local Express proxy (reliable, no CORS limits)
-        try {
-          const r = await fetch(`/api/fetch-page?url=${encodeURIComponent(url)}`);
-          if (r.ok) {
+        const encoded = encodeURIComponent(url);
+        const attempts = [
+          // 1. Local Express proxy (works in AI Studio / Node server)
+          async () => {
+            const r = await fetchWithTimeoutClient(`/api/fetch-page?url=${encoded}`, 7000);
+            if (!r.ok) throw new Error('local proxy unavailable');
+            const ctype = (r.headers.get('content-type') || '').toLowerCase();
+            if (!ctype.includes('json')) throw new Error('static host');
             const data = await r.json();
-            if (data && data.ok && (data.text || (data.headlines && data.headlines.length))) {
-              return data;
+            if (data && data.ok && (data.text || (data.headlines && data.headlines.length))) return data;
+            throw new Error('empty local response');
+          },
+          // 2. RSS-to-JSON (instant on GitHub Pages for RSS/XML news feeds, preserves article links!)
+          async () => {
+            if (!/(rss|feed|xml|atom)/i.test(url)) throw new Error('not rss');
+            const r = await fetchWithTimeoutClient(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`, 7500);
+            if (!r.ok) throw new Error('rss2json error');
+            const data = await r.json();
+            if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+              const items = data.items
+                .map(it => {
+                  let t = String(it.title || '').replace(/\s+/g, ' ').trim();
+                  let src = String(data.feed?.title || '').trim();
+                  const dashIdx = t.lastIndexOf(' - ');
+                  if (dashIdx > 12 && !it.author) { src = t.slice(dashIdx + 3).trim(); t = t.slice(0, dashIdx).trim(); }
+                  return t.length > 10 ? { title: t, link: it.link || url, source: src } : null;
+                })
+                .filter(Boolean)
+                .slice(0, 16);
+              if (items.length) return { title: data.feed?.title || '', headlines: items.map(x => x.title), items, text: items.map(x => x.title).join('. ') };
             }
+            throw new Error('rss2json empty');
+          },
+          // 3. Jina Reader (works on GitHub Pages for JS-heavy & Cloudflare-protected news websites!)
+          async () => {
+            const jinaTarget = `https://r.jina.ai/${url}`;
+            const r = await fetchWithTimeoutClient(jinaTarget, 9000);
+            if (!r.ok) throw new Error('jina error');
+            const txt = await r.text();
+            const parsed = parseReadableJinaText(txt, '', url);
+            if (parsed.headlines.length || parsed.text.length > 200) return parsed;
+            throw new Error('jina empty');
+          },
+          // 4. AllOrigins CORS proxy
+          async () => {
+            const r = await fetchWithTimeoutClient(`https://api.allorigins.win/get?url=${encoded}`, 8000);
+            if (!r.ok) throw new Error('allorigins error');
+            const data = await r.json();
+            if (!data || !data.contents) throw new Error('allorigins empty');
+            const parsed = stripHtmlClientSide(data.contents, url);
+            if (parsed.headlines.length || parsed.text.length > 120) return parsed;
+            throw new Error('allorigins insufficient');
+          },
+          // 5. CodeTabs CORS proxy
+          async () => {
+            const r = await fetchWithTimeoutClient(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 8500);
+            if (!r.ok) throw new Error('codetabs error');
+            const html = await r.text();
+            const parsed = stripHtmlClientSide(html, url);
+            if (parsed.headlines.length || parsed.text.length > 120) return parsed;
+            throw new Error('codetabs insufficient');
+          },
+          // 6. CorsProxy.io fallback
+          async () => {
+            const r = await fetchWithTimeoutClient(`https://corsproxy.io/?url=${encoded}`, 8000);
+            if (!r.ok) throw new Error('corsproxy error');
+            const html = await r.text();
+            const parsed = stripHtmlClientSide(html, url);
+            if (parsed.headlines.length || parsed.text.length > 120) return parsed;
+            throw new Error('corsproxy insufficient');
           }
-        } catch (_) {}
+        ];
 
-        // 2. Fallback: CORS-safe AllOrigins proxy
-        const aoUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-        const aoRes = await fetch(aoUrl);
-        if (!aoRes.ok) throw new Error('Proxy unavailable');
-        const aoData = await aoRes.json();
-        if (!aoData || !aoData.contents) throw new Error('Empty webpage response');
-        return stripHtmlClientSide(aoData.contents);
+        let lastErr = new Error('All fetch methods failed');
+        for (const fn of attempts) {
+          try {
+            const out = await fn();
+            if (out && ((out.headlines && out.headlines.length) || (out.text && out.text.length > 80))) {
+              return out;
+            }
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr;
       }
 
       async function loadDashWebsiteNews(url, silent = false, forceRefresh = false) {
         const status = document.getElementById('dash-tv-status');
+        currentDashNewsSourceUrl = url;
         let domain = 'Website';
         try { domain = new URL(url).hostname.replace(/^www\./i, ''); } catch (_) {}
 
+        // If user entered the default Google News ML link, share the live Google News feed directly
+        if (url === DEFAULT_BREAKING_NEWS_URL) {
+          if (!forceRefresh && Array.isArray(window.__dashGnewsItems) && window.__dashGnewsItems.length) {
+            applyDefaultBreakingNewsToBox(window.__dashGnewsItems);
+            return;
+          }
+          if (typeof window.__refreshDashGoogleNews === 'function') {
+            applyDefaultBreakingNewsToBox([]);
+            await window.__refreshDashGoogleNews(true);
+            return;
+          }
+        }
+
         const cached = storage.get(SMART_NEWS_CACHE_KEY, null);
         if (!forceRefresh && cached && cached.url === url && Array.isArray(cached.bullets) && cached.bullets.length) {
-          renderDashNewsBullets(domain, cached.bullets, `Cached • ${cached.timeLabel || ''}`);
+          renderDashNewsBullets(domain, cached.bullets, `Tap headline to open • Cached ${cached.timeLabel || ''}`, url);
           if (status) {
-            status.textContent = 'സേവ് ചെയ്ത വാർത്ത ✓';
+            status.textContent = 'Breaking News ✓ Cached';
             status.className = 'font-semibold text-emerald-400';
           }
-          setStreamPill('NEWS READY', 'live');
+          setStreamPill('BREAKING NEWS', 'live');
           if (silent) return;
         }
 
-        renderDashNewsBullets(domain, ['വാർത്തകൾ ശേഖരിക്കുന്നു...'], 'Fetching webpage & summarizing...');
+        renderDashNewsBullets(domain, [{ title: 'വാർത്തകൾ ശേഖരിക്കുന്നു...', link: url, source: domain }], 'Fetching breaking news links...', url);
         if (status) {
           status.textContent = 'വാർത്തകൾ ലോഡ് ചെയ്യുന്നു...';
           status.className = 'font-semibold text-amber-300';
         }
         setStreamPill('LOADING NEWS', 'wait');
 
+        let bullets = [];
+        let metaNote = '';
+        const apiKey = getGeminiKey();
+        const isMlRss = /(news\.google\.com|malayalam|manorama|mathrubhumi|asianet|mediaone|twentyfour|reporter|kairali)/i.test(url);
+
         try {
           const page = await fetchNewsPageText(url);
-          const sourceSnippet = [
-            page.title ? `Page Title: ${page.title}` : '',
-            page.headlines && page.headlines.length ? `Headlines:\n${page.headlines.slice(0, 14).join('\n')}` : '',
-            page.text ? `Page Text:\n${String(page.text).slice(0, 7500)}` : ''
-          ].filter(Boolean).join('\n\n');
+          const rawItems = Array.isArray(page.items) && page.items.length
+            ? page.items
+            : (page.headlines || []).map(h => ({ title: h, link: url, source: domain }));
+          const breakingRaw = pickBreakingNewsItems(rawItems, 10);
 
-          let bullets = [];
-          let metaNote = '';
-          const apiKey = getGeminiKey();
-          if (apiKey && sourceSnippet) {
-            try {
-              const model = getGeminiModel();
-              const prompt = `Extract and summarize the top 5 to 7 latest news headlines from this webpage into short, clear Malayalam bullet points. Reply ONLY with one short Malayalam bullet per line starting with "• ". Do not add intro text or English headings.\n\n${sourceSnippet}`;
-              const out = await callGeminiWithFallback(apiKey, model, [{ text: prompt }], 'You are Maya, a Malayalam news editor. Output concise factual Malayalam bullet headlines only.', false, { temperature: 0.25, maxOutputTokens: 512 });
-              bullets = String(out.text || '')
-                .split(/\r?\n/)
-                .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
-                .filter(l => l.length > 6)
-                .slice(0, 8);
-              metaNote = `Malayalam AI Summary • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-            } catch (_) {
-              metaNote = 'Headlines only (Gemini unavailable)';
+          // For Malayalam RSS/news feeds that already carry clean Malayalam headlines & article links, keep original links intact!
+          const hasMalayalamItems = breakingRaw.some(it => /[\u0D00-\u0D7F]/.test(it.title));
+          if (hasMalayalamItems && breakingRaw.length) {
+            bullets = breakingRaw.slice(0, 10);
+            metaNote = `Tap headline to open • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+          } else if (apiKey) {
+            const sourceSnippet = [
+              page.title ? `Page Title: ${page.title}` : '',
+              breakingRaw.length ? `Headlines:\n${breakingRaw.slice(0, 10).map((it, idx) => `${idx + 1}. ${it.title}`).join('\n')}` : '',
+              !breakingRaw.length && page.text ? `Page Text:\n${String(page.text).slice(0, 7500)}` : ''
+            ].filter(Boolean).join('\n\n');
+
+            if (sourceSnippet) {
+              try {
+                const model = getGeminiModel();
+                const prompt = `Pick and summarize the top 6 to 8 most important breaking news headlines into short, clear Malayalam bullet points (keep the same order as the numbered list if provided). Reply ONLY with one short Malayalam bullet per line starting with "• ". Do not add intro text or English headings.\n\n${sourceSnippet}`;
+                const out = await callGeminiWithFallback(apiKey, model, [{ text: prompt }], 'You are Maya, a Malayalam news editor. Output concise factual Malayalam breaking news headlines only.', false, { temperature: 0.25, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } });
+                const aiLines = String(out.text || '')
+                  .split(/\r?\n/)
+                  .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
+                  .filter(l => l.length > 6)
+                  .slice(0, 8);
+                if (aiLines.length) {
+                  bullets = aiLines.map((line, i) => ({
+                    title: line,
+                    link: breakingRaw[i]?.link || url,
+                    source: breakingRaw[i]?.source || domain
+                  }));
+                  metaNote = `Tap headline to open • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                }
+              } catch (_) {
+                metaNote = 'Tap headline to open • Headlines';
+              }
             }
           }
 
           if (!bullets.length) {
-            bullets = (page.headlines && page.headlines.length)
-              ? page.headlines.slice(0, 7)
-              : [page.title || 'Could not extract headlines from this page.'];
-            if (!apiKey) metaNote = 'Add Gemini API key for Malayalam summary';
+            bullets = breakingRaw.length
+              ? breakingRaw.slice(0, 8)
+              : [{ title: page.title || 'Could not extract headlines from this page.', link: url, source: domain }];
+            if (!apiKey && !isMlRss) metaNote = 'Tap headline to open • Add Gemini key for ML';
           }
-
-          const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          storage.set(SMART_NEWS_CACHE_KEY, { url, bullets, timeLabel });
-          renderDashNewsBullets(domain, bullets, metaNote || `Updated • ${timeLabel}`);
-          if (status) {
-            status.textContent = 'സേവ് ചെയ്ത വാർത്ത ✓ Ready';
-            status.className = 'font-semibold text-emerald-400';
-          }
-          setStreamPill('NEWS READY', 'live');
-          if (!silent) showToast('News summary updated', 'ok');
         } catch (err) {
-          renderDashNewsBullets(domain, ['ഈ വെബ്സൈറ്റ് ഇപ്പോൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. Refresh ശ്രമിക്കുകയോ മറ്റൊരു വാർത്താ ലിങ്ക് നൽകുകയോ ചെയ്യുക.'], `Error: ${err?.message || 'failed'}`);
-          if (status) {
-            status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓ (Retry)' : 'Failed to load website';
-            status.className = silent ? 'font-semibold text-amber-300' : 'font-semibold text-red-400';
+          // Final fallback (perfect for GitHub Pages): use Gemini Google Search grounding directly!
+          if (apiKey) {
+            try {
+              const model = getGeminiModel();
+              const searchPrompt = `Search for the latest top 5 to 7 breaking news headlines published on ${domain} (${url}). Reply ONLY with one concise Malayalam bullet per line starting with "• ". No intro text, no links.`;
+              const out = await callGeminiWithFallback(apiKey, model, [{ text: searchPrompt }], 'You are Maya, a Malayalam news editor. Return only latest factual Malayalam bullet headlines from the requested news source.', true, { temperature: 0.25, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } });
+              const aiLines = String(out.text || '')
+                .split(/\r?\n/)
+                .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
+                .filter(l => l.length > 6)
+                .slice(0, 8);
+              if (aiLines.length) {
+                bullets = aiLines.map(line => ({ title: line, link: url, source: domain }));
+                metaNote = `Tap headline to open • Live Search ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+              }
+            } catch (_) {}
           }
-          setStreamPill('STREAM OFF', silent ? 'idle' : 'err');
-          if (!silent) showToast('Could not fetch news from that URL', 'err');
+          if (!bullets.length) {
+            renderDashNewsBullets(domain, [{ title: 'ഈ വെബ്സൈറ്റ് ഇപ്പോൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. Refresh ശ്രമിക്കുകയോ മറ്റൊരു ലിങ്ക് നൽകുകയോ ചെയ്യുക.', link: url, source: domain }], `Error: ${err?.message || 'failed'}`, url);
+            if (status) {
+              status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓ (Retry)' : 'Failed to load website';
+              status.className = silent ? 'font-semibold text-amber-300' : 'font-semibold text-red-400';
+            }
+            setStreamPill('STREAM OFF', silent ? 'idle' : 'err');
+            if (!silent) showToast('Could not fetch news from that URL', 'err');
+            return;
+          }
         }
+
+        const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        storage.set(SMART_NEWS_CACHE_KEY, { url, bullets, timeLabel });
+        renderDashNewsBullets(domain, bullets, metaNote || `Tap headline to open • ${timeLabel}`, url);
+        if (status) {
+          status.textContent = 'Breaking News ✓ Ready';
+          status.className = 'font-semibold text-emerald-400';
+        }
+        setStreamPill('BREAKING NEWS', 'live');
+        if (!silent) showToast('Breaking news updated', 'ok');
       }
 
       function initSavedDashTvM3u8() {
@@ -4493,10 +4921,13 @@
         const input = document.getElementById('dash-tv-url');
         const status = document.getElementById('dash-tv-status');
         if (!savedUrl) {
+          // Default behavior: show breaking news from the same Google News Malayalam link!
+          if (input) input.value = '';
           if (status) {
-            status.textContent = 'ലിങ്ക് നൽകിയിട്ടില്ല';
-            status.className = 'font-semibold text-slate-300';
+            status.textContent = 'Default Breaking News';
+            status.className = 'font-semibold text-emerald-400';
           }
+          applyDefaultBreakingNewsToBox(window.__dashGnewsItems || []);
           return;
         }
         if (input) input.value = savedUrl;
@@ -7656,7 +8087,13 @@
         });
         document.getElementById('btn-dash-news-refresh')?.addEventListener('click', () => {
           const url = (document.getElementById('dash-tv-url')?.value || '').trim();
-          if (url) loadDashWebsiteNews(url, false, true);
+          if (url && url !== DEFAULT_BREAKING_NEWS_URL) {
+            loadDashWebsiteNews(url, false, true);
+          } else if (typeof window.__refreshDashGoogleNews === 'function') {
+            window.__refreshDashGoogleNews(true);
+          } else {
+            loadDashWebsiteNews(DEFAULT_BREAKING_NEWS_URL, false, true);
+          }
         });
         document.getElementById('btn-dash-news-speak')?.addEventListener('click', () => {
           unlockSpeechIOS();
@@ -8976,6 +9413,182 @@
         renderFamPins();
         switchTab('dashboard');
         initSavedDashTvM3u8();
+
+        // --- Dynamic App Version Sync (from /version.json) ---
+        async function loadAppVersion() {
+          try {
+            const res = await fetch('/version.json?ts=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) return;
+            const info = await res.json();
+            if (!info || !info.version) return;
+            const verLabel = `v${info.version}`;
+            document.querySelectorAll('[data-app-version]').forEach(el => {
+              el.textContent = verLabel;
+              if (info.build) el.setAttribute('title', `Build #${info.build}${info.note ? ' — ' + info.note : ''}`);
+            });
+            const pill = document.getElementById('dash-version-pill');
+            if (pill && info.build) {
+              pill.setAttribute('title', `Version ${verLabel} (Build #${info.build})`);
+            }
+          } catch (_) {}
+        }
+        loadAppVersion();
+
+        // --- Hero Live Time Pill ---
+        function updateDashLiveClock() {
+          const el = document.getElementById('dash-live-clock');
+          if (!el) return;
+          const now = new Date();
+          const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+          el.textContent = `🕒 ${tStr}`;
+        }
+        updateDashLiveClock();
+        setInterval(updateDashLiveClock, 15000);
+
+        // --- Hero Google News Malayalam Breaking News Ticker ---
+        let gnewsItems = [];
+        let gnewsIdx = 0;
+        let gnewsRotateTimer = null;
+        let gnewsPaused = false;
+
+        function renderDashGnewsItem() {
+          const linkEl = document.getElementById('dash-gnews-link');
+          const srcEl = document.getElementById('dash-gnews-source');
+          if (!linkEl || !gnewsItems.length) return;
+          const item = gnewsItems[gnewsIdx % gnewsItems.length];
+          linkEl.classList.remove('is-switching');
+          void linkEl.offsetWidth;
+          linkEl.textContent = item.title;
+          linkEl.href = item.link || 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml';
+          linkEl.title = `${item.title} (${item.source || 'Google News'})`;
+          linkEl.classList.add('is-switching');
+          if (srcEl) srcEl.textContent = item.source || '';
+        }
+
+        function parseGoogleNewsXmlClient(xmlText) {
+          const xdoc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml');
+          const out = [];
+          const seen = new Set();
+          xdoc.querySelectorAll('item').forEach(node => {
+            if (out.length >= 15) return;
+            let title = (node.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
+            const source = (node.querySelector('source')?.textContent || '').replace(/\s+/g, ' ').trim();
+            if (source && title.endsWith(` - ${source}`)) {
+              title = title.slice(0, -(source.length + 3)).trim();
+            }
+            const link = (node.querySelector('link')?.textContent || '').trim();
+            if (!title || title.length < 10) return;
+            const k = title.toLowerCase();
+            if (seen.has(k)) return;
+            seen.add(k);
+            out.push({
+              title,
+              source: source || 'Google News',
+              link: /^https?:\/\//i.test(link) ? link : 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml'
+            });
+          });
+          return out;
+        }
+
+        async function fetchDashGoogleNews(force = false) {
+          const linkEl = document.getElementById('dash-gnews-link');
+          const rssUrl = 'https://news.google.com/rss?hl=ml&gl=IN&ceid=IN:ml';
+          const encRss = encodeURIComponent(rssUrl);
+          let items = [];
+
+          const loaders = [
+            // 1. Local Express route (AI Studio / Node server)
+            async () => {
+              const url = '/api/google-news-ml' + (force ? '?refresh=1&ts=' + Date.now() : '?ts=' + Date.now());
+              const res = await fetchWithTimeoutClient(url, 6500);
+              if (!res.ok) throw new Error('local news api unavailable');
+              const ctype = (res.headers.get('content-type') || '').toLowerCase();
+              if (!ctype.includes('json')) throw new Error('static host');
+              const data = await res.json();
+              if (data && data.ok && Array.isArray(data.items) && data.items.length) return data.items;
+              throw new Error('empty local news');
+            },
+            // 2. RSS2JSON (works directly on GitHub Pages)
+            async () => {
+              const res = await fetchWithTimeoutClient(`https://api.rss2json.com/v1/api.json?rss_url=${encRss}`, 7500);
+              if (!res.ok) throw new Error('rss2json fail');
+              const data = await res.json();
+              if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+                return data.items.slice(0, 15).map(it => {
+                  const full = String(it.title || '').replace(/\s+/g, ' ').trim();
+                  const dashIdx = full.lastIndexOf(' - ');
+                  return {
+                    title: dashIdx > 12 ? full.slice(0, dashIdx).trim() : full,
+                    source: dashIdx > 12 ? full.slice(dashIdx + 3).trim() : 'Google News',
+                    link: it.link || 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml'
+                  };
+                });
+              }
+              throw new Error('rss2json empty');
+            },
+            // 3. AllOrigins RSS XML
+            async () => {
+              const res = await fetchWithTimeoutClient(`https://api.allorigins.win/get?url=${encRss}`, 8000);
+              if (!res.ok) throw new Error('ao fail');
+              const data = await res.json();
+              const parsed = parseGoogleNewsXmlClient(data?.contents || '');
+              if (parsed.length) return parsed;
+              throw new Error('ao empty');
+            },
+            // 4. CodeTabs RSS XML
+            async () => {
+              const res = await fetchWithTimeoutClient(`https://api.codetabs.com/v1/proxy?quest=${encRss}`, 8500);
+              if (!res.ok) throw new Error('codetabs fail');
+              const xml = await res.text();
+              const parsed = parseGoogleNewsXmlClient(xml);
+              if (parsed.length) return parsed;
+              throw new Error('codetabs empty');
+            }
+          ];
+
+          for (const loader of loaders) {
+            try {
+              const got = await loader();
+              if (Array.isArray(got) && got.length) { items = got; break; }
+            } catch (_) {}
+          }
+
+          if (items.length) {
+            gnewsItems = items;
+            window.__dashGnewsItems = items;
+            if (gnewsIdx >= gnewsItems.length) gnewsIdx = 0;
+            renderDashGnewsItem();
+            if (typeof window.__applyDefaultBreakingNews === 'function') {
+              window.__applyDefaultBreakingNews(items);
+            }
+            if (gnewsRotateTimer) clearInterval(gnewsRotateTimer);
+            gnewsRotateTimer = setInterval(() => {
+              if (gnewsPaused || !gnewsItems.length) return;
+              gnewsIdx = (gnewsIdx + 1) % gnewsItems.length;
+              renderDashGnewsItem();
+            }, 4500);
+          } else if (linkEl && !gnewsItems.length) {
+            linkEl.textContent = 'Google News വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല — ↻ അമർത്തൂ.';
+            if (typeof window.__applyDefaultBreakingNews === 'function' && isDashInDefaultBreakingMode()) {
+              renderDashNewsBullets('Breaking News • Google News ML', [{ title: 'വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല — Refresh അമർത്തൂ.', link: DEFAULT_BREAKING_NEWS_FALLBACK_LINK, source: 'Google News' }], 'Retry needed', DEFAULT_BREAKING_NEWS_FALLBACK_LINK);
+            }
+          }
+        }
+        window.__refreshDashGoogleNews = fetchDashGoogleNews;
+
+        const gnewsBox = document.getElementById('dash-gnews-ticker');
+        if (gnewsBox) {
+          gnewsBox.addEventListener('mouseenter', () => { gnewsPaused = true; });
+          gnewsBox.addEventListener('mouseleave', () => { gnewsPaused = false; });
+          gnewsBox.addEventListener('touchstart', () => { gnewsPaused = true; }, { passive: true });
+          gnewsBox.addEventListener('touchend', () => { setTimeout(() => { gnewsPaused = false; }, 2500); }, { passive: true });
+        }
+        document.getElementById('dash-gnews-refresh')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          fetchDashGoogleNews(true);
+        });
+        fetchDashGoogleNews(false);
+        setInterval(() => fetchDashGoogleNews(false), 5 * 60 * 1000);
 
         // Auto Welcome in Female Malayalam on App Open (with instant mobile first-tap unlock)
         loadVoices();

@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const dns = require('dns').promises;
 const net = require('net');
@@ -232,6 +233,81 @@ app.get('/api/tts', async (req, res) => {
   }
 });
 
+let gnewsMlCache = { ts: 0, items: [], updatedAt: null };
+
+app.get('/api/google-news-ml', async (req, res) => {
+  try {
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+    const now = Date.now();
+    if (!force && gnewsMlCache.items.length && (now - gnewsMlCache.ts) < 5 * 60 * 1000) {
+      return res.json({ ok: true, cached: true, updatedAt: gnewsMlCache.updatedAt, items: gnewsMlCache.items });
+    }
+    const rssUrl = 'https://news.google.com/rss?hl=ml&gl=IN&ceid=IN:ml';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const resp = await fetch(rssUrl, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; MayaStudioAIHub/4.7)',
+          'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+        }
+      });
+      if (!resp.ok) throw new Error(`RSS HTTP ${resp.status}`);
+      const xml = await resp.text();
+      const items = [];
+      const seen = new Set();
+      for (const m of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
+        const block = m[1];
+        const titleRaw = (block.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i) || [])[1] || '';
+        const linkRaw = (block.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '';
+        const pubRaw = (block.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i) || [])[1] || '';
+        const sourceRaw = (block.match(/<source[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/source>/i) || [])[1] || '';
+        let title = decodeHtmlEntities(titleRaw).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        const source = decodeHtmlEntities(sourceRaw).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        if (source && title.endsWith(` - ${source}`)) {
+          title = title.slice(0, -(source.length + 3)).trim();
+        }
+        const link = decodeHtmlEntities(linkRaw).trim();
+        const pubDate = decodeHtmlEntities(pubRaw).trim();
+        if (!title || title.length < 10) continue;
+        const key = title.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({
+          title,
+          source: source || 'Google News',
+          link: /^https?:\/\//i.test(link) ? link : 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml',
+          pubDate
+        });
+        if (items.length >= 15) break;
+      }
+      if (!items.length) throw new Error('No headlines parsed');
+      gnewsMlCache = { ts: now, items, updatedAt: new Date(now).toISOString() };
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.json({ ok: true, cached: false, updatedAt: gnewsMlCache.updatedAt, items });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    if (gnewsMlCache.items.length) {
+      return res.json({ ok: true, cached: true, stale: true, updatedAt: gnewsMlCache.updatedAt, items: gnewsMlCache.items });
+    }
+    return res.status(502).json({ ok: false, error: err && err.message ? err.message : 'News fetch failed', items: [] });
+  }
+});
+
+app.get('/version.json', (_req, res) => {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.send(raw);
+  } catch {
+    return res.status(404).json({ version: '4.7.0', build: 107 });
+  }
+});
+
 app.get('/google-drive.js', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -268,7 +344,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|google-drive\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
