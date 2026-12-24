@@ -1,6 +1,6 @@
 {
-  "version": "4.7.2",
-  "build": 109,
-  "updatedAt": "2026-12-24T00:08:00-08:00",
-  "note": "Default clickable Malayalam breaking news in bottom broadcast box; video only for YouTube or M3U8 links"
+  "version": "4.7.3",
+  "build": 110,
+  "updatedAt": "2026-12-24T00:34:00-08:00",
+  "note": "80/20 red-black gradient breaking news card, +2s reading time, strip URLs from headline text & prevent box overflow"
 }

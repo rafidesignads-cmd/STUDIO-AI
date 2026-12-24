@@ -1170,18 +1170,20 @@
       transform: scale(0.96);
     }
 
-    /* Broadcast Breaking News Card — Full-Width Black / Crimson Diagonal Split */
+    /* Broadcast Breaking News Card — Full-Width Smooth 80% Red / 20% Black Gradient */
     .dash-news-viewport {
       position: relative;
+      box-sizing: border-box;
       height: 225px;
       width: 100%;
+      max-width: 100%;
       overflow: hidden;
       border-radius: 0;
       background:
-        linear-gradient(112deg,
-          #050000 0%,
-          #050000 32%,
-          #a00000 32.4%,
+        linear-gradient(120deg,
+          #060000 0%,
+          #3a0000 20%,
+          #a40000 44%,
           #dc0000 100%);
       border: 0;
       border-top: 2px solid rgba(255, 230, 0, 0.45);
@@ -1263,7 +1265,10 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 100%;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1271,7 +1276,10 @@
 
     .dash-news-slide {
       position: relative;
+      box-sizing: border-box;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 100%;
       display: flex;
       align-items: center;
@@ -1285,14 +1293,18 @@
 
     .dash-news-slide-link {
       position: relative;
+      box-sizing: border-box;
       z-index: 2;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px 12px 26px;
+      padding: 18px 14px 28px;
       text-decoration: none;
       color: inherit;
       cursor: pointer;
@@ -1325,7 +1337,7 @@
       padding: 2px 8px;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       pointer-events: none;
-      max-width: 72%;
+      max-width: 65%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1334,18 +1346,29 @@
 
     .dash-news-slide-text {
       font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
-      font-size: clamp(20px, 5vw, 27px);
+      font-size: clamp(19px, 4.6vw, 25px);
       font-weight: 900;
-      line-height: 1.3;
+      line-height: 1.28;
       letter-spacing: -0.025em;
-      transform: scaleY(1.18);
+      transform: scaleY(1.16);
       transform-origin: center center;
       text-shadow: 2px 3px 0 #000000, 0 5px 14px rgba(0, 0, 0, 0.9);
       margin: 0;
       width: 100%;
       max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
       word-break: break-word;
       will-change: transform, opacity, text-shadow;
+    }
+
+    .dash-news-slide-text.is-long {
+      font-size: clamp(16px, 3.8vw, 21px);
+      line-height: 1.24;
     }
 
     .dash-news-slide-text.is-entering {
@@ -1504,7 +1527,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.2</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.3</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1574,7 +1597,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.2</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.3</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1610,7 +1633,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.2</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.3</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -2406,7 +2429,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.2</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.3</span>)</span>
               </div>
             </div>
 
@@ -4281,18 +4304,45 @@
 
       let dashNewsTickerItems = [];
 
+      function cleanHeadlineTextOnly(raw) {
+        let s = String(raw || '');
+        // Decode common HTML entities
+        s = s
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&amp;/gi, '&')
+          .replace(/&quot;/gi, '"')
+          .replace(/&#39;|&apos;/gi, "'")
+          .replace(/&lt;/gi, '<')
+          .replace(/&gt;/gi, '>');
+        // Remove HTML tags
+        s = s.replace(/<[^>]*>/g, ' ');
+        // Remove markdown images and unwrap markdown links (including nested images)
+        s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
+        s = s.replace(/\[([^\]]*)\]\([^)]*\)/g, ' $1 ');
+        // Remove raw URLs (http/https/www/bare paths) and stray url brackets
+        s = s.replace(/https?:\/\/[^\s<>)\]]+/gi, ' ');
+        s = s.replace(/\bwww\.[^\s<>)\]]+/gi, ' ');
+        s = s.replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/gi, ' ');
+        s = s.replace(/\bhttps?:\s*/gi, ' ');
+        // Remove leftover empty parens/brackets, bullets, trailing separators
+        s = s.replace(/\(\s*\)|\[\s*\]/g, ' ');
+        s = s.replace(/^[-*•|\d.):\s]+/, '').replace(/[-*•|:\s]+$/, '');
+        s = s.replace(/\s+/g, ' ').trim();
+        return s;
+      }
+
       function normalizeDashNewsItem(item, fallbackLink = '', fallbackSource = '') {
         if (item && typeof item === 'object') {
-          const title = String(item.title || item.text || '').replace(/^[-*•\d.)\s]+/, '').trim();
+          const title = cleanHeadlineTextOnly(item.title || item.text || '');
           const rawLink = String(item.link || fallbackLink || '').trim();
           const link = /^https?:\/\//i.test(rawLink) ? rawLink : (/^https?:\/\//i.test(fallbackLink) ? fallbackLink : '');
-          const source = String(item.source || fallbackSource || '').trim();
-          return title ? { title, link, source } : null;
+          const source = cleanHeadlineTextOnly(item.source || fallbackSource || '').slice(0, 40);
+          return title.length >= 6 ? { title, link, source } : null;
         }
-        const title = String(item || '').replace(/^[-*•\d.)\s]+/, '').trim();
-        if (!title) return null;
+        const title = cleanHeadlineTextOnly(item || '');
+        if (title.length < 6) return null;
         const link = /^https?:\/\//i.test(fallbackLink) ? fallbackLink : '';
-        return { title, link, source: fallbackSource || '' };
+        return { title, link, source: cleanHeadlineTextOnly(fallbackSource || '').slice(0, 40) };
       }
 
       function pickBreakingNewsItems(items, max = 10) {
@@ -4422,7 +4472,7 @@
         }
 
         const p = document.createElement('p');
-        p.className = 'dash-news-slide-text is-entering';
+        p.className = `dash-news-slide-text is-entering${item.title.length > 72 ? ' is-long' : ''}`;
 
         const lines = splitHeadlineIntoBroadcastLines(item.title);
         const evenPattern = slideIdx % 2 === 0;
@@ -4483,7 +4533,7 @@
             dashNewsTickerIndex = (dashNewsTickerIndex + 1) % dashNewsTickerItems.length;
             renderActiveBroadcastSlide(dashNewsTickerItems[dashNewsTickerIndex], dashNewsTickerIndex);
           }, 260);
-        }, 3800);
+        }, 5800);
       }
 
       function setDashPreviewMode(mode) {
@@ -4607,13 +4657,13 @@
           return '';
         };
         const addH = (t, link = '', source = '') => {
-          const c = String(t || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-          if (c.length < 16 || c.length > 240) return;
+          const c = cleanHeadlineTextOnly(t);
+          if (c.length < 16 || c.length > 220) return;
           const k = c.toLowerCase();
           if (seen.has(k)) return;
           seen.add(k);
           headlines.push(c);
-          items.push({ title: c, link: resolveUrl(link), source: String(source || '').trim() });
+          items.push({ title: c, link: resolveUrl(link), source: cleanHeadlineTextOnly(source).slice(0, 40) });
         };
 
         // Handle RSS / Atom XML feeds cleanly in the browser (preserves article links!)
@@ -4670,15 +4720,12 @@
           let extractedLink = '';
           const mdLink = l.match(/\[([^\]]{14,200})\]\((https?:\/\/[^)\s]+)\)/);
           if (mdLink) extractedLink = mdLink[2];
-          const clean = l
-            .replace(/^#+\s*/, '')
-            .replace(/^[-*•]\s*/, '')
-            .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-            .replace(/[*_`]+/g, '')
-            .replace(/\s+/g, ' ')
-            .trim();
-          if (clean.length >= 22 && clean.length <= 210 && !/^(menu|home|sign in|login|subscribe|privacy|cookie|advertisement)/i.test(clean)) {
+          const clean = cleanHeadlineTextOnly(
+            l.replace(/^#+\s*/, '')
+              .replace(/^[-*•]\s*/, '')
+              .replace(/[*_`]+/g, '')
+          );
+          if (clean.length >= 22 && clean.length <= 210 && !/^(menu|home|sign in|login|subscribe|privacy|cookie|advertisement|read more|share)/i.test(clean)) {
             const k = clean.toLowerCase();
             if (!seen.has(k)) {
               seen.add(k);
@@ -9458,11 +9505,12 @@
           const item = gnewsItems[gnewsIdx % gnewsItems.length];
           linkEl.classList.remove('is-switching');
           void linkEl.offsetWidth;
-          linkEl.textContent = item.title;
+          const cleanTitle = cleanHeadlineTextOnly(item.title);
+          linkEl.textContent = cleanTitle || item.title;
           linkEl.href = item.link || 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml';
-          linkEl.title = `${item.title} (${item.source || 'Google News'})`;
+          linkEl.title = `${cleanTitle || item.title} (${item.source || 'Google News'})`;
           linkEl.classList.add('is-switching');
-          if (srcEl) srcEl.textContent = item.source || '';
+          if (srcEl) srcEl.textContent = cleanHeadlineTextOnly(item.source || '');
         }
 
         function parseGoogleNewsXmlClient(xmlText) {
@@ -9471,8 +9519,8 @@
           const seen = new Set();
           xdoc.querySelectorAll('item').forEach(node => {
             if (out.length >= 15) return;
-            let title = (node.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
-            const source = (node.querySelector('source')?.textContent || '').replace(/\s+/g, ' ').trim();
+            let title = cleanHeadlineTextOnly(node.querySelector('title')?.textContent || '');
+            const source = cleanHeadlineTextOnly(node.querySelector('source')?.textContent || '');
             if (source && title.endsWith(` - ${source}`)) {
               title = title.slice(0, -(source.length + 3)).trim();
             }
@@ -9515,14 +9563,14 @@
               const data = await res.json();
               if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
                 return data.items.slice(0, 15).map(it => {
-                  const full = String(it.title || '').replace(/\s+/g, ' ').trim();
+                  const full = cleanHeadlineTextOnly(it.title || '');
                   const dashIdx = full.lastIndexOf(' - ');
                   return {
                     title: dashIdx > 12 ? full.slice(0, dashIdx).trim() : full,
                     source: dashIdx > 12 ? full.slice(dashIdx + 3).trim() : 'Google News',
                     link: it.link || 'https://news.google.com/?hl=ml&gl=IN&ceid=IN:ml'
                   };
-                });
+                }).filter(it => it.title && it.title.length >= 8);
               }
               throw new Error('rss2json empty');
             },
@@ -9566,7 +9614,7 @@
               if (gnewsPaused || !gnewsItems.length) return;
               gnewsIdx = (gnewsIdx + 1) % gnewsItems.length;
               renderDashGnewsItem();
-            }, 4500);
+            }, 6500);
           } else if (linkEl && !gnewsItems.length) {
             linkEl.textContent = 'Google News വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല — ↻ അമർത്തൂ.';
             if (typeof window.__applyDefaultBreakingNews === 'function' && isDashInDefaultBreakingMode()) {
