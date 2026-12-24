@@ -702,6 +702,53 @@
     .appstore-card:hover:active {
       transform: scale(0.96);
     }
+
+    /* Breaking News Deep Red Vertical Auto-Scroll Box */
+    .dash-news-viewport {
+      position: relative;
+      height: 190px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      border: 2px solid #ef4444;
+      box-shadow: 0 8px 22px rgba(153, 27, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .dash-news-track {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash-news-slide {
+      height: 190px;
+      min-height: 190px;
+      max-height: 190px;
+      flex: 0 0 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 20px;
+      background: transparent;
+      border: 0;
+      overflow: hidden;
+    }
+
+    .dash-news-slide-text {
+      color: #ffffff;
+      font-size: clamp(20px, 2.3vw, 22px);
+      font-weight: 800;
+      line-height: 1.4;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+      margin: 0;
+      width: 100%;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row bg-studio-bg text-slate-100 overflow-x-hidden">
@@ -1007,7 +1054,9 @@
                       </button>
                     </div>
                   </div>
-                  <ul id="dash-news-list" class="space-y-2 text-[13px] leading-relaxed text-slate-100 list-none flex-1"></ul>
+                  <div id="dash-news-viewport" class="dash-news-viewport" aria-live="polite">
+                    <ul id="dash-news-list" class="dash-news-track list-none"></ul>
+                  </div>
                 </div>
                 <div id="dash-preview-placeholder" class="text-center p-5 space-y-2">
                   <i data-lucide="video-off" class="w-8 h-8 text-slate-600 mx-auto"></i>
@@ -3103,6 +3152,79 @@
 
       const SMART_NEWS_CACHE_KEY = 'studio_ai_news_cache';
       let currentDashNewsBullets = [];
+      let dashNewsTickerTimer = null;
+      let dashNewsTickerResetTimer = null;
+      let dashNewsTickerIndex = 0;
+      let dashNewsTickerCount = 0;
+      let dashNewsTickerPaused = false;
+      let dashNewsTickerBound = false;
+      const DASH_NEWS_SLIDE_HEIGHT = 190;
+
+      function stopDashNewsTicker() {
+        if (dashNewsTickerTimer) {
+          clearInterval(dashNewsTickerTimer);
+          dashNewsTickerTimer = null;
+        }
+        if (dashNewsTickerResetTimer) {
+          clearTimeout(dashNewsTickerResetTimer);
+          dashNewsTickerResetTimer = null;
+        }
+        dashNewsTickerIndex = 0;
+      }
+
+      function bindDashNewsTickerEvents() {
+        if (dashNewsTickerBound) return;
+        const vp = document.getElementById('dash-news-viewport');
+        if (!vp) return;
+        dashNewsTickerBound = true;
+        const pause = () => { dashNewsTickerPaused = true; };
+        const resume = () => { dashNewsTickerPaused = false; };
+        vp.addEventListener('mouseenter', pause);
+        vp.addEventListener('mouseleave', resume);
+        vp.addEventListener('touchstart', pause, { passive: true });
+        vp.addEventListener('touchend', resume, { passive: true });
+        vp.addEventListener('touchcancel', resume, { passive: true });
+        vp.addEventListener('pointerdown', pause, { passive: true });
+        vp.addEventListener('pointerup', resume, { passive: true });
+        vp.addEventListener('pointercancel', resume, { passive: true });
+      }
+
+      function startDashNewsTicker(count) {
+        stopDashNewsTicker();
+        dashNewsTickerCount = count;
+        bindDashNewsTickerEvents();
+        const list = document.getElementById('dash-news-list');
+        if (!list) return;
+        list.style.transition = 'none';
+        list.style.transform = 'translateY(0px)';
+        void list.offsetHeight;
+        list.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (count <= 1) return;
+
+        dashNewsTickerTimer = setInterval(() => {
+          if (dashNewsTickerPaused) return;
+          const track = document.getElementById('dash-news-list');
+          const box = document.getElementById('dash-preview-news');
+          if (!track || !box || box.classList.contains('hidden')) return;
+
+          dashNewsTickerIndex += 1;
+          track.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+          track.style.transform = `translateY(-${dashNewsTickerIndex * DASH_NEWS_SLIDE_HEIGHT}px)`;
+
+          if (dashNewsTickerIndex >= dashNewsTickerCount) {
+            if (dashNewsTickerResetTimer) clearTimeout(dashNewsTickerResetTimer);
+            dashNewsTickerResetTimer = setTimeout(() => {
+              const t = document.getElementById('dash-news-list');
+              if (!t) return;
+              t.style.transition = 'none';
+              dashNewsTickerIndex = 0;
+              t.style.transform = 'translateY(0px)';
+              void t.offsetHeight;
+              t.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+            }, 680);
+          }
+        }, 5000);
+      }
 
       function setDashPreviewMode(mode) {
         const box = document.getElementById('dash-preview-box');
@@ -3150,6 +3272,7 @@
       }
 
       function stopDashTv(clearStatus = true) {
+        stopDashNewsTicker();
         if (window.dashTvHls) {
           window.dashTvHls.destroy();
           window.dashTvHls = null;
@@ -3199,25 +3322,32 @@
         const list = document.getElementById('dash-news-list');
         if (srcEl) srcEl.textContent = sourceLabel || 'Website Summary';
         if (metaEl) metaEl.textContent = metaText || '';
+
+        const cleaned = bullets
+          .map(b => String(b || '').replace(/^[-*•\d.)\s]+/, '').trim())
+          .filter(Boolean);
+        currentDashNewsBullets = cleaned;
+
         if (list) {
           list.innerHTML = '';
-          bullets.forEach((line) => {
-            const clean = String(line || '').replace(/^[-*•\d.)\s]+/, '').trim();
-            if (!clean) return;
+          const makeSlide = (text) => {
             const li = document.createElement('li');
-            li.className = 'flex items-start gap-2.5 bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2';
-            const dot = document.createElement('span');
-            dot.className = 'w-2 h-2 rounded-full bg-cyan-400 shrink-0 mt-1.5';
-            const txt = document.createElement('span');
-            txt.textContent = clean;
-            li.appendChild(dot);
-            li.appendChild(txt);
-            list.appendChild(li);
-          });
+            li.className = 'dash-news-slide';
+            const p = document.createElement('p');
+            p.className = 'dash-news-slide-text';
+            p.textContent = text;
+            li.appendChild(p);
+            return li;
+          };
+          cleaned.forEach((line) => list.appendChild(makeSlide(line)));
+          // Clone first item at the end for a seamless infinite upward loop
+          if (cleaned.length > 1) {
+            list.appendChild(makeSlide(cleaned[0]));
+          }
         }
-        currentDashNewsBullets = bullets.map(b => String(b || '').replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean);
         setDashPreviewMode('news');
         if (window.lucide) lucide.createIcons();
+        startDashNewsTicker(cleaned.length);
       }
 
       function stripHtmlClientSide(rawHtml) {
