@@ -49,11 +49,11 @@
     };
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700;900&display=swap');
     html, body {
       background-color: #0b0f19;
       color: #f1f5f9;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     .glass {
@@ -335,75 +335,432 @@
       transform-origin: center;
       animation: novaAntennaPulse 2.2s ease-in-out infinite;
     }
+    /* --- Home Maya Full-Body Hologram Robot (Transparent, No Box) --- */
+    @keyframes homeHoloSpinCW {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes homeHoloSpinCCW {
+      from { transform: translate(-50%, -50%) rotate(360deg); }
+      to   { transform: translate(-50%, -50%) rotate(0deg); }
+    }
+    @keyframes homeHoloOrbitTilt {
+      0%   { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(0deg); }
+      100% { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(360deg); }
+    }
+    @keyframes homeHoloFloorPulse {
+      0%, 100% { opacity: 0.42; transform: translateX(-50%) scaleX(0.92) scaleY(0.92); }
+      50%      { opacity: 0.85; transform: translateX(-50%) scaleX(1.08) scaleY(1.08); }
+    }
+    @keyframes homeBotFloatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-6px); }
+    }
+    @keyframes homeBotFloatLive {
+      0%, 100% { transform: translateY(-2px) scale(1.02); }
+      50%      { transform: translateY(-13px) scale(1.05); }
+    }
+    @keyframes homeArmWaveRIdle {
+      0%, 100% { transform: rotate(-10deg); }
+      50%      { transform: rotate(-22deg); }
+    }
+    @keyframes homeArmWaveLIdle {
+      0%, 100% { transform: rotate(8deg); }
+      50%      { transform: rotate(18deg); }
+    }
+    @keyframes homeArmWaveRLive {
+      0%, 100% { transform: rotate(-18deg); }
+      25%      { transform: rotate(-56deg); }
+      50%      { transform: rotate(-32deg); }
+      75%      { transform: rotate(-64deg); }
+    }
+    @keyframes homeArmWaveLLive {
+      0%, 100% { transform: rotate(16deg); }
+      25%      { transform: rotate(44deg); }
+      50%      { transform: rotate(22deg); }
+      75%      { transform: rotate(52deg); }
+    }
+    @keyframes homeEqBarActive {
+      0%, 100% { transform: scaleY(0.28); opacity: 0.82; }
+      50%      { transform: scaleY(1.45); opacity: 1; }
+    }
+    @keyframes homeStatusPulse {
+      0%, 100% { opacity: 0.82; }
+      50%      { opacity: 1; }
+    }
     #home-maya-card {
       position: relative;
       width: 100%;
-      max-width: 340px;
-      height: 196px;
+      max-width: 280px;
+      min-height: 252px;
       margin-left: auto;
       margin-right: auto;
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(124, 58, 237, 0.58) 0%, rgba(30, 27, 75, 0.92) 48%, rgba(6, 11, 20, 0.98) 100%);
-      border: 1.5px solid rgba(168, 85, 247, 0.5);
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.18), inset 0 0 24px rgba(168, 85, 247, 0.22);
+      padding: 6px 8px 4px;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      overflow: visible;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: transform 0.25s ease;
     }
-    @media (min-width: 1024px) {
+    @media (min-width: 768px) {
       #home-maya-card {
+        width: 256px;
         margin-right: 0;
-        height: 204px;
+        min-height: 260px;
       }
     }
     #home-maya-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(103, 232, 249, 0.75);
-      box-shadow: 0 0 34px rgba(34, 211, 238, 0.3), inset 0 0 28px rgba(236, 72, 153, 0.22);
     }
     #home-maya-card:active {
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
+    #home-maya-card:focus-visible .home-robot-svg {
+      filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.95));
+    }
+    /* Hologram stage wrapper */
+    #home-maya-card .home-bot-stage {
+      position: relative;
+      width: 224px;
+      height: 206px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 480px;
+      pointer-events: none;
+    }
+    /* Animated rotating neon cyan/purple hologram rings */
+    #home-maya-card .home-holo-rings {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #home-maya-card .home-holo-ring {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      border-radius: 9999px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease;
+    }
+    #home-maya-card .home-holo-ring-1 {
+      width: 184px;
+      height: 184px;
+      border: 1.5px dashed rgba(34, 211, 238, 0.32);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+      opacity: 0.45;
+      animation: homeHoloSpinCW 16s linear infinite;
+    }
+    #home-maya-card .home-holo-ring-2 {
+      width: 158px;
+      height: 158px;
+      border: 2px solid transparent;
+      border-top-color: rgba(168, 85, 247, 0.45);
+      border-bottom-color: rgba(34, 211, 238, 0.42);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.18);
+      opacity: 0.48;
+      animation: homeHoloSpinCCW 11s linear infinite;
+    }
+    #home-maya-card .home-holo-ring-3 {
+      width: 204px;
+      height: 204px;
+      top: 52%;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-left-color: rgba(192, 132, 252, 0.52);
+      border-right-color: rgba(34, 211, 238, 0.52);
+      opacity: 0.38;
+      animation: homeHoloOrbitTilt 9s linear infinite;
+    }
+    #home-maya-card .home-holo-floor {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 126px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.42) 0%, rgba(168, 85, 247, 0.22) 48%, transparent 74%);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28);
+      transform: translateX(-50%);
+      animation: homeHoloFloorPulse 3.2s ease-in-out infinite;
+    }
+    /* Active Live Voice Chat hologram ring escalation */
+    #home-maya-card[data-live="true"] .home-holo-ring-1 {
+      opacity: 0.96;
+      border-width: 2px;
+      border-color: rgba(34, 211, 238, 0.88);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.55), inset 0 0 18px rgba(168, 85, 247, 0.25);
+      animation-duration: 4.8s;
+    }
+    #home-maya-card[data-live="true"] .home-holo-ring-2 {
+      opacity: 0.98;
+      border-width: 2.5px;
+      border-top-color: #c084fc;
+      border-bottom-color: #22d3ee;
+      border-left-color: rgba(236, 72, 153, 0.45);
+      box-shadow: 0 0 30px rgba(192, 132, 252, 0.6);
+      animation-duration: 2.9s;
+    }
+    #home-maya-card[data-live="true"] .home-holo-ring-3 {
+      opacity: 0.92;
+      border-width: 2.5px;
+      border-color: rgba(34, 211, 238, 0.48);
+      border-left-color: #e879f9;
+      border-right-color: #22d3ee;
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.5);
+      animation-duration: 3.4s;
+    }
+    #home-maya-card[data-live="true"] .home-holo-floor {
+      width: 152px;
+      height: 28px;
+      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.72) 0%, rgba(192, 132, 252, 0.42) 50%, transparent 78%);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.55);
+      animation-duration: 1.4s;
+    }
+    /* State color accents */
+    #home-maya-card[data-state="listening"] .home-holo-ring-1 {
+      border-color: rgba(52, 211, 153, 0.92);
+      box-shadow: 0 0 32px rgba(52, 211, 153, 0.58), inset 0 0 20px rgba(34, 211, 238, 0.3);
+    }
+    #home-maya-card[data-state="thinking"] .home-holo-ring-2 {
+      border-top-color: #f472b6;
+      border-bottom-color: #a855f7;
+      animation-duration: 1.3s;
+    }
+    #home-maya-card[data-state="thinking"] .home-holo-ring-1 {
+      animation-duration: 2.2s;
+    }
+    #home-maya-card[data-state="speaking"] .home-holo-ring-1 {
+      border-color: rgba(34, 211, 238, 0.98);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.68), inset 0 0 22px rgba(232, 121, 249, 0.34);
+      animation-duration: 3s;
+    }
+    #home-maya-card[data-state="speaking"] .home-holo-ring-2 {
+      border-top-color: #f472b6;
+      border-bottom-color: #22d3ee;
+      animation-duration: 1.8s;
+    }
+    /* Full-body robot SVG */
     #home-maya-card .home-robot-svg {
-      width: 124px;
-      height: 124px;
-      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.48));
-      animation: holoFloat 3.2s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      width: 170px;
+      height: 204px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 18px rgba(2, 6, 23, 0.55)) drop-shadow(0 0 18px rgba(34, 211, 238, 0.42));
+      animation: homeBotFloatIdle 3.2s ease-in-out infinite;
+      transition: filter 0.35s ease;
     }
+    #home-maya-card[data-live="true"] .home-robot-svg {
+      filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.6)) drop-shadow(0 0 28px rgba(34, 211, 238, 0.72)) drop-shadow(0 0 16px rgba(192, 132, 252, 0.5));
+      animation: homeBotFloatLive 1.85s ease-in-out infinite;
+    }
+    /* Articulated arms */
+    #home-maya-card .home-bot-arm-l {
+      transform-box: view-box;
+      transform-origin: 62px 118px;
+      animation: homeArmWaveLIdle 3.8s ease-in-out infinite;
+    }
+    #home-maya-card .home-bot-arm-r {
+      transform-box: view-box;
+      transform-origin: 138px 118px;
+      animation: homeArmWaveRIdle 2.9s ease-in-out infinite;
+    }
+    #home-maya-card[data-live="true"] .home-bot-arm-l {
+      animation: homeArmWaveLLive 1.35s ease-in-out infinite;
+    }
+    #home-maya-card[data-live="true"] .home-bot-arm-r {
+      animation: homeArmWaveRLive 1.15s ease-in-out infinite;
+    }
+    /* Eyes & mouth state reactions */
+    #home-maya-card[data-state="thinking"] .nova-eyes-track {
+      animation: novaLookThink 1.3s ease-in-out infinite;
+    }
+    #home-maya-card[data-state="speaking"] .nova-mouth {
+      animation: novaMouthTalk 0.28s ease-in-out infinite;
+    }
+    #home-maya-card[data-live="true"] .nova-antenna-tip {
+      animation-duration: 0.9s;
+    }
+    /* Glowing audio waveform bars */
     #home-maya-card .home-wave {
       display: flex;
       gap: 6px;
       align-items: center;
-      height: 18px;
+      justify-content: center;
+      height: 28px;
       margin-top: 2px;
+      transition: transform 0.25s ease;
     }
     #home-maya-card .home-wave span {
-      width: 5px;
-      height: 16px;
+      width: 4.5px;
+      height: 15px;
       border-radius: 99px;
       background: linear-gradient(to top, #22d3ee, #a855f7, #ec4899);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
       transform-origin: center;
-      animation: holoEqBar 1.15s ease-in-out infinite;
+      animation: holoEqBar 1.2s ease-in-out infinite;
+      transition: box-shadow 0.25s ease, width 0.25s ease;
     }
-    #home-maya-card .home-wave span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
-    #home-maya-card .home-wave span:nth-child(3) { animation-delay: 0.3s; height: 18px; }
-    #home-maya-card .home-wave span:nth-child(4) { animation-delay: 0.45s; height: 13px; }
-    #home-maya-card .home-wave span:nth-child(5) { animation-delay: 0.6s; height: 15px; }
+    #home-maya-card .home-wave span:nth-child(2) { animation-delay: 0.12s; height: 20px; }
+    #home-maya-card .home-wave span:nth-child(3) { animation-delay: 0.24s; height: 14px; }
+    #home-maya-card .home-wave span:nth-child(4) { animation-delay: 0.36s; height: 22px; }
+    #home-maya-card .home-wave span:nth-child(5) { animation-delay: 0.48s; height: 16px; }
+    #home-maya-card .home-wave span:nth-child(6) { animation-delay: 0.6s; height: 20px; }
+    #home-maya-card .home-wave span:nth-child(7) { animation-delay: 0.72s; height: 13px; }
+    #home-maya-card[data-live="true"] .home-wave span {
+      width: 5.5px;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.85), 0 0 8px rgba(236, 72, 153, 0.72);
+      animation-name: homeEqBarActive;
+      animation-duration: 0.58s;
+    }
+    #home-maya-card[data-state="listening"] .home-wave span {
+      background: linear-gradient(to top, #10b981, #22d3ee, #a855f7);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.9);
+      animation-duration: 0.68s;
+    }
+    #home-maya-card[data-state="speaking"] .home-wave span {
+      background: linear-gradient(to top, #22d3ee, #c084fc, #f472b6);
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.92), 0 0 10px rgba(34, 211, 238, 0.85);
+      animation-duration: 0.38s;
+    }
+    #home-maya-card[data-state="thinking"] .home-wave span {
+      background: linear-gradient(to top, #a855f7, #ec4899, #22d3ee);
+      animation-duration: 0.82s;
+    }
+    /* Minimal floating status text (no box border) */
     #home-maya-card .tap-hint {
-      margin-top: 5px;
-      font-size: 11px;
+      margin-top: 4px;
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      color: rgba(241, 245, 249, 0.96);
+      background: transparent;
+      border: none;
+      padding: 0 4px;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(2, 6, 23, 0.95), 0 0 12px rgba(34, 211, 238, 0.35);
+      line-height: 1.45;
+    }
+    #home-maya-card[data-live="true"] .tap-hint {
+      color: #67e8f9;
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.78), 0 1px 8px rgba(2, 6, 23, 0.95);
+      animation: homeStatusPulse 1.3s ease-in-out infinite;
+    }
+    #home-maya-card[data-state="listening"] .tap-hint {
+      color: #6ee7b7;
+      text-shadow: 0 0 14px rgba(52, 211, 153, 0.8), 0 1px 8px rgba(2, 6, 23, 0.95);
+    }
+    #home-maya-card[data-state="thinking"] .tap-hint {
+      color: #e879f9;
+      text-shadow: 0 0 14px rgba(232, 121, 249, 0.8), 0 1px 8px rgba(2, 6, 23, 0.95);
+    }
+    #home-maya-card[data-state="ready"] .tap-hint {
+      color: #fde68a;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.55), 0 1px 8px rgba(2, 6, 23, 0.95);
+    }
+    #home-maya-caption {
+      margin-top: 4px;
+      max-width: 268px;
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: 12px;
       font-weight: 500;
-      color: rgba(248, 250, 252, 0.85);
-      background: rgba(0, 0, 0, 0.38);
-      border: 1px solid rgba(103, 232, 249, 0.22);
-      padding: 2px 11px;
-      border-radius: 99px;
-      backdrop-filter: blur(4px);
+      line-height: 1.5;
+      color: rgba(248, 250, 252, 0.96);
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(2, 6, 23, 0.98);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    #home-maya-caption.hidden {
+      display: none;
+    }
+    #home-maya-controls {
+      margin-top: 8px;
+      width: 100%;
+      max-width: 274px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+    }
+    #home-maya-controls.hidden {
+      display: none;
+    }
+    #home-maya-ask-form {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    #home-maya-text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 10px;
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 9999px !important;
+      outline: none;
+    }
+    #home-maya-text-input::placeholder {
+      color: rgba(203, 213, 225, 0.65);
+    }
+    #home-maya-text-input:focus {
+      border-color: rgba(34, 211, 238, 0.85);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.32);
+    }
+    .home-maya-ctrl-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #f8fafc;
+      background: rgba(34, 211, 238, 0.22);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      cursor: pointer;
+    }
+    .home-maya-ctrl-btn:hover {
+      background: rgba(34, 211, 238, 0.38);
+    }
+    .home-maya-ctrl-btn.stop-btn {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+    .home-maya-ctrl-btn.mic-btn {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    #home-maya-key-btn {
+      align-self: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fef08a;
+      background: rgba(147, 51, 234, 0.38);
+      border: 1px solid rgba(216, 180, 254, 0.55);
+      cursor: pointer;
+    }
+    #home-maya-key-btn.hidden {
+      display: none;
     }
     #holo-ai-stage {
       background:
@@ -703,51 +1060,277 @@
       transform: scale(0.96);
     }
 
-    /* Breaking News Deep Red Vertical Auto-Scroll Box */
+    /* Broadcast Breaking News Card — Full-Width Black / Crimson Diagonal Split */
     .dash-news-viewport {
       position: relative;
-      height: 190px;
+      height: 225px;
       width: 100%;
       overflow: hidden;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-      border: 2px solid #ef4444;
-      box-shadow: 0 8px 22px rgba(153, 27, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      border-radius: 0;
+      background:
+        linear-gradient(112deg,
+          #050000 0%,
+          #050000 32%,
+          #a00000 32.4%,
+          #dc0000 100%);
+      border: 0;
+      border-top: 2px solid rgba(255, 230, 0, 0.45);
+      border-bottom: 2px solid rgba(255, 230, 0, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
+    @media (max-width: 767px) {
+      .dash-live-fullbleed {
+        margin-left: -1rem;
+        margin-right: -1rem;
+        width: calc(100% + 2rem);
+        border-radius: 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+      }
+    }
+
+    /* Animated bright yellow (#ffe600) accent bars */
+    .dash-news-accent-top {
+      position: absolute;
+      top: 0;
+      left: 8%;
+      width: 120px;
+      height: 5px;
+      background: #ffe600;
+      box-shadow: 0 0 10px rgba(255, 230, 0, 0.7);
+      z-index: 4;
+      pointer-events: none;
+      animation: newsAccentTop 4.2s ease-in-out infinite;
+    }
+
+    .dash-news-accent-left {
+      position: absolute;
+      top: 22%;
+      left: 0;
+      width: 6px;
+      height: 54px;
+      background: #ffe600;
+      box-shadow: 0 0 10px rgba(255, 230, 0, 0.65);
+      z-index: 4;
+      pointer-events: none;
+      animation: newsAccentSide 3.6s ease-in-out infinite;
+    }
+
+    .dash-news-accent-right {
+      position: absolute;
+      bottom: 18%;
+      right: 0;
+      width: 7px;
+      height: 62px;
+      background: #ffe600;
+      box-shadow: 0 0 12px rgba(255, 230, 0, 0.75);
+      z-index: 4;
+      pointer-events: none;
+      animation: newsAccentSide 3.6s ease-in-out 1.4s infinite;
+    }
+
+    @keyframes newsAccentTop {
+      0%, 100% { transform: translateX(-20px); opacity: 0.25; }
+      14%, 34% { transform: translateX(0); opacity: 1; }
+      48% { transform: translateX(180px); opacity: 0; }
+      65%, 80% { transform: translateX(-20px); opacity: 0; }
+    }
+
+    @keyframes newsAccentSide {
+      0%, 100% { transform: scaleY(0.2); opacity: 0.2; }
+      20%, 42% { transform: scaleY(1); opacity: 1; }
+      60% { transform: scaleY(0.15); opacity: 0; }
+    }
+
+    /* Headline stage */
     .dash-news-track {
+      position: relative;
+      z-index: 2;
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
-      flex-direction: column;
-      will-change: transform;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      align-items: center;
+      justify-content: center;
     }
 
     .dash-news-slide {
-      height: 190px;
-      min-height: 190px;
-      max-height: 190px;
-      flex: 0 0 190px;
+      position: relative;
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 18px 20px;
+      padding: 16px 12px;
       background: transparent;
       border: 0;
       overflow: hidden;
     }
 
     .dash-news-slide-text {
-      color: #ffffff;
-      font-size: clamp(20px, 2.3vw, 22px);
-      font-weight: 800;
-      line-height: 1.4;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
+      font-size: clamp(20px, 5vw, 27px);
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      transform: scaleY(1.18);
+      transform-origin: center center;
+      text-shadow: 2px 3px 0 #000000, 0 5px 14px rgba(0, 0, 0, 0.9);
       margin: 0;
       width: 100%;
+      max-width: 100%;
       word-break: break-word;
+      will-change: transform, opacity, text-shadow;
+    }
+
+    .dash-news-slide-text.is-entering {
+      animation:
+        newsHeadlineRise 0.42s cubic-bezier(0.18, 0.9, 0.25, 1) forwards,
+        newsGlitchShift 3.2s steps(1, end) 0.55s infinite;
+    }
+
+    .dash-news-line {
+      display: block;
+    }
+    .dash-news-line.is-yellow {
+      color: #ffe600;
+    }
+    .dash-news-line.is-white {
+      color: #ffffff;
+    }
+
+    @keyframes newsHeadlineRise {
+      0% {
+        opacity: 0;
+        transform: translateY(38px) scaleY(1.18);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1.18);
+      }
+    }
+
+    @keyframes newsGlitchShift {
+      0%, 68%, 73%, 100% {
+        transform: translateX(0) scaleY(1.18);
+        text-shadow: 2px 3px 0 #000000, 0 5px 14px rgba(0, 0, 0, 0.9);
+      }
+      69% {
+        transform: translateX(-4px) scaleY(1.18);
+        text-shadow: 4px 0 0 rgba(255, 230, 0, 0.85), -3px 0 0 rgba(220, 0, 0, 0.9), 2px 3px 0 #000000;
+      }
+      71% {
+        transform: translateX(3px) scaleY(1.18);
+        text-shadow: -3px 0 0 rgba(255, 255, 255, 0.7), 3px 0 0 rgba(0, 0, 0, 0.9), 2px 3px 0 #000000;
+      }
+    }
+
+    /* Fast diagonal red-and-yellow geometric wipe overlay (< 1 second, clears 100% off-screen) */
+    .dash-news-wipe {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .dash-news-wipe .wipe-bar {
+      position: absolute;
+      top: -15%;
+      bottom: -15%;
+      left: -80%;
+      transform: skewX(-22deg);
+      will-change: left;
+    }
+
+    .dash-news-wipe .wipe-red {
+      width: 65%;
+      background: linear-gradient(90deg, #7f0000 0%, #dc0000 65%, #a00000 100%);
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.65);
+    }
+
+    .dash-news-wipe .wipe-yellow {
+      width: 28%;
+      background: #ffe600;
+      box-shadow: 0 0 18px rgba(255, 230, 0, 0.75);
+    }
+
+    .dash-news-wipe.is-sweeping {
+      opacity: 1;
+      visibility: visible;
+    }
+    .dash-news-wipe.is-sweeping .wipe-red {
+      animation: newsDiagWipeFull 0.58s cubic-bezier(0.65, 0, 0.3, 1) forwards;
+    }
+    .dash-news-wipe.is-sweeping .wipe-yellow {
+      animation: newsDiagWipeFull 0.58s cubic-bezier(0.65, 0, 0.3, 1) 0.1s forwards;
+    }
+
+    @keyframes newsDiagWipeFull {
+      0% { left: -80%; }
+      100% { left: 165%; }
+    }
+
+    .icon-drive {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+
+    /* Official-style Sign in with Google Button */
+    .gsi-material-button {
+      -webkit-user-select: none;
+      user-select: none;
+      background-color: #ffffff;
+      border: 1px solid #747775;
+      border-radius: 20px;
+      color: #1f1f1f;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', 'Roboto', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      height: 44px;
+      letter-spacing: 0.2px;
+      padding: 0 18px;
+      position: relative;
+      transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      overflow: hidden;
+    }
+    .gsi-material-button:hover {
+      box-shadow: 0 4px 16px rgba(66, 133, 244, 0.35);
+      background-color: #f8fafc;
+    }
+    .gsi-material-button:active {
+      transform: scale(0.98);
+    }
+    .gsi-material-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+    .gsi-material-button .gsi-material-button-content-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .gsi-material-button .gsi-material-button-icon {
+      height: 20px;
+      width: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -799,6 +1382,11 @@
         <button data-tab="tools" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
           <span class="icon-colorful icon-tools shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
           <span>Health, Net &amp; Map</span>
+        </button>
+        <button data-tab="drive" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <span class="icon-colorful icon-drive shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></span>
+          <span>Google Drive</span>
+          <span id="sidebar-drive-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/70 text-slate-300 font-semibold">OFF</span>
         </button>
       </nav>
     </div>
@@ -868,100 +1456,196 @@
               </div>
             </div>
 
-            <!-- 1. HOME PAGE: Full NOVA Robot Card (Tap to Open Expanded Agent Modal) -->
-            <div id="home-maya-card" role="button" tabindex="0" aria-label="Open Maya AI Live Assistant" class="w-full md:w-[270px] shrink-0">
-              <svg viewBox="0 0 120 120" class="home-robot-svg" xmlns="http://www.w3.org/2000/svg">
-                          <defs>
-                            <linearGradient id="homeNovaSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stop-color="#ffffff"/>
-                              <stop offset="45%" stop-color="#dbe4f0"/>
-                              <stop offset="80%" stop-color="#94a3b8"/>
-                              <stop offset="100%" stop-color="#64748b"/>
-                            </linearGradient>
-                            <linearGradient id="homeNovaBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                              <stop offset="0%" stop-color="#f1f5f9"/>
-                              <stop offset="55%" stop-color="#cbd5e1"/>
-                              <stop offset="100%" stop-color="#64748b"/>
-                            </linearGradient>
-                            <linearGradient id="homeNovaVisor" x1="0%" y1="0%" x2="0%" y2="100%">
-                              <stop offset="0%" stop-color="#0f172a"/>
-                              <stop offset="50%" stop-color="#020617"/>
-                              <stop offset="100%" stop-color="#0b1529"/>
-                            </linearGradient>
-                            <linearGradient id="homeNovaEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                              <stop offset="0%" stop-color="#a5f3fc"/>
-                              <stop offset="55%" stop-color="#22d3ee"/>
-                              <stop offset="100%" stop-color="#06b6d4"/>
-                            </linearGradient>
-                            <linearGradient id="homeNovaMouthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                              <stop offset="0%" stop-color="#fb923c"/>
-                              <stop offset="50%" stop-color="#fdba74"/>
-                              <stop offset="100%" stop-color="#f97316"/>
-                            </linearGradient>
-                            <linearGradient id="homeNovaEarRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stop-color="#38bdf8"/>
-                              <stop offset="100%" stop-color="#f472b6"/>
-                            </linearGradient>
-                            <filter id="homeNovaCyanGlow" x="-60%" y="-60%" width="220%" height="220%">
-                              <feGaussianBlur stdDeviation="2.8" result="b"/>
-                              <feMerge>
-                                <feMergeNode in="b"/>
-                                <feMergeNode in="SourceGraphic"/>
-                              </feMerge>
-                            </filter>
-                            <filter id="homeNovaOrangeGlow" x="-60%" y="-60%" width="220%" height="220%">
-                              <feGaussianBlur stdDeviation="2.2" result="b"/>
-                              <feMerge>
-                                <feMergeNode in="b"/>
-                                <feMergeNode in="SourceGraphic"/>
-                              </feMerge>
-                            </filter>
-                          </defs>
-                          <circle cx="60" cy="58" r="46" fill="none" stroke="rgba(165,243,252,0.18)" stroke-width="1" stroke-dasharray="4 5"/>
-                          <circle cx="20" cy="22" r="1.8" fill="#67e8f9" opacity="0.85"/>
-                          <circle cx="100" cy="26" r="1.6" fill="#f9a8d4" opacity="0.85"/>
-                          <circle cx="16" cy="74" r="1.3" fill="#c4b5fd" opacity="0.8"/>
-                          <circle cx="104" cy="68" r="1.4" fill="#67e8f9" opacity="0.75"/>
-                          <rect x="57.5" y="11" width="5" height="15" rx="2.5" fill="url(#homeNovaSilver)"/>
-                          <circle cx="60" cy="10" r="5" fill="#22d3ee" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
-                          <circle cx="58.5" cy="8.5" r="1.6" fill="#ffffff" opacity="0.9"/>
-                          <path d="M30 118 C30 96, 42 89, 60 89 C78 89, 90 96, 90 118 Z" fill="url(#homeNovaBodyGrad)" stroke="#e2e8f0" stroke-width="1.2"/>
-                          <path d="M46 95 C52 99, 68 99, 74 95" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-                          <circle cx="60" cy="104" r="5.2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.1"/>
-                          <circle cx="60" cy="104" r="3" fill="#22d3ee" filter="url(#homeNovaCyanGlow)"/>
-                          <circle cx="59" cy="103" r="1" fill="#ffffff"/>
-                          <rect x="12" y="47" width="12" height="26" rx="6" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
-                          <rect x="10" y="52" width="4" height="16" rx="2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
-                          <rect x="96" y="47" width="12" height="26" rx="6" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
-                          <rect x="106" y="52" width="4" height="16" rx="2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
-                          <rect x="51" y="83" width="18" height="9" rx="4" fill="#475569"/>
-                          <rect x="21" y="24" width="78" height="64" rx="30" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1.2"/>
-                          <path d="M36 33 C48 26, 72 26, 84 33" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
-                          <rect x="28" y="35" width="64" height="43" rx="18" fill="url(#homeNovaVisor)" stroke="rgba(103,232,249,0.55)" stroke-width="1.4"/>
-                          <path d="M36 42 C45 38, 60 38, 68 41 C54 42, 43 45, 36 52 Z" fill="rgba(255,255,255,0.12)"/>
-                          <g class="nova-eyes-track">
-                            <g class="nova-eyes-blink" filter="url(#homeNovaCyanGlow)">
-                              <rect x="39" y="45" width="14" height="17" rx="7" fill="url(#homeNovaEyeGrad)"/>
-                              <circle cx="43.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
-                              <circle cx="48.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
-                              <rect x="67" y="45" width="14" height="17" rx="7" fill="url(#homeNovaEyeGrad)"/>
-                              <circle cx="71.5" cy="49.5" r="2.4" fill="#ffffff" opacity="0.92"/>
-                              <circle cx="76.5" cy="56.5" r="1.1" fill="#ecfeff" opacity="0.75"/>
-                            </g>
-                          </g>
-                          <ellipse cx="38" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
-                          <ellipse cx="82" cy="66" rx="3.5" ry="1.8" fill="#f472b6" opacity="0.35"/>
-                          <g class="nova-mouth" filter="url(#homeNovaOrangeGlow)">
-                            <path d="M49 66.5 Q60 75 71 66.5" fill="none" stroke="url(#homeNovaMouthGrad)" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="51" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
-                            <circle cx="60" cy="71" r="1.1" fill="#fff7ed" opacity="0.9"/>
-                            <circle cx="69" cy="68" r="1" fill="#fff7ed" opacity="0.85"/>
-                          </g>
-                        </svg>
-              <div class="home-wave" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
+            <!-- 1. HOME PAGE: Transparent Full-Body 3D-Style Maya Robot (One-Touch Live Malayalam Voice Chat) -->
+            <div id="home-maya-card" role="button" tabindex="0" aria-pressed="false" aria-label="Start or stop Maya Live Malayalam Voice Chat" data-live="false" data-state="idle" class="shrink-0">
+              <div class="home-bot-stage">
+                <div class="home-holo-rings" aria-hidden="true">
+                  <div class="home-holo-ring home-holo-ring-1"></div>
+                  <div class="home-holo-ring home-holo-ring-2"></div>
+                  <div class="home-holo-ring home-holo-ring-3"></div>
+                  <div class="home-holo-floor"></div>
+                </div>
+                <svg viewBox="0 0 200 240" class="home-robot-svg" xmlns="http://www.w3.org/2000/svg" fill="none">
+                  <defs>
+                    <linearGradient id="homeNovaSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="38%" stop-color="#e2e8f0"/>
+                      <stop offset="76%" stop-color="#94a3b8"/>
+                      <stop offset="100%" stop-color="#475569"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaLimb" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#f8fafc"/>
+                      <stop offset="48%" stop-color="#cbd5e1"/>
+                      <stop offset="100%" stop-color="#64748b"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaTorso" x1="15%" y1="0%" x2="85%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="42%" stop-color="#dbeafe"/>
+                      <stop offset="78%" stop-color="#94a3b8"/>
+                      <stop offset="100%" stop-color="#475569"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaJoint" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#475569"/>
+                      <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#0f172a"/>
+                      <stop offset="50%" stop-color="#020617"/>
+                      <stop offset="100%" stop-color="#0b1529"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#cffafe"/>
+                      <stop offset="50%" stop-color="#22d3ee"/>
+                      <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaMouthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#fb923c"/>
+                      <stop offset="50%" stop-color="#fde047"/>
+                      <stop offset="100%" stop-color="#f97316"/>
+                    </linearGradient>
+                    <linearGradient id="homeNovaEarRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#e879f9"/>
+                    </linearGradient>
+                    <radialGradient id="homeNovaCore" cx="50%" cy="45%" r="55%">
+                      <stop offset="0%" stop-color="#ecfeff"/>
+                      <stop offset="45%" stop-color="#22d3ee"/>
+                      <stop offset="100%" stop-color="#7c3aed"/>
+                    </radialGradient>
+                    <filter id="homeNovaCyanGlow" x="-70%" y="-70%" width="240%" height="240%">
+                      <feGaussianBlur stdDeviation="3.2" result="b"/>
+                      <feMerge>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                    <filter id="homeNovaOrangeGlow" x="-70%" y="-70%" width="240%" height="240%">
+                      <feGaussianBlur stdDeviation="2.4" result="b"/>
+                      <feMerge>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+
+                  <!-- Subtle floating ambient sparkles -->
+                  <circle cx="32" cy="34" r="2.2" fill="#67e8f9" opacity="0.85" filter="url(#homeNovaCyanGlow)"/>
+                  <circle cx="170" cy="42" r="2" fill="#e879f9" opacity="0.85" filter="url(#homeNovaCyanGlow)"/>
+                  <circle cx="24" cy="146" r="1.8" fill="#c084fc" opacity="0.8"/>
+                  <circle cx="176" cy="138" r="1.9" fill="#38bdf8" opacity="0.8"/>
+
+                  <!-- Left Leg + Futuristic Boot -->
+                  <g>
+                    <rect x="73" y="164" width="21" height="40" rx="10" fill="url(#homeNovaLimb)" stroke="#e2e8f0" stroke-width="1"/>
+                    <rect x="75" y="180" width="17" height="5" rx="2.5" fill="url(#homeNovaJoint)"/>
+                    <path d="M68 202 C68 195, 73 192, 84 192 C94 192, 97 197, 97 206 C97 211, 93 215, 86 215 L69 215 C63 215, 62 208, 68 202 Z" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1"/>
+                    <rect x="65" y="212" width="30" height="4" rx="2" fill="#22d3ee" filter="url(#homeNovaCyanGlow)"/>
+                  </g>
+
+                  <!-- Right Leg + Futuristic Boot -->
+                  <g>
+                    <rect x="106" y="164" width="21" height="40" rx="10" fill="url(#homeNovaLimb)" stroke="#e2e8f0" stroke-width="1"/>
+                    <rect x="108" y="180" width="17" height="5" rx="2.5" fill="url(#homeNovaJoint)"/>
+                    <path d="M132 202 C132 195, 127 192, 116 192 C106 192, 103 197, 103 206 C103 211, 107 215, 114 215 L131 215 C137 215, 138 208, 132 202 Z" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1"/>
+                    <rect x="105" y="212" width="30" height="4" rx="2" fill="#22d3ee" filter="url(#homeNovaCyanGlow)"/>
+                  </g>
+
+                  <!-- Waist / Pelvis Joint -->
+                  <rect x="74" y="154" width="52" height="16" rx="8" fill="url(#homeNovaJoint)" stroke="#64748b" stroke-width="1"/>
+                  <rect x="86" y="158" width="28" height="4" rx="2" fill="#22d3ee" opacity="0.7" filter="url(#homeNovaCyanGlow)"/>
+
+                  <!-- Left Waving Arm -->
+                  <g class="home-bot-arm-l">
+                    <circle cx="62" cy="118" r="9.5" fill="url(#homeNovaJoint)" stroke="#94a3b8" stroke-width="1"/>
+                    <rect x="32" y="110.5" width="32" height="15" rx="7.5" transform="rotate(37 62 118)" fill="url(#homeNovaLimb)" stroke="#f1f5f9" stroke-width="1"/>
+                    <circle cx="38" cy="100" r="6" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
+                    <ellipse cx="32" cy="94" rx="8.5" ry="7.5" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1"/>
+                    <path d="M26 91 C24 85, 29 83, 32 88" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Right Waving Arm -->
+                  <g class="home-bot-arm-r">
+                    <circle cx="138" cy="118" r="9.5" fill="url(#homeNovaJoint)" stroke="#94a3b8" stroke-width="1"/>
+                    <rect x="136" y="110.5" width="32" height="15" rx="7.5" transform="rotate(-37 138 118)" fill="url(#homeNovaLimb)" stroke="#f1f5f9" stroke-width="1"/>
+                    <circle cx="162" cy="100" r="6" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
+                    <ellipse cx="168" cy="94" rx="8.5" ry="7.5" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1"/>
+                    <path d="M174 91 C176 85, 171 83, 168 88" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Sculpted 3D Torso -->
+                  <path d="M64 114 C64 104, 76 99, 100 99 C124 99, 136 104, 136 114 L129 152 C127 160, 118 164, 100 164 C82 164, 73 160, 71 152 Z" fill="url(#homeNovaTorso)" stroke="#f8fafc" stroke-width="1.3"/>
+                  <!-- Chest specular highlight & collar seam -->
+                  <path d="M76 111 C86 105, 114 105, 124 111" stroke="rgba(255,255,255,0.85)" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M80 118 C88 123, 112 123, 120 118" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+                  <!-- Glowing Arc Core on Chest -->
+                  <circle cx="100" cy="136" r="13.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.6"/>
+                  <circle cx="100" cy="136" r="9.5" fill="url(#homeNovaCore)" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
+                  <circle cx="97.2" cy="133" r="3" fill="#ffffff" opacity="0.9"/>
+                  <!-- Side torso trim lights -->
+                  <rect x="73" y="132" width="4" height="14" rx="2" fill="#22d3ee" opacity="0.7" filter="url(#homeNovaCyanGlow)"/>
+                  <rect x="123" y="132" width="4" height="14" rx="2" fill="#e879f9" opacity="0.7" filter="url(#homeNovaCyanGlow)"/>
+
+                  <!-- Neck Joint -->
+                  <rect x="89" y="92" width="22" height="11" rx="5" fill="url(#homeNovaJoint)"/>
+
+                  <!-- Antenna -->
+                  <rect x="97.2" y="14" width="5.6" height="18" rx="2.8" fill="url(#homeNovaSilver)"/>
+                  <circle cx="100" cy="12" r="6" fill="#22d3ee" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
+                  <circle cx="98" cy="10" r="2" fill="#ffffff" opacity="0.92"/>
+
+                  <!-- Ear Pods -->
+                  <rect x="46" y="53" width="13" height="29" rx="6.5" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
+                  <rect x="43.5" y="58" width="4.5" height="19" rx="2.2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
+                  <rect x="141" y="53" width="13" height="29" rx="6.5" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
+                  <rect x="152" y="58" width="4.5" height="19" rx="2.2" fill="url(#homeNovaEarRing)" filter="url(#homeNovaCyanGlow)"/>
+
+                  <!-- 3D Rounded Silver Head Helmet -->
+                  <rect x="56" y="29" width="88" height="68" rx="32" fill="url(#homeNovaSilver)" stroke="#f8fafc" stroke-width="1.5"/>
+                  <path d="M74 39 C88 31, 112 31, 126 39" stroke="rgba(255,255,255,0.9)" stroke-width="3.2" stroke-linecap="round"/>
+
+                  <!-- Glossy Dark Visor -->
+                  <rect x="65" y="40" width="70" height="47" rx="19" fill="url(#homeNovaVisor)" stroke="rgba(103,232,249,0.62)" stroke-width="1.6"/>
+                  <path d="M73 48 C84 43, 102 43, 112 47 C96 48, 82 52, 73 59 Z" fill="rgba(255,255,255,0.14)"/>
+
+                  <!-- Glowing Cyan Eyes (Blink + Look Track) -->
+                  <g class="nova-eyes-track">
+                    <g class="nova-eyes-blink" filter="url(#homeNovaCyanGlow)">
+                      <rect x="77" y="51" width="15.5" height="19" rx="7.75" fill="url(#homeNovaEyeGrad)"/>
+                      <circle cx="82" cy="56" r="2.7" fill="#ffffff" opacity="0.94"/>
+                      <circle cx="87.5" cy="64" r="1.2" fill="#ecfeff" opacity="0.78"/>
+                      <rect x="107.5" y="51" width="15.5" height="19" rx="7.75" fill="url(#homeNovaEyeGrad)"/>
+                      <circle cx="112.5" cy="56" r="2.7" fill="#ffffff" opacity="0.94"/>
+                      <circle cx="118" cy="64" r="1.2" fill="#ecfeff" opacity="0.78"/>
+                    </g>
+                  </g>
+
+                  <!-- Soft Pink Cheek Glow -->
+                  <ellipse cx="75" cy="74" rx="4" ry="2" fill="#f472b6" opacity="0.4"/>
+                  <ellipse cx="125" cy="74" rx="4" ry="2" fill="#f472b6" opacity="0.4"/>
+
+                  <!-- Glowing Orange Smile / Talking Mouth -->
+                  <g class="nova-mouth" filter="url(#homeNovaOrangeGlow)">
+                    <path d="M88 74.5 Q100 84 112 74.5" stroke="url(#homeNovaMouthGrad)" stroke-width="3.6" stroke-linecap="round"/>
+                    <circle cx="91" cy="76.5" r="1.1" fill="#fff7ed" opacity="0.9"/>
+                    <circle cx="100" cy="79.5" r="1.2" fill="#fff7ed" opacity="0.95"/>
+                    <circle cx="109" cy="76.5" r="1.1" fill="#fff7ed" opacity="0.9"/>
+                  </g>
+                </svg>
               </div>
-              <div class="tap-hint">Maya തുറക്കാൻ ടാപ്പ് ചെയ്യുക</div>
+              <div class="home-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div id="home-maya-status" class="tap-hint">മായയോട് സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക</div>
+              <div id="home-maya-caption" class="hidden" aria-live="polite"></div>
+              <div id="home-maya-controls" class="hidden">
+                <form id="home-maya-ask-form" autocomplete="off">
+                  <input id="home-maya-text-input" type="text" placeholder="മലയാളത്തിൽ ചോദിക്കൂ..." aria-label="മായയോട് ചോദിക്കൂ" />
+                  <button type="submit" id="home-maya-send-btn" class="home-maya-ctrl-btn" title="അയയ്ക്കുക" aria-label="അയയ്ക്കുക">➤</button>
+                  <button type="button" id="home-maya-mic-btn" class="home-maya-ctrl-btn mic-btn" title="മൈക്ക്" aria-label="മൈക്ക് വീണ്ടും തുടങ്ങുക">🎤</button>
+                  <button type="button" id="home-maya-stop-btn" class="home-maya-ctrl-btn stop-btn" title="നിർത്തുക" aria-label="ലൈവ് ചാറ്റ് നിർത്തുക">✕</button>
+                </form>
+                <button type="button" id="home-maya-key-btn" class="hidden">🔑 API കീ ചേർക്കുക</button>
+              </div>
             </div>
           </div>
         </div>
@@ -994,7 +1678,7 @@
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)] gap-4">
-          <section class="bg-studio-card border border-studio-border rounded-2xl overflow-hidden">
+          <section class="dash-live-fullbleed bg-studio-card border border-studio-border rounded-2xl overflow-hidden">
             <div class="px-4 py-3 border-b border-studio-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
@@ -1033,8 +1717,8 @@
               <div id="dash-preview-box" class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
                 <video id="dash-preview-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover hidden"></video>
                 <iframe id="dash-preview-iframe" title="Live Stream Embed" class="w-full h-full border-0 hidden" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                <div id="dash-preview-news" class="hidden w-full h-full overflow-y-auto scrollbar-thin bg-gradient-to-br from-[#0b1526] via-[#0f1d35] to-[#08111f] p-4 flex flex-col gap-3 text-left">
-                  <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-700/60 pb-2.5">
+                <div id="dash-preview-news" class="hidden w-full h-full overflow-hidden bg-gradient-to-br from-[#0b1526] via-[#0f1d35] to-[#08111f] flex flex-col text-left">
+                  <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-700/60 px-3 py-2.5">
                     <div class="min-w-0">
                       <div class="flex items-center gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">NEWS AI</span>
@@ -1055,6 +1739,13 @@
                     </div>
                   </div>
                   <div id="dash-news-viewport" class="dash-news-viewport" aria-live="polite">
+                    <span class="dash-news-accent-top" aria-hidden="true"></span>
+                    <span class="dash-news-accent-left" aria-hidden="true"></span>
+                    <span class="dash-news-accent-right" aria-hidden="true"></span>
+                    <div id="dash-news-wipe" class="dash-news-wipe" aria-hidden="true">
+                      <span class="wipe-bar wipe-red"></span>
+                      <span class="wipe-bar wipe-yellow"></span>
+                    </div>
                     <ul id="dash-news-list" class="dash-news-track list-none"></ul>
                   </div>
                 </div>
@@ -1111,7 +1802,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <button data-goto="assistant" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-cyan-400/50">
             <span class="icon-colorful icon-maya shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></span><span class="text-xs font-medium">Talk to Maya</span>
           </button>
@@ -1124,8 +1815,11 @@
           <button data-goto="ledger" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-amber-400/50">
             <span class="icon-colorful icon-ledger shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span><span class="text-xs font-medium">Debit / Credit</span>
           </button>
-          <button data-goto="tools" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-purple-400/50 col-span-2 sm:col-span-1">
+          <button data-goto="tools" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-purple-400/50">
             <span class="icon-colorful icon-tools shrink-0"><i data-lucide="settings" class="w-4 h-4"></i></span><span class="text-xs font-medium">Studio Tools</span>
+          </button>
+          <button data-goto="drive" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-sky-400/50">
+            <span class="icon-colorful icon-drive shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></span><span class="text-xs font-medium">Google Drive</span>
           </button>
         </div>
 
@@ -2011,6 +2705,106 @@
         </div>
       </section>
 
+      <!-- TAB 8: GOOGLE DRIVE -->
+      <section id="tab-drive" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2.5">
+              <span class="icon-colorful icon-drive"><i data-lucide="hard-drive" class="w-5 h-5"></i></span>
+              <span>Google Drive</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">Browse, search, upload, download, and organize your Google Drive files.</p>
+          </div>
+        </div>
+
+        <div id="drive-auth-loading" class="bg-studio-card border border-studio-border rounded-2xl p-10 text-center space-y-3">
+          <div class="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="text-xs text-slate-400">Checking Google Drive connection...</p>
+        </div>
+
+        <div id="drive-signed-out" class="hidden bg-studio-card border border-studio-border rounded-2xl p-8 sm:p-10 text-center space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center mx-auto">
+            <i data-lucide="hard-drive" class="w-8 h-8 text-sky-400"></i>
+          </div>
+          <div class="space-y-2 max-w-md mx-auto">
+            <h3 class="text-xl font-bold text-white">Connect Google Drive</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Sign in with your Google account to access your real Google Drive files inside Studio AI Hub. With your permission, you can browse folders, search, upload, download, rename, and organize files.</p>
+          </div>
+          <div id="drive-auth-notice" class="hidden"></div>
+          <div>
+            <button id="btn-drive-signin" type="button" class="gsi-material-button">
+              <div class="gsi-material-button-state"></div>
+              <div class="gsi-material-button-content-wrapper">
+                <div class="gsi-material-button-icon">
+                  <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                    <path fill="none" d="M0 0h48v48H0z"></path>
+                  </svg>
+                </div>
+                <span id="drive-signin-label" class="gsi-material-button-contents">Sign in with Google</span>
+              </div>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 max-w-sm mx-auto">Your access token stays only in memory while this tab is open and clears when you sign out.</p>
+        </div>
+
+        <div id="drive-workspace" class="hidden space-y-4">
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="drive-user-avatar" alt="Google account avatar" class="w-10 h-10 rounded-full border border-studio-border object-cover hidden shrink-0" />
+              <div class="min-w-0">
+                <div id="drive-user-name" class="text-sm font-semibold text-white truncate">Google Account</div>
+                <div id="drive-user-email" class="text-xs text-slate-400 truncate"></div>
+                <div id="drive-storage-quota" class="text-[11px] text-cyan-300 mt-0.5"></div>
+              </div>
+            </div>
+            <button id="btn-drive-signout" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 shrink-0">Sign out</button>
+          </div>
+
+          <div id="drive-status-banner" class="hidden">
+            <span id="drive-status-banner-text"></span>
+            <button id="btn-drive-reauth" type="button" class="hidden px-3 py-1 rounded-lg bg-white text-slate-900 font-semibold text-[11px]">Reconnect</button>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <form id="drive-search-form" class="flex gap-2 flex-1 max-w-md">
+                <input id="drive-search-input" type="text" placeholder="Search files in Drive..." class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0">Search</button>
+                <button id="btn-drive-search-clear" type="button" class="px-2.5 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-300 text-xs shrink-0" title="Clear search">✕</button>
+              </form>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="drive-upload-input" type="file" multiple class="hidden" />
+                <button id="btn-drive-upload" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload</span>
+                </button>
+                <button id="btn-drive-new-folder" type="button" class="px-3 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-500/40 text-blue-200 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i><span>New Folder</span>
+                </button>
+                <button id="btn-drive-refresh" type="button" class="px-3 py-2 rounded-xl bg-studio-card2 hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-medium flex items-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap border-b border-studio-border/80 pb-2.5">
+              <div id="drive-breadcrumbs" class="flex items-center gap-1.5 flex-wrap"></div>
+              <div id="drive-item-count" class="text-[11px] text-slate-400"></div>
+            </div>
+
+            <div id="drive-empty-state" class="hidden py-10 text-center space-y-2">
+              <i data-lucide="folder-open" class="w-9 h-9 text-slate-600 mx-auto"></i>
+              <p id="drive-empty-text" class="text-xs text-slate-400 max-w-sm mx-auto">This folder is empty.</p>
+            </div>
+
+            <div id="drive-files-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -2456,57 +3250,204 @@
           );
         }
 
-        // 3. Fallback: Indian English/Hindi Female voice if OS has no ml-IN female voice installed
-        if (!voice) {
-          voice = cachedVoices.find(v =>
-            v.lang && (v.lang.toLowerCase().includes('en-in') || v.lang.toLowerCase().includes('hi-in')) &&
-            femalePatterns.test(v.name || '') &&
-            !malePatterns.test(v.name || '')
-          );
-        }
-
+        // 3. Do NOT fall back to en-IN / hi-IN voices for Malayalam script —
+        // they produce garbled, unintelligible audio. Return null so our
+        // authentic Malayalam female /api/tts audio engine speaks cleanly.
         return voice || null;
       }
 
-      function speakMalayalam(text, onDone = null) {
+      let _mayaMlAudioEl = null;
+      let _mayaMlPlaySeq = 0;
+      const MAYA_SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+      function getMayaMlAudioEl() {
+        if (!_mayaMlAudioEl) {
+          _mayaMlAudioEl = new Audio();
+          _mayaMlAudioEl.preload = 'auto';
+          _mayaMlAudioEl.setAttribute('playsinline', '');
+          _mayaMlAudioEl.setAttribute('webkit-playsinline', '');
+        }
+        return _mayaMlAudioEl;
+      }
+
+      function unlockMayaMlAudio() {
+        try {
+          const a = getMayaMlAudioEl();
+          a.muted = true;
+          a.src = MAYA_SILENT_WAV;
+          const p = a.play();
+          if (p && p.then) {
+            p.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; });
+          } else {
+            a.muted = false;
+          }
+        } catch (_) {}
+      }
+
+      function stopMayaMlAudio() {
+        _mayaMlPlaySeq++;
+        try {
+          if (_mayaMlAudioEl) {
+            _mayaMlAudioEl.onended = null;
+            _mayaMlAudioEl.onerror = null;
+            _mayaMlAudioEl.pause();
+          }
+        } catch (_) {}
+      }
+
+      function splitMalayalamForTts(text, maxLen = 155) {
+        const cleaned = String(text || '')
+          .replace(/https?:\/\/\S+/g, ' ')
+          .replace(/[*#_`~>\[\]]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) return [];
+        const parts = cleaned.match(/[^.!?।]+[.!?।]*/g) || [cleaned];
+        const chunks = [];
+        let cur = '';
+        for (const raw of parts) {
+          const s = raw.trim();
+          if (!s) continue;
+          if (s.length <= maxLen) {
+            if (cur && (cur.length + 1 + s.length) > maxLen) {
+              chunks.push(cur);
+              cur = s;
+            } else {
+              cur = cur ? `${cur} ${s}` : s;
+            }
+          } else {
+            if (cur) { chunks.push(cur); cur = ''; }
+            const words = s.split(' ');
+            for (const w of words) {
+              if (!w) continue;
+              if (cur && (cur.length + 1 + w.length) > maxLen) {
+                chunks.push(cur);
+                cur = w;
+              } else {
+                cur = cur ? `${cur} ${w}` : w;
+              }
+            }
+          }
+        }
+        if (cur) chunks.push(cur);
+        return chunks;
+      }
+
+      function playMalayalamAudioUrl(url, mySeq) {
+        return new Promise((resolve, reject) => {
+          if (mySeq !== _mayaMlPlaySeq) return resolve(false);
+          const a = getMayaMlAudioEl();
+          let settled = false;
+          let timeoutId = null;
+          const finish = (ok, err) => {
+            if (settled) return;
+            settled = true;
+            if (timeoutId) clearTimeout(timeoutId);
+            a.onended = null;
+            a.onerror = null;
+            if (ok) resolve(true);
+            else reject(err || new Error('audio failed'));
+          };
+          a.muted = false;
+          a.volume = 1;
+          a.referrerPolicy = 'no-referrer';
+          a.onended = () => finish(true);
+          a.onerror = () => finish(false, new Error('audio load error'));
+          timeoutId = setTimeout(() => finish(true), 22000);
+          a.src = url;
+          const pr = a.play();
+          if (pr && pr.catch) pr.catch((e) => finish(false, e));
+        });
+      }
+
+      function speakMalayalamNativeOnly(text, onDone = null) {
+        try {
+          if (!('speechSynthesis' in window)) { if (onDone) onDone(false); return; }
+          const femaleVoice = getStrictFemaleMalayalamVoice();
+          if (!femaleVoice) { if (onDone) onDone(false); return; }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ml-IN';
+          utter.voice = femaleVoice;
+          utter.rate = 0.95;
+          utter.pitch = 1.06;
+          let done = false;
+          const fin = (ok) => { if (done) return; done = true; if (onDone) onDone(ok); };
+          utter.onstart = () => { welcomeActuallyStarted = true; };
+          utter.onend = () => fin(true);
+          utter.onerror = () => fin(false);
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          if (onDone) onDone(false);
+        }
+      }
+
+      function speakMalayalam(text, onDone = null, opts = {}) {
         try {
           if (typeof liveTtsMuted !== 'undefined' && liveTtsMuted) { if (onDone) onDone(); return; }
           if (typeof isMuted !== 'undefined' && isMuted) { if (onDone) onDone(); return; }
-          if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
 
-          const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const cleanText = String(text || '')
+            .replace(/https?:\/\/\S+/g, ' ')
+            .replace(/[*#_`~>\[\]]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
           if (!cleanText) { if (onDone) onDone(); return; }
 
-          window.speechSynthesis.cancel();
+          stopMayaMlAudio();
+          try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
 
-          const utter = new SpeechSynthesisUtterance(cleanText);
-          utter.lang = 'ml-IN';
-          utter.rate = 0.96;
-
-          const femaleVoice = getStrictFemaleMalayalamVoice();
-          if (femaleVoice) {
-            utter.voice = femaleVoice;
-            utter.pitch = 1.08;
-          } else {
-            // Raise pitch slightly so fallback never sounds deep/male
-            utter.pitch = 1.22;
-          }
-
+          const mySeq = _mayaMlPlaySeq;
           const statusEl = document.getElementById('maya-status');
-          utter.onstart = () => {
+          const chunks = splitMalayalamForTts(cleanText, 155);
+          if (!chunks.length) { if (onDone) onDone(); return; }
+
+          const finishAll = () => {
+            if (mySeq !== _mayaMlPlaySeq) return;
+            if (statusEl) statusEl.textContent = 'തയ്യാറാണ്...';
+            if (onDone) onDone();
+          };
+
+          const hasMlScript = /[\u0D00-\u0D7F]/.test(cleanText);
+          const tl = hasMlScript ? 'ml' : 'en';
+          const preferNetAudio = opts && opts.preferNaturalAudio;
+          const nativeMlVoice = getStrictFemaleMalayalamVoice();
+
+          const runNetAudio = async () => {
             welcomeActuallyStarted = true;
             if (statusEl) statusEl.textContent = 'Maya സംസാരിക്കുന്നു... 🔊';
-          };
-          utter.onend = () => {
-            if (statusEl) statusEl.textContent = 'തയ്യാറാണ്...';
-            if (onDone) onDone();
-          };
-          utter.onerror = () => {
-            if (statusEl) statusEl.textContent = 'തയ്യാറാണ്...';
-            if (onDone) onDone();
+            for (const chunk of chunks) {
+              if (mySeq !== _mayaMlPlaySeq) return;
+              const q = encodeURIComponent(chunk);
+              let ok = false;
+              try {
+                await playMalayalamAudioUrl(`/api/tts?tl=${tl}&q=${q}`, mySeq);
+                ok = true;
+              } catch (_) {
+                if (mySeq !== _mayaMlPlaySeq) return;
+                try {
+                  await playMalayalamAudioUrl(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`, mySeq);
+                  ok = true;
+                } catch (_2) {}
+              }
+              if (!ok && mySeq === _mayaMlPlaySeq && nativeMlVoice) {
+                await new Promise((r) => speakMalayalamNativeOnly(chunk, () => r()));
+              }
+            }
+            finishAll();
           };
 
-          window.speechSynthesis.speak(utter);
+          if (preferNetAudio || !nativeMlVoice) {
+            runNetAudio().catch(() => finishAll());
+            return;
+          }
+
+          if (statusEl) statusEl.textContent = 'Maya സംസാരിക്കുന്നു... 🔊';
+          speakMalayalamNativeOnly(cleanText, (ok) => {
+            if (mySeq !== _mayaMlPlaySeq) return;
+            if (ok) finishAll();
+            else runNetAudio().catch(() => finishAll());
+          });
         } catch (_) {
           if (onDone) onDone();
         }
@@ -2591,6 +3532,7 @@
         });
         if (tab === 'dashboard') updateDashboard();
         if (tab === 'reminders') renderReminders();
+        window.dispatchEvent(new CustomEvent('studio-tab-changed', { detail: { tab } }));
         if (window.lucide) lucide.createIcons();
       }
 
@@ -3160,6 +4102,8 @@
       let dashNewsTickerBound = false;
       const DASH_NEWS_SLIDE_HEIGHT = 190;
 
+      let dashNewsTickerItems = [];
+
       function stopDashNewsTicker() {
         if (dashNewsTickerTimer) {
           clearInterval(dashNewsTickerTimer);
@@ -3189,41 +4133,91 @@
         vp.addEventListener('pointercancel', resume, { passive: true });
       }
 
+      function splitHeadlineIntoBroadcastLines(text) {
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        if (words.length <= 2) return [words.join(' ')].filter(Boolean);
+        const targetLines = words.length <= 4 ? 2 : words.length <= 7 ? 3 : 4;
+        const totalChars = words.reduce((acc, w) => acc + w.length, 0);
+        const targetPerLine = Math.max(8, Math.ceil(totalChars / targetLines));
+        const lines = [];
+        let current = [];
+        let curLen = 0;
+        words.forEach((w, i) => {
+          const remainingWords = words.length - i;
+          const remainingLines = targetLines - lines.length;
+          if (current.length && (curLen + w.length > targetPerLine + 4 || remainingWords < remainingLines) && lines.length < targetLines - 1) {
+            lines.push(current.join(' '));
+            current = [w];
+            curLen = w.length;
+          } else {
+            current.push(w);
+            curLen += w.length + 1;
+          }
+        });
+        if (current.length) lines.push(current.join(' '));
+        return lines;
+      }
+
+      function renderActiveBroadcastSlide(text, slideIdx) {
+        const list = document.getElementById('dash-news-list');
+        if (!list) return;
+        list.innerHTML = '';
+        const li = document.createElement('li');
+        li.className = 'dash-news-slide';
+        const p = document.createElement('p');
+        p.className = 'dash-news-slide-text is-entering';
+
+        const lines = splitHeadlineIntoBroadcastLines(text);
+        const evenPattern = slideIdx % 2 === 0;
+        lines.forEach((ln, i) => {
+          const sp = document.createElement('span');
+          const useYellow = evenPattern ? (i < 2) : (i === 1 || i === 2);
+          sp.className = `dash-news-line ${useYellow ? 'is-yellow' : 'is-white'}`;
+          sp.textContent = ln;
+          p.appendChild(sp);
+        });
+
+        li.appendChild(p);
+        list.appendChild(li);
+      }
+
+      let dashNewsWipeClearTimer = null;
+
+      function triggerDiagonalWipe() {
+        const wipe = document.getElementById('dash-news-wipe');
+        if (!wipe) return;
+        if (dashNewsWipeClearTimer) clearTimeout(dashNewsWipeClearTimer);
+        wipe.classList.remove('is-sweeping');
+        void wipe.offsetWidth;
+        wipe.classList.add('is-sweeping');
+        // Guarantee wipe disappears completely off-screen within 0.76s (< 1s)
+        dashNewsWipeClearTimer = setTimeout(() => {
+          const w = document.getElementById('dash-news-wipe');
+          if (w) w.classList.remove('is-sweeping');
+        }, 760);
+      }
+
       function startDashNewsTicker(count) {
         stopDashNewsTicker();
         dashNewsTickerCount = count;
         bindDashNewsTickerEvents();
-        const list = document.getElementById('dash-news-list');
-        if (!list) return;
-        list.style.transition = 'none';
-        list.style.transform = 'translateY(0px)';
-        void list.offsetHeight;
-        list.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (!dashNewsTickerItems.length) return;
+        renderActiveBroadcastSlide(dashNewsTickerItems[0], 0);
         if (count <= 1) return;
 
         dashNewsTickerTimer = setInterval(() => {
           if (dashNewsTickerPaused) return;
-          const track = document.getElementById('dash-news-list');
           const box = document.getElementById('dash-preview-news');
-          if (!track || !box || box.classList.contains('hidden')) return;
+          if (!box || box.classList.contains('hidden')) return;
+          if (!dashNewsTickerItems.length) return;
 
-          dashNewsTickerIndex += 1;
-          track.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
-          track.style.transform = `translateY(-${dashNewsTickerIndex * DASH_NEWS_SLIDE_HEIGHT}px)`;
-
-          if (dashNewsTickerIndex >= dashNewsTickerCount) {
-            if (dashNewsTickerResetTimer) clearTimeout(dashNewsTickerResetTimer);
-            dashNewsTickerResetTimer = setTimeout(() => {
-              const t = document.getElementById('dash-news-list');
-              if (!t) return;
-              t.style.transition = 'none';
-              dashNewsTickerIndex = 0;
-              t.style.transform = 'translateY(0px)';
-              void t.offsetHeight;
-              t.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
-            }, 680);
-          }
-        }, 5000);
+          triggerDiagonalWipe();
+          if (dashNewsTickerResetTimer) clearTimeout(dashNewsTickerResetTimer);
+          dashNewsTickerResetTimer = setTimeout(() => {
+            dashNewsTickerIndex = (dashNewsTickerIndex + 1) % dashNewsTickerItems.length;
+            renderActiveBroadcastSlide(dashNewsTickerItems[dashNewsTickerIndex], dashNewsTickerIndex);
+          }, 260);
+        }, 3800);
       }
 
       function setDashPreviewMode(mode) {
@@ -3319,7 +4313,6 @@
       function renderDashNewsBullets(sourceLabel, bullets, metaText) {
         const srcEl = document.getElementById('dash-news-source');
         const metaEl = document.getElementById('dash-news-meta');
-        const list = document.getElementById('dash-news-list');
         if (srcEl) srcEl.textContent = sourceLabel || 'Website Summary';
         if (metaEl) metaEl.textContent = metaText || '';
 
@@ -3327,24 +4320,8 @@
           .map(b => String(b || '').replace(/^[-*•\d.)\s]+/, '').trim())
           .filter(Boolean);
         currentDashNewsBullets = cleaned;
+        dashNewsTickerItems = cleaned;
 
-        if (list) {
-          list.innerHTML = '';
-          const makeSlide = (text) => {
-            const li = document.createElement('li');
-            li.className = 'dash-news-slide';
-            const p = document.createElement('p');
-            p.className = 'dash-news-slide-text';
-            p.textContent = text;
-            li.appendChild(p);
-            return li;
-          };
-          cleaned.forEach((line) => list.appendChild(makeSlide(line)));
-          // Clone first item at the end for a seamless infinite upward loop
-          if (cleaned.length > 1) {
-            list.appendChild(makeSlide(cleaned[0]));
-          }
-        }
         setDashPreviewMode('news');
         if (window.lucide) lucide.createIcons();
         startDashNewsTicker(cleaned.length);
@@ -4114,12 +5091,12 @@
       }
 
       let speechUnlocked = false;
-      function unlockSpeechIOS() {
+      function unlockSpeechIOS(skipSynthUtter = false) {
         try {
           if (!currentAudioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) currentAudioCtx = new AC(); }
           if (currentAudioCtx && currentAudioCtx.state === 'suspended') currentAudioCtx.resume();
         } catch (_) {}
-        if (!('speechSynthesis' in window)) return;
+        if (skipSynthUtter || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.getVoices();
           if (speechUnlocked) return;
@@ -4156,39 +5133,44 @@
       }
 
       async function callGeminiWithFallback(apiKey, preferredModel, parts, sysText, allowGrounding, fastCfg = null) {
-        const modelsToTry = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']
+        const modelsToTry = [preferredModel, 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash']
           .filter((v, i, a) => v && a.indexOf(v) === i);
         let lastErr = '';
         for (const m of modelsToTry) {
           const groundOpts = allowGrounding ? [true, false] : [false];
           for (const useG of groundOpts) {
-            const reqBody = {
-              contents: [{ role: 'user', parts }]
-            };
-            if (fastCfg) reqBody.generationConfig = fastCfg;
-            if (sysText) reqBody.systemInstruction = { parts: [{ text: sysText }] };
-            if (useG) reqBody.tools = [{ googleSearch: {} }];
-            try {
-              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(reqBody)
-              });
-              const data = await res.json();
-              if (res.ok) {
-                const txt = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-                if (txt) return { ok: true, text: txt, modelUsed: m };
-                lastErr = 'Empty response';
-              } else {
-                const msg = data?.error?.message || `HTTP ${res.status}`;
-                lastErr = `${m}: ${msg}`;
-                // Retry next option on model deprecated / 404 / grounding error
-                if (useG && (res.status === 400 || res.status === 429)) continue;
-                if (res.status === 404 || /no longer available|not found|deprecated/i.test(msg)) break;
-                return { ok: false, error: lastErr };
+            const cfgOpts = (fastCfg && fastCfg.thinkingConfig && /^gemini-2\.5/.test(m))
+              ? [fastCfg, (() => { const c = { ...fastCfg }; delete c.thinkingConfig; return c; })()]
+              : [fastCfg ? (() => { const c = { ...fastCfg }; if (!/^gemini-2\.5/.test(m)) delete c.thinkingConfig; return c; })() : null];
+            for (const cfg of cfgOpts) {
+              const reqBody = {
+                contents: [{ role: 'user', parts }]
+              };
+              if (cfg) reqBody.generationConfig = cfg;
+              if (sysText) reqBody.systemInstruction = { parts: [{ text: sysText }] };
+              if (useG) reqBody.tools = [{ googleSearch: {} }];
+              try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(reqBody)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  const txt = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+                  if (txt) return { ok: true, text: txt, modelUsed: m };
+                  lastErr = 'Empty response';
+                } else {
+                  const msg = data?.error?.message || `HTTP ${res.status}`;
+                  lastErr = `${m}: ${msg}`;
+                  if (cfg && cfg.thinkingConfig && /thinking/i.test(msg)) continue;
+                  if (useG && (res.status === 400 || res.status === 429)) break;
+                  if (res.status === 404 || /no longer available|not found|deprecated/i.test(msg)) break;
+                  return { ok: false, error: lastErr };
+                }
+              } catch (e) {
+                lastErr = e?.message || 'Network error';
               }
-            } catch (e) {
-              lastErr = e?.message || 'Network error';
             }
           }
         }
@@ -5807,6 +6789,7 @@
       }
 
       function openLiveMode(autoStart = false) {
+        if (typeof window.__stopHomeLiveVoice === 'function') window.__stopHomeLiveVoice();
         unlockSpeechIOS();
         const modal = document.getElementById('modal-live-ai');
         if (modal) modal.classList.remove('hidden');
@@ -6675,12 +7658,392 @@
           showToast('Activity log cleared', 'info');
         });
 
+        // --- Inline One-Touch Continuous Live Malayalam Voice Chat (Home Hero Robot) ---
+        const homeVoice = {
+          active: false,
+          sessionId: 0,
+          recognition: null,
+          restartTimer: null,
+          history: [],
+          busy: false,
+          startedAt: 0,
+          micAvailable: true,
+          rapidEndCount: 0,
+          lastListenStart: 0
+        };
+        const HOME_MAY_GREETING = 'നമസ്കാരം റാഫി! ഞാൻ മായ. ലൈവ് വോയിസ് ചാറ്റ് തുടങ്ങി. എന്താണ് ചോദിക്കേണ്ടത്?';
+
+        function isHomeVoiceLive(sid) {
+          return homeVoice.active && homeVoice.sessionId === sid;
+        }
+
+        function setHomeMayaUI(live, state, statusText, captionText = undefined) {
+          const card = document.getElementById('home-maya-card');
+          const statusEl = document.getElementById('home-maya-status');
+          const capEl = document.getElementById('home-maya-caption');
+          const ctrls = document.getElementById('home-maya-controls');
+          const keyBtn = document.getElementById('home-maya-key-btn');
+          if (card) {
+            card.setAttribute('data-live', live ? 'true' : 'false');
+            card.setAttribute('data-state', state || 'idle');
+            card.setAttribute('aria-pressed', live ? 'true' : 'false');
+          }
+          if (statusEl && statusText !== undefined && statusText !== null) {
+            statusEl.textContent = statusText;
+          }
+          if (capEl && captionText !== undefined) {
+            if (captionText === null || captionText === '') {
+              capEl.textContent = '';
+              capEl.classList.add('hidden');
+            } else {
+              capEl.textContent = captionText;
+              capEl.classList.remove('hidden');
+            }
+          }
+          if (ctrls) {
+            if (live) ctrls.classList.remove('hidden');
+            else ctrls.classList.add('hidden');
+          }
+          if (keyBtn) {
+            if (live && !getGeminiKey()) keyBtn.classList.remove('hidden');
+            else keyBtn.classList.add('hidden');
+          }
+        }
+
+        function stopHomeLiveVoice() {
+          homeVoice.active = false;
+          homeVoice.busy = false;
+          homeVoice.sessionId++;
+          if (homeVoice.restartTimer) {
+            clearTimeout(homeVoice.restartTimer);
+            homeVoice.restartTimer = null;
+          }
+          if (homeVoice.recognition) {
+            try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
+            homeVoice.recognition = null;
+          }
+          stopMayaMlAudio();
+          try { if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; } } catch (_) {}
+          try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+          setHomeMayaUI(false, 'idle', 'മായയോട് സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക', null);
+        }
+
+        async function homeSpeakNaturalMalayalam(sid, text, onDone) {
+          const clean = String(text || '')
+            .replace(/https?:\/\/\S+/g, ' ')
+            .replace(/[*#_`~>\[\]]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          let finished = false;
+          const finish = () => {
+            if (finished) return;
+            finished = true;
+            if (isHomeVoiceLive(sid) && onDone) onDone();
+          };
+          if (!clean) { finish(); return; }
+
+          // If user chose Gemini Cloud female voice (Aoede / Kore) and has an API key, try it first.
+          const pref = storage.get('studio_ai_gemini_voice', 'browser') || 'browser';
+          const apiKey = getGeminiKey();
+          if (apiKey && pref !== 'browser' && Date.now() > cloudTtsFailUntil) {
+            const voiceName = /^(charon|puck|fenrir|orus)$/i.test(pref) ? 'Kore' : pref;
+            try {
+              const pcm = await ttsFetchPcm(clean, voiceName);
+              if (!isHomeVoiceLive(sid)) return;
+              if (pcm && pcm.samples) {
+                await playPcm(pcm);
+                finish();
+                return;
+              }
+            } catch (_) {
+              cloudTtsFailUntil = Date.now() + 60000;
+            }
+          }
+          if (!isHomeVoiceLive(sid)) return;
+
+          // Default & guaranteed crystal-clear authentic Malayalam female audio via /api/tts
+          speakMalayalam(clean, finish, { preferNaturalAudio: true });
+        }
+
+        function scheduleHomeListen(sid, delayMs = 300) {
+          if (!isHomeVoiceLive(sid) || !homeVoice.micAvailable) return;
+          if (homeVoice.restartTimer) clearTimeout(homeVoice.restartTimer);
+          homeVoice.restartTimer = setTimeout(() => {
+            homeVoice.restartTimer = null;
+            if (isHomeVoiceLive(sid) && !homeVoice.busy && homeVoice.micAvailable) startHomeListening(sid);
+          }, delayMs);
+        }
+
+        function stayConnectedNoMic(sid, msg) {
+          if (!isHomeVoiceLive(sid)) return;
+          homeVoice.micAvailable = false;
+          homeVoice.busy = false;
+          setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · താഴെ ചോദിക്കൂ അല്ലെങ്കിൽ മൈക്ക് അമർത്തൂ', msg);
+        }
+
+        function startHomeListening(sid) {
+          if (!isHomeVoiceLive(sid)) return;
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            stayConnectedNoMic(sid, 'മൈക്ക് ഈ ബ്രൗസറിൽ ലഭ്യമല്ല. താഴെ മലയാളത്തിൽ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
+            return;
+          }
+          if (homeVoice.recognition) {
+            try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
+            homeVoice.recognition = null;
+          }
+
+          homeVoice.micAvailable = true;
+          homeVoice.lastListenStart = Date.now();
+          setHomeMayaUI(true, 'listening', 'കേൾക്കുന്നു... 🎤 സംസാരിക്കൂ');
+
+          const rec = new SR();
+          rec.lang = 'ml-IN';
+          rec.interimResults = true;
+          rec.continuous = false;
+          rec.maxAlternatives = 1;
+          homeVoice.recognition = rec;
+
+          let finalTranscript = '';
+          let handledTurn = false;
+
+          rec.onresult = (event) => {
+            if (!isHomeVoiceLive(sid)) return;
+            homeVoice.rapidEndCount = 0;
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              const txt = res[0]?.transcript || '';
+              if (res.isFinal) finalTranscript += txt + ' ';
+              else interim += txt;
+            }
+            const display = (finalTranscript + interim).trim();
+            if (display) {
+              setHomeMayaUI(true, 'listening', 'കേൾക്കുന്നു... 🎤', `നിങ്ങൾ: ${display}`);
+            }
+            const cleaned = finalTranscript.trim();
+            if (cleaned && !handledTurn) {
+              handledTurn = true;
+              try { rec.stop(); } catch (_) {}
+              handleHomeVoiceTurn(sid, cleaned);
+            }
+          };
+
+          rec.onerror = (event) => {
+            if (!isHomeVoiceLive(sid) || handledTurn) return;
+            const err = event?.error || '';
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം ലഭിച്ചില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ, അല്ലെങ്കിൽ മൈക്ക് ബട്ടൺ അമർത്തൂ.');
+              return;
+            }
+            if (err === 'audio-capture') {
+              stayConnectedNoMic(sid, 'മൈക്ക് കണ്ടെത്താനായില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
+              return;
+            }
+            if (!homeVoice.busy) scheduleHomeListen(sid, err === 'no-speech' ? 350 : 900);
+          };
+
+          rec.onend = () => {
+            if (homeVoice.recognition === rec) homeVoice.recognition = null;
+            if (!isHomeVoiceLive(sid) || handledTurn || homeVoice.busy) return;
+            const leftover = finalTranscript.trim();
+            if (leftover) {
+              handledTurn = true;
+              handleHomeVoiceTurn(sid, leftover);
+              return;
+            }
+            const ranMs = Date.now() - homeVoice.lastListenStart;
+            if (ranMs < 350) {
+              homeVoice.rapidEndCount++;
+              if (homeVoice.rapidEndCount >= 3) {
+                stayConnectedNoMic(sid, 'മൈക്ക് താൽക്കാലികമായി നിർത്തി. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ, അല്ലെങ്കിൽ 🎤 അമർത്തൂ.');
+                return;
+              }
+              scheduleHomeListen(sid, 900);
+            } else {
+              homeVoice.rapidEndCount = 0;
+              scheduleHomeListen(sid, 320);
+            }
+          };
+
+          try {
+            rec.start();
+          } catch (_) {
+            if (isHomeVoiceLive(sid)) {
+              homeVoice.rapidEndCount++;
+              if (homeVoice.rapidEndCount >= 3) {
+                stayConnectedNoMic(sid, 'മൈക്ക് തുടങ്ങാനായില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
+              } else {
+                scheduleHomeListen(sid, 600);
+              }
+            }
+          }
+        }
+
+        async function handleHomeVoiceTurn(sid, userText) {
+          if (!isHomeVoiceLive(sid)) return;
+          const q = String(userText || '').trim();
+          if (!q) return;
+
+          if (homeVoice.recognition) {
+            try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
+            homeVoice.recognition = null;
+          }
+          homeVoice.busy = true;
+          setHomeMayaUI(true, 'thinking', 'ചിന്തിക്കുന്നു... ✨', `നിങ്ങൾ: ${q}`);
+
+          const apiKey = getGeminiKey();
+          if (!apiKey) {
+            const msg = 'ജെമിനി എപിഐ കീ നൽകിയാൽ എന്ത് ചോദിച്ചാലും ഞാൻ ഉടനെ മലയാളത്തിൽ മറുപടി പറയും. താഴെയുള്ള API കീ ബട്ടൺ അമർത്തി കീ ചേർക്കൂ.';
+            setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', msg);
+            homeSpeakNaturalMalayalam(sid, msg, () => {
+              if (!isHomeVoiceLive(sid)) return;
+              homeVoice.busy = false;
+              setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · API കീ ചേർക്കൂ', msg);
+            });
+            return;
+          }
+
+          homeVoice.history.push({ role: 'user', text: q });
+          if (homeVoice.history.length > 10) homeVoice.history = homeVoice.history.slice(-10);
+
+          const convoContext = homeVoice.history
+            .map(m => `${m.role === 'user' ? 'റാഫി' : 'മായ'}: ${m.text}`)
+            .join('\n');
+          const sysPrompt =
+            'നിങ്ങൾ മായ (Maya) ആണ് — റാഫിയുടെ സ്മാർട്ട് മലയാളം പേഴ്സണൽ AI അസിസ്റ്റന്റ്. ' +
+            'റാഫി ചോദിക്കുന്ന ഏത് ചോദ്യത്തിനും (പൊതുവിജ്ഞാനം, വാർത്തകൾ, കാലാവസ്ഥ, കണക്ക്, സാങ്കേതികവിദ്യ, ഉപദേശങ്ങൾ, ദൈനംദിന സംഭാഷണം) ' +
+            'വ്യക്തവും കൃത്യവും സ്വാഭാവികവുമായ ശുദ്ധമായ മലയാളത്തിൽ 2 മുതൽ 3 ലളിതമായ വാക്യങ്ങളിൽ മറുപടി നൽകുക. ' +
+            'അക്ഷരവിന്യാസം കറക്റ്റ് ആയിരിക്കണം. മാർക്ക്ഡൗൺ, നക്ഷത്രചിഹ്നങ്ങൾ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഒരിക്കലും ഉപയോഗിക്കരുത്. ' +
+            'ശബ്ദമായി വായിക്കുമ്പോൾ നന്നായി കേൾക്കുന്ന സംസാരമലയാളത്തിൽ മാത്രം മറുപടി നൽകുക.';
+
+          const result = await callGeminiWithFallback(
+            apiKey,
+            'gemini-2.5-flash',
+            [{ text: convoContext }],
+            sysPrompt,
+            true,
+            { temperature: 0.45, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
+          );
+
+          if (!isHomeVoiceLive(sid)) return;
+
+          if (!result.ok || !result.text) {
+            const rawErr = String(result.error || '');
+            const isKeyErr = /api key|invalid|permission|401|403/i.test(rawErr);
+            const errReply = isKeyErr
+              ? 'എപിഐ കീ ശരിയല്ലെന്ന് തോന്നുന്നു. താഴെയുള്ള API കീ ബട്ടൺ അമർത്തി പരിശോധിക്കൂ.'
+              : 'ക്ഷമിക്കണം, ഇപ്പോൾ മറുപടി ലഭിച്ചില്ല. ഒന്ന് കൂടി ചോദിക്കാമോ?';
+            setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', errReply);
+            homeSpeakNaturalMalayalam(sid, errReply, () => {
+              if (!isHomeVoiceLive(sid)) return;
+              homeVoice.busy = false;
+              if (homeVoice.micAvailable) scheduleHomeListen(sid, 260);
+              else setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · വീണ്ടും ചോദിക്കൂ', errReply);
+            });
+            return;
+          }
+
+          const cleanReply = String(result.text)
+            .replace(/https?:\/\/\S+/g, ' ')
+            .replace(/[*#_`~>\[\]]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          homeVoice.history.push({ role: 'ai', text: cleanReply });
+          if (homeVoice.history.length > 10) homeVoice.history = homeVoice.history.slice(-10);
+
+          setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', cleanReply);
+          homeSpeakNaturalMalayalam(sid, cleanReply, () => {
+            if (!isHomeVoiceLive(sid)) return;
+            homeVoice.busy = false;
+            if (homeVoice.micAvailable) scheduleHomeListen(sid, 240);
+            else setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · അടുത്ത ചോദ്യം ചോദിക്കൂ', cleanReply);
+          });
+        }
+
+        function startHomeLiveVoice() {
+          unlockSpeechIOS(true);
+          unlockMayaMlAudio();
+          welcomeSpoken = true;
+          welcomeActuallyStarted = true;
+          liveTtsMuted = false;
+
+          homeVoice.active = true;
+          homeVoice.busy = true;
+          homeVoice.startedAt = Date.now();
+          homeVoice.history = [];
+          homeVoice.micAvailable = true;
+          homeVoice.rapidEndCount = 0;
+          const sid = ++homeVoice.sessionId;
+
+          setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊 · കണക്റ്റഡ്', HOME_MAY_GREETING);
+          homeSpeakNaturalMalayalam(sid, HOME_MAY_GREETING, () => {
+            if (!isHomeVoiceLive(sid)) return;
+            homeVoice.busy = false;
+            scheduleHomeListen(sid, 220);
+          });
+        }
+
+        function toggleHomeLiveVoice() {
+          if (homeVoice.active) {
+            // Debounce accidental double-tap right after connecting
+            if (Date.now() - homeVoice.startedAt < 700) return;
+            stopHomeLiveVoice();
+          } else {
+            startHomeLiveVoice();
+          }
+        }
+        window.__stopHomeLiveVoice = stopHomeLiveVoice;
+
         // Live AI Mode (3D Robot + Voice + Video + Text) Listeners
         document.getElementById('btn-open-live-mode')?.addEventListener('click', () => openLiveMode(false));
         document.getElementById('btn-dash-live-maya')?.addEventListener('click', () => openLiveMode(true));
         const homeMayaCard = document.getElementById('home-maya-card');
-        homeMayaCard?.addEventListener('click', () => openLiveMode(true));
-        homeMayaCard?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLiveMode(true); } });
+        homeMayaCard?.addEventListener('click', (e) => {
+          if (e.target && e.target.closest && e.target.closest('#home-maya-controls')) return;
+          toggleHomeLiveVoice();
+        });
+        homeMayaCard?.addEventListener('keydown', (e) => {
+          if (e.target && e.target.closest && e.target.closest('#home-maya-controls')) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleHomeLiveVoice(); }
+        });
+        document.getElementById('home-maya-controls')?.addEventListener('click', (e) => e.stopPropagation());
+        document.getElementById('home-maya-ask-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const input = document.getElementById('home-maya-text-input');
+          const txt = (input?.value || '').trim();
+          if (!txt) return;
+          if (input) input.value = '';
+          unlockMayaMlAudio();
+          if (!homeVoice.active) {
+            homeVoice.active = true;
+            homeVoice.startedAt = Date.now();
+            homeVoice.sessionId++;
+          }
+          handleHomeVoiceTurn(homeVoice.sessionId, txt);
+        });
+        document.getElementById('home-maya-mic-btn')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          unlockMayaMlAudio();
+          if (!homeVoice.active) { startHomeLiveVoice(); return; }
+          stopMayaMlAudio();
+          homeVoice.busy = false;
+          homeVoice.micAvailable = true;
+          homeVoice.rapidEndCount = 0;
+          startHomeListening(homeVoice.sessionId);
+        });
+        document.getElementById('home-maya-stop-btn')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stopHomeLiveVoice();
+        });
+        document.getElementById('home-maya-key-btn')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          document.getElementById('btn-ai-settings')?.click();
+        });
         document.getElementById('modal-live-ai')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLiveMode(); });
         document.getElementById('btn-live-view-holo')?.addEventListener('click', () => setLiveViewMode('holo'));
         document.getElementById('btn-live-view-3d')?.addEventListener('click', () => setLiveViewMode('3d'));
@@ -7140,5 +8503,49 @@
       });
     })();
   </script>
+
+  <!-- Google Drive New Folder Modal -->
+  <div id="modal-drive-folder" class="hidden fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="drive-folder-form" class="bg-studio-card border border-studio-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">New Folder</h3>
+        <button type="button" data-close-modal="modal-drive-folder" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="drive-folder-name-input" type="text" required placeholder="Folder name" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="modal-drive-folder" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Google Drive Rename Modal -->
+  <div id="modal-drive-rename" class="hidden fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="drive-rename-form" class="bg-studio-card border border-studio-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Rename Item</h3>
+        <button type="button" data-close-modal="modal-drive-rename" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="drive-rename-input" type="text" required placeholder="New name" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500" />
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="modal-drive-rename" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Continue</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Google Drive Confirmation Modal -->
+  <div id="modal-drive-confirm" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-card border border-studio-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="drive-confirm-title" class="font-bold text-base text-white">Confirm Action</h3>
+      <p id="drive-confirm-message" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-drive-confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium">Cancel</button>
+        <button id="btn-drive-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/google-drive.js"></script>
 </body>
 </html>

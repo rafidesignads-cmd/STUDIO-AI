@@ -194,6 +194,67 @@ app.get('/api/fetch-page', async (req, res) => {
   }
 });
 
+app.get('/api/tts', async (req, res) => {
+  try {
+    const allowedLangs = new Set(['ml', 'en', 'hi', 'ta']);
+    const rawLang = String(req.query.tl || 'ml').toLowerCase().split('-')[0];
+    const tl = allowedLangs.has(rawLang) ? rawLang : 'ml';
+    const q = String(req.query.q || '').replace(/\s+/g, ' ').trim();
+    if (!q) return res.status(400).json({ ok: false, error: 'Missing q parameter' });
+    const clipped = q.slice(0, 200);
+    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clipped)}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const resp = await fetch(ttsUrl, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': 'audio/mpeg,audio/*;q=0.9,*/*;q=0.8',
+          'Referer': 'https://translate.google.com/'
+        }
+      });
+      if (!resp.ok) {
+        return res.status(502).json({ ok: false, error: `TTS HTTP ${resp.status}` });
+      }
+      const arrBuf = await resp.arrayBuffer();
+      const buf = Buffer.from(arrBuf);
+      if (!buf.length) return res.status(502).json({ ok: false, error: 'Empty TTS audio' });
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Content-Length', String(buf.length));
+      return res.send(buf);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    return res.status(502).json({ ok: false, error: err && err.message ? err.message : 'TTS failed' });
+  }
+});
+
+app.get('/google-drive.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'google-drive.js'));
+});
+
+app.get('/firebase-applet-config.json', (_req, res) => {
+  try {
+    const raw = require('./firebase-applet-config.json');
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.json({
+      projectId: raw.projectId,
+      appId: raw.appId,
+      apiKey: raw.apiKey,
+      authDomain: raw.authDomain,
+      storageBucket: raw.storageBucket,
+      messagingSenderId: raw.messagingSenderId,
+    });
+  } catch {
+    return res.status(404).json({ error: 'Firebase config not found' });
+  }
+});
+
 app.get('/manifest.json', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'manifest.json'));
@@ -207,7 +268,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|google-drive\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
