@@ -229,71 +229,123 @@
       0%   { opacity: 0; transform: translateY(4px); }
       100% { opacity: 1; transform: translateY(0); }
     }
-    #dash-gnews-ticker {
+    #dash-daily-special {
       margin-top: 6px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 7px;
       padding: 0;
       background: transparent;
       border: none;
-      box-shadow: none;
       max-width: 520px;
-    }
-    #dash-gnews-dot {
-      flex-shrink: 0;
-      width: 6px;
-      height: 6px;
-      margin-top: 6px;
-      border-radius: 9999px;
-      background: #ef4444;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
-    }
-    #dash-gnews-link {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: inline;
-      text-decoration: none;
-      color: rgba(241, 245, 249, 0.92);
       font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.5;
-      white-space: normal;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #fde68a;
+      text-shadow: 0 1px 10px rgba(250, 204, 21, 0.25);
+    }
+    #dash-daily-special[data-occasion="christmas"] {
+      color: #fecaca;
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+    }
+    #dash-daily-special[data-occasion="newyear"],
+    #dash-daily-special[data-occasion="onam"],
+    #dash-daily-special[data-occasion="vishu"],
+    #dash-daily-special[data-occasion="diwali"],
+    #dash-daily-special[data-occasion="kerala"] {
+      color: #fef08a;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+    #dash-daily-special[data-occasion="eid"],
+    #dash-daily-special[data-occasion="leaf"] {
+      color: #a7f3d0;
+      text-shadow: 0 0 12px rgba(52, 211, 153, 0.42);
+    }
+    #dash-daily-special[data-occasion="valentine"],
+    #dash-daily-special[data-occasion="womens"],
+    #dash-daily-special[data-occasion="easter"] {
+      color: #fbcfe8;
+      text-shadow: 0 0 12px rgba(244, 114, 182, 0.45);
+    }
+    #dash-daily-special[data-occasion="default"] {
+      color: rgba(226, 232, 240, 0.88);
+      text-shadow: none;
+    }
+    #dash-daily-emoji {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    #dash-daily-text {
+      min-width: 0;
       overflow-wrap: anywhere;
     }
-    #dash-gnews-link:hover {
-      color: #fde047;
-      text-decoration: underline;
+
+    /* Automatic festive accessories on Maya robot avatar */
+    .maya-occasion-group {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
     }
-    #dash-gnews-link.is-switching {
-      animation: dashGnewsFadeIn 0.35s ease-out;
+    #home-maya-card[data-occasion="christmas"] #maya-fx-christmas,
+    #home-maya-card[data-occasion="newyear"] #maya-fx-newyear,
+    #home-maya-card[data-occasion="eid"] #maya-fx-eid,
+    #home-maya-card[data-occasion="onam"] #maya-fx-onam,
+    #home-maya-card[data-occasion="vishu"] #maya-fx-onam,
+    #home-maya-card[data-occasion="kerala"] #maya-fx-onam,
+    #home-maya-card[data-occasion="republic"] #maya-fx-india,
+    #home-maya-card[data-occasion="independence"] #maya-fx-india,
+    #home-maya-card[data-occasion="valentine"] #maya-fx-valentine,
+    #home-maya-card[data-occasion="womens"] #maya-fx-valentine,
+    #home-maya-card[data-occasion="diwali"] #maya-fx-diwali,
+    #home-maya-card[data-occasion="halloween"] #maya-fx-halloween,
+    #home-maya-card[data-occasion="easter"] #maya-fx-easter,
+    #home-maya-card[data-occasion="leaf"] #maya-fx-leaf {
+      display: inline;
+      opacity: 1;
     }
-    #dash-gnews-source {
-      font-family: 'Noto Sans Malayalam', 'Inter', system-ui, sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      color: #94a3b8;
-      margin-left: 5px;
-      white-space: nowrap;
+    /* Tuck antenna seamlessly when wearing a hat / crown / ears */
+    #home-maya-card[data-occasion="christmas"] .maya-antenna-group,
+    #home-maya-card[data-occasion="newyear"] .maya-antenna-group,
+    #home-maya-card[data-occasion="halloween"] .maya-antenna-group,
+    #home-maya-card[data-occasion="easter"] .maya-antenna-group,
+    #home-maya-card[data-occasion="leaf"] .maya-antenna-group {
+      display: none;
     }
-    #dash-gnews-refresh {
-      flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      margin-top: 1px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(148, 163, 184, 0.85);
-      background: transparent;
-      border: none;
-      font-size: 12px;
-      cursor: pointer;
+    #home-maya-card[data-occasion="christmas"] .home-robot-svg {
+      filter: drop-shadow(0 8px 18px rgba(2, 6, 23, 0.58)) drop-shadow(0 0 20px rgba(239, 68, 68, 0.38)) drop-shadow(0 0 12px rgba(254, 240, 138, 0.25));
     }
-    #dash-gnews-refresh:hover {
-      color: #fde047;
+    #home-maya-card[data-occasion="onam"] .home-robot-svg,
+    #home-maya-card[data-occasion="vishu"] .home-robot-svg,
+    #home-maya-card[data-occasion="diwali"] .home-robot-svg,
+    #home-maya-card[data-occasion="newyear"] .home-robot-svg,
+    #home-maya-card[data-occasion="kerala"] .home-robot-svg {
+      filter: drop-shadow(0 8px 18px rgba(2, 6, 23, 0.58)) drop-shadow(0 0 22px rgba(250, 204, 21, 0.38));
+    }
+    #home-maya-card[data-occasion="eid"] .home-robot-svg {
+      filter: drop-shadow(0 8px 18px rgba(2, 6, 23, 0.58)) drop-shadow(0 0 22px rgba(52, 211, 153, 0.38));
+    }
+    @keyframes mayaSnowFall {
+      0% { transform: translateY(-6px) translateX(0); opacity: 0; }
+      18% { opacity: 0.95; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(48px) translateX(8px); opacity: 0; }
+    }
+    .maya-snow-dot {
+      animation: mayaSnowFall 3.8s ease-in-out infinite;
+    }
+    .maya-snow-dot.d2 { animation-delay: 1.1s; animation-duration: 4.4s; }
+    .maya-snow-dot.d3 { animation-delay: 2.2s; animation-duration: 3.4s; }
+    .maya-snow-dot.d4 { animation-delay: 0.6s; animation-duration: 4.8s; }
+    @keyframes mayaSparkleFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.82; }
+      50% { transform: translateY(-4px) scale(1.16); opacity: 1; }
+    }
+    .maya-fx-float {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mayaSparkleFloat 2.8s ease-in-out infinite;
     }
     .health-dashboard .health-metric-card {
       min-height: 150px;
@@ -1527,7 +1579,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.3</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.5</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1597,7 +1649,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.3</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.5</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1622,18 +1674,15 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></span> Studio is ready
               </div>
               <h2 class="text-2xl md:text-3xl font-bold tracking-tight mt-1.5">Good evening, Rafi</h2>
-              <div id="dash-gnews-ticker" aria-live="polite" title="Google News മലയാളം പ്രധാന വാർത്തകൾ">
-                <span id="dash-gnews-dot" class="animate-pulse" aria-hidden="true"></span>
-                <span class="min-w-0 flex-1">
-                  <a id="dash-gnews-link" href="https://news.google.com/?hl=ml&amp;gl=IN&amp;ceid=IN:ml" target="_blank" rel="noopener noreferrer">പ്രധാന വാർത്തകൾ ലോഡ് ചെയ്യുന്നു...</a><span id="dash-gnews-source"></span>
-                </span>
-                <button type="button" id="dash-gnews-refresh" title="വാർത്തകൾ പുതുക്കുക" aria-label="വാർത്തകൾ പുതുക്കുക">↻</button>
+              <div id="dash-daily-special" data-occasion="default" aria-live="polite">
+                <span id="dash-daily-emoji" aria-hidden="true">✨</span>
+                <span id="dash-daily-text">ശുഭദിനം! നല്ലൊരു ദിവസം ആശംസിക്കുന്നു.</span>
               </div>
               <div class="flex items-center gap-2 flex-wrap mt-3">
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.3</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.5</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -1646,7 +1695,7 @@
             </div>
 
             <!-- 1. HOME PAGE: Transparent Full-Body 3D-Style Maya Robot (One-Touch Live Malayalam Voice Chat) -->
-            <div id="home-maya-card" role="button" tabindex="0" aria-pressed="false" aria-label="Start or stop Maya Live Malayalam Voice Chat" data-live="false" data-state="idle" class="shrink-0">
+            <div id="home-maya-card" role="button" tabindex="0" aria-pressed="false" aria-label="Start or stop Maya Live Malayalam Voice Chat" data-live="false" data-state="idle" data-occasion="default" class="shrink-0">
               <div class="home-bot-stage">
                 <div class="home-holo-rings" aria-hidden="true">
                   <div class="home-holo-ring home-holo-ring-1"></div>
@@ -1715,6 +1764,24 @@
                         <feMergeNode in="SourceGraphic"/>
                       </feMerge>
                     </filter>
+                    <linearGradient id="mayaSantaRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ff4d4d"/>
+                      <stop offset="48%" stop-color="#dc2626"/>
+                      <stop offset="100%" stop-color="#991b1b"/>
+                    </linearGradient>
+                    <linearGradient id="mayaSantaFur" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="100%" stop-color="#e2e8f0"/>
+                    </linearGradient>
+                    <linearGradient id="mayaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fef08a"/>
+                      <stop offset="55%" stop-color="#facc15"/>
+                      <stop offset="100%" stop-color="#ca8a04"/>
+                    </linearGradient>
+                    <linearGradient id="mayaWitchGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#581c87"/>
+                      <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
                   </defs>
 
                   <!-- Subtle floating ambient sparkles -->
@@ -1777,10 +1844,12 @@
                   <!-- Neck Joint -->
                   <rect x="89" y="92" width="22" height="11" rx="5" fill="url(#homeNovaJoint)"/>
 
-                  <!-- Antenna -->
-                  <rect x="97.2" y="14" width="5.6" height="18" rx="2.8" fill="url(#homeNovaSilver)"/>
-                  <circle cx="100" cy="12" r="6" fill="#22d3ee" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
-                  <circle cx="98" cy="10" r="2" fill="#ffffff" opacity="0.92"/>
+                  <!-- Antenna (hidden automatically when Maya wears a festive hat) -->
+                  <g class="maya-antenna-group">
+                    <rect x="97.2" y="14" width="5.6" height="18" rx="2.8" fill="url(#homeNovaSilver)"/>
+                    <circle cx="100" cy="12" r="6" fill="#22d3ee" filter="url(#homeNovaCyanGlow)" class="nova-antenna-tip"/>
+                    <circle cx="98" cy="10" r="2" fill="#ffffff" opacity="0.92"/>
+                  </g>
 
                   <!-- Ear Pods -->
                   <rect x="46" y="53" width="13" height="29" rx="6.5" fill="url(#homeNovaSilver)" stroke="#475569" stroke-width="1"/>
@@ -1818,6 +1887,105 @@
                     <circle cx="91" cy="76.5" r="1.1" fill="#fff7ed" opacity="0.9"/>
                     <circle cx="100" cy="79.5" r="1.2" fill="#fff7ed" opacity="0.95"/>
                     <circle cx="109" cy="76.5" r="1.1" fill="#fff7ed" opacity="0.9"/>
+                  </g>
+
+                  <!-- FESTIVE / SPECIAL-DAY AVATAR OVERLAYS (Auto-switched by date!) -->
+                  <!-- 1. Christmas Santa Cap + Falling Snow -->
+                  <g id="maya-fx-christmas" class="maya-occasion-group">
+                    <path d="M62 33 C66 2, 108 -10, 134 10 C145 18, 149 26, 152 33 C141 26, 131 20, 122 21 C124 27, 128 31, 133 34 Z" fill="url(#mayaSantaRed)" stroke="#7f1d1d" stroke-width="0.9"/>
+                    <path d="M74 22 C84 5, 112 1, 127 12" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <rect x="57" y="25" width="84" height="15" rx="7.5" fill="url(#mayaSantaFur)" stroke="#cbd5e1" stroke-width="0.8"/>
+                    <circle cx="151" cy="34" r="9.5" fill="url(#mayaSantaFur)" stroke="#cbd5e1" stroke-width="0.8"/>
+                    <circle cx="148" cy="31" r="3.2" fill="#ffffff" opacity="0.9"/>
+                    <!-- Gentle twinkling falling snow -->
+                    <circle class="maya-snow-dot" cx="30" cy="18" r="2.6" fill="#ffffff" opacity="0.9"/>
+                    <circle class="maya-snow-dot d2" cx="172" cy="14" r="2.2" fill="#e0f2fe" opacity="0.85"/>
+                    <circle class="maya-snow-dot d3" cx="44" cy="64" r="2" fill="#ffffff" opacity="0.8"/>
+                    <circle class="maya-snow-dot d4" cx="164" cy="78" r="2.4" fill="#f8fafc" opacity="0.88"/>
+                  </g>
+
+                  <!-- 2. New Year Gold Party Hat + Sparkles -->
+                  <g id="maya-fx-newyear" class="maya-occasion-group">
+                    <path d="M72 34 L100 -8 L128 34 Z" fill="url(#mayaGoldGrad)" stroke="#a16207" stroke-width="1"/>
+                    <path d="M81 20 L119 20" stroke="#9333ea" stroke-width="4"/>
+                    <circle cx="100" cy="-9" r="6" fill="#fde047" filter="url(#homeNovaCyanGlow)" class="maya-fx-float"/>
+                    <circle cx="38" cy="22" r="3" fill="#facc15" class="maya-fx-float"/>
+                    <circle cx="166" cy="28" r="3.2" fill="#e879f9" class="maya-fx-float"/>
+                    <circle cx="156" cy="8" r="2.4" fill="#38bdf8" class="maya-fx-float"/>
+                  </g>
+
+                  <!-- 3. Eid Crescent Moon & Golden Star -->
+                  <g id="maya-fx-eid" class="maya-occasion-group">
+                    <g class="maya-fx-float" transform="translate(148, 8)">
+                      <path d="M12 0 A14 14 0 1 0 12 28 A11 11 0 1 1 12 0 Z" fill="url(#mayaGoldGrad)" filter="url(#homeNovaOrangeGlow)"/>
+                      <polygon points="20,10 21.8,14 26,14 22.6,16.6 24,20.5 20,18 16,20.5 17.4,16.6 14,14 18.2,14" fill="#fef08a"/>
+                    </g>
+                    <circle cx="42" cy="26" r="2.6" fill="#34d399" class="maya-fx-float"/>
+                  </g>
+
+                  <!-- 4. Onam / Vishu / Kerala Piravi Golden Floral Crown -->
+                  <g id="maya-fx-onam" class="maya-occasion-group">
+                    <path d="M62 34 Q100 18 138 34" stroke="#facc15" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <circle cx="72" cy="29" r="5" fill="#facc15"/>
+                    <circle cx="86" cy="25" r="5.5" fill="#fb923c"/>
+                    <circle cx="100" cy="23" r="6.5" fill="#fef08a" stroke="#ca8a04" stroke-width="0.9"/>
+                    <circle cx="114" cy="25" r="5.5" fill="#fb923c"/>
+                    <circle cx="128" cy="29" r="5" fill="#facc15"/>
+                    <circle cx="40" cy="30" r="2.6" fill="#fde047" class="maya-fx-float"/>
+                    <circle cx="164" cy="26" r="2.8" fill="#fb923c" class="maya-fx-float"/>
+                  </g>
+
+                  <!-- 5. Republic / Independence Day Tricolor Ribbon -->
+                  <g id="maya-fx-india" class="maya-occasion-group">
+                    <g transform="translate(68, 22)">
+                      <rect x="0" y="0" width="22" height="9" rx="3" fill="#ff9933"/>
+                      <rect x="21" y="0" width="22" height="9" rx="3" fill="#ffffff"/>
+                      <rect x="42" y="0" width="22" height="9" rx="3" fill="#138808"/>
+                      <circle cx="32" cy="4.5" r="3" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
+                    </g>
+                    <circle cx="42" cy="28" r="2.6" fill="#ff9933" class="maya-fx-float"/>
+                    <circle cx="160" cy="28" r="2.6" fill="#22c55e" class="maya-fx-float"/>
+                  </g>
+
+                  <!-- 6. Valentine / Women's Day Pink Bow & Hearts -->
+                  <g id="maya-fx-valentine" class="maya-occasion-group">
+                    <g transform="translate(82, 18)">
+                      <ellipse cx="8" cy="10" rx="10" ry="7" fill="#ec4899" transform="rotate(-14 8 10)"/>
+                      <ellipse cx="28" cy="10" rx="10" ry="7" fill="#ec4899" transform="rotate(14 28 10)"/>
+                      <circle cx="18" cy="10" r="5" fill="#f472b6"/>
+                    </g>
+                    <path class="maya-fx-float" d="M36 28 C36 24, 41 24, 41 28 C41 24, 46 24, 46 28 C46 33, 41 36, 41 38 C41 36, 36 33, 36 28 Z" fill="#fb7185"/>
+                    <path class="maya-fx-float" d="M156 20 C156 17, 160 17, 160 20 C160 17, 164 17, 164 20 C164 24, 160 26, 160 28 C160 26, 156 24, 156 20 Z" fill="#f472b6"/>
+                  </g>
+
+                  <!-- 7. Diwali Floating Diyas & Golden Glow -->
+                  <g id="maya-fx-diwali" class="maya-occasion-group">
+                    <circle cx="100" cy="12" r="5" fill="#fde047" filter="url(#homeNovaOrangeGlow)" class="maya-fx-float"/>
+                    <circle cx="38" cy="30" r="4" fill="#fb923c" filter="url(#homeNovaOrangeGlow)" class="maya-fx-float"/>
+                    <circle cx="164" cy="24" r="4.2" fill="#facc15" filter="url(#homeNovaOrangeGlow)" class="maya-fx-float"/>
+                    <circle cx="152" cy="54" r="2.8" fill="#fef08a" class="maya-fx-float"/>
+                  </g>
+
+                  <!-- 8. Halloween Witch Hat -->
+                  <g id="maya-fx-halloween" class="maya-occasion-group">
+                    <ellipse cx="100" cy="33" rx="46" ry="8" fill="url(#mayaWitchGrad)" stroke="#a855f7" stroke-width="1"/>
+                    <path d="M74 32 L106 -6 L124 32 Z" fill="url(#mayaWitchGrad)"/>
+                    <rect x="78" y="23" width="44" height="6" rx="2" fill="#f97316"/>
+                  </g>
+
+                  <!-- 9. Easter Bunny Ears -->
+                  <g id="maya-fx-easter" class="maya-occasion-group">
+                    <ellipse cx="80" cy="12" rx="10" ry="22" transform="rotate(-14 80 12)" fill="url(#homeNovaSilver)" stroke="#cbd5e1" stroke-width="1"/>
+                    <ellipse cx="80" cy="12" rx="5" ry="14" transform="rotate(-14 80 12)" fill="#f9a8d4"/>
+                    <ellipse cx="120" cy="12" rx="10" ry="22" transform="rotate(14 120 12)" fill="url(#homeNovaSilver)" stroke="#cbd5e1" stroke-width="1"/>
+                    <ellipse cx="120" cy="12" rx="5" ry="14" transform="rotate(14 120 12)" fill="#f9a8d4"/>
+                  </g>
+
+                  <!-- 10. Earth / Environment Day Sprout Leaf -->
+                  <g id="maya-fx-leaf" class="maya-occasion-group">
+                    <path d="M100 32 L100 12" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M100 18 C82 14, 78 2, 92 2 C98 2, 100 10, 100 18 Z" fill="#4ade80" stroke="#15803d" stroke-width="1"/>
+                    <path d="M100 14 C118 10, 122 -2, 108 -2 C102 -2, 100 6, 100 14 Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
                   </g>
                 </svg>
               </div>
@@ -2429,7 +2597,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.3</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.5</span>)</span>
               </div>
             </div>
 
@@ -3077,27 +3245,27 @@
         <div>
           <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Model</label>
           <select id="ai-model-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended — Fast)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended — Fastest)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash (Standard)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy)</option>
           </select>
         </div>
         <div>
           <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Natural Voice (TTS)</label>
           <select id="ai-voice-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-            <option value="browser">Native Malayalam (Female Only — Locked)</option>
+            <option value="Kore">Kore (Gemini Female Clear — Recommended)</option>
             <option value="Aoede">Aoede (Gemini Cloud TTS — Female)</option>
-            <option value="Kore">Kore (Gemini Cloud TTS — Female Clear)</option>
+            <option value="browser">Native Malayalam (Female Only — Locked)</option>
           </select>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
           <input type="checkbox" id="ai-grounding-toggle" checked class="accent-purple-500 rounded" />
           <span>Google Search Grounding (ലൈവ് വെബ് വിവരങ്ങൾ)</span>
         </label>
+        <div id="ai-key-test-status" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></div>
         <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="block text-center py-2 rounded-xl bg-studio-card2 hover:bg-blue-600/20 border border-studio-border text-xs text-blue-300 font-medium transition">Official Gemini ആപ്പ് / വെബ് തുറക്കുക ↗</a>
       </div>
       <div class="flex gap-2">
-        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium">സേവ് ചെയ്യുക</button>
+        <button id="btn-save-ai-key" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium">പരിശോധിച്ച് സേവ് ചെയ്യുക</button>
         <button id="btn-clear-ai-key" class="px-4 py-2.5 rounded-xl bg-studio-card2 hover:bg-red-500/20 text-red-300 text-sm font-medium border border-studio-border">Clear</button>
       </div>
     </div>
@@ -3546,7 +3714,7 @@
           a.referrerPolicy = 'no-referrer';
           a.onended = () => finish(true);
           a.onerror = () => finish(false, new Error('audio load error'));
-          timeoutId = setTimeout(() => finish(true), 22000);
+          timeoutId = setTimeout(() => finish(false, new Error('audio timeout')), 12000);
           a.src = url;
           const pr = a.play();
           if (pr && pr.catch) pr.catch((e) => finish(false, e));
@@ -3609,15 +3777,36 @@
           const runNetAudio = async () => {
             welcomeActuallyStarted = true;
             if (statusEl) statusEl.textContent = 'Maya സംസാരിക്കുന്നു... 🔊';
+            // 1. Prefer Gemini Cloud TTS (works on GitHub Pages + mobile + clear female Malayalam!)
+            const apiKey = (typeof getGeminiKey === 'function') ? getGeminiKey() : '';
+            if (apiKey && typeof ttsFetchPcm === 'function' && typeof playPcm === 'function' && Date.now() > (typeof cloudTtsFailUntil !== 'undefined' ? cloudTtsFailUntil : 0)) {
+              const rawPref = (storage.get('studio_ai_gemini_voice', 'Kore') || 'Kore');
+              const voiceName = (rawPref === 'browser' || /^(charon|puck|fenrir|orus)$/i.test(rawPref)) ? 'Kore' : rawPref;
+              try {
+                const pcm = await ttsFetchPcm(cleanText, voiceName);
+                if (mySeq !== _mayaMlPlaySeq) return;
+                if (pcm && pcm.samples) {
+                  await playPcm(pcm);
+                  finishAll();
+                  return;
+                }
+              } catch (_) {
+                if (typeof cloudTtsFailUntil !== 'undefined') cloudTtsFailUntil = Date.now() + 30000;
+              }
+            }
+            if (mySeq !== _mayaMlPlaySeq) return;
+
             for (const chunk of chunks) {
               if (mySeq !== _mayaMlPlaySeq) return;
               const q = encodeURIComponent(chunk);
               let ok = false;
+              // 2. Local Express /api/tts (when running on Node server)
               try {
                 await playMalayalamAudioUrl(`/api/tts?tl=${tl}&q=${q}`, mySeq);
                 ok = true;
               } catch (_) {
                 if (mySeq !== _mayaMlPlaySeq) return;
+                // 3. Direct Google Translate TTS fallback (GitHub Pages friendly)
                 try {
                   await playMalayalamAudioUrl(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`, mySeq);
                   ok = true;
@@ -3630,7 +3819,7 @@
             finishAll();
           };
 
-          if (preferNetAudio || !nativeMlVoice) {
+          if (preferNetAudio || !nativeMlVoice || ((typeof getGeminiKey === 'function') && getGeminiKey())) {
             runNetAudio().catch(() => finishAll());
             return;
           }
@@ -3647,13 +3836,9 @@
       }
 
       function playWelcomeGreeting(fromGesture = false) {
-        if (welcomeActuallyStarted) return;
-        if (welcomeSpoken && !fromGesture) return;
+        // Direct Gemini-style UX: skip the long automatic intro monologue.
         welcomeSpoken = true;
-        const welcomeMsg = 'നമസ്കാരം റാഫി! ഞാൻ മായ. സ്റ്റുഡിയോ എഐ ഹബ്ബ് തയ്യാറാണ്. എന്ത് സഹായമാണ് വേണ്ടത്?';
-        const chatEl = document.getElementById('chat-text');
-        if (chatEl) chatEl.innerText = welcomeMsg;
-        speakMalayalam(welcomeMsg);
+        welcomeActuallyStarted = true;
       }
 
       function speakText(text, lang = 'ml-IN') {
@@ -5654,8 +5839,8 @@
       }
 
       async function callGeminiWithFallback(apiKey, preferredModel, parts, sysText, allowGrounding, fastCfg = null) {
-        const modelsToTry = [preferredModel, 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash']
-          .filter((v, i, a) => v && a.indexOf(v) === i);
+        const modelsToTry = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+          .filter((v, i, a) => v && !/gemini-2\.0-flash/i.test(v) && a.indexOf(v) === i);
         let lastErr = '';
         for (const m of modelsToTry) {
           const groundOpts = allowGrounding ? [true, false] : [false];
@@ -6378,8 +6563,8 @@
 
       async function brainStreamWithFallback(apiKey, contents, sysText, genCfg, onText, signal) {
         const preferred = getGeminiModel();
-        const models = [preferred, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash-lite']
-          .filter((v, i, a) => v && a.indexOf(v) === i);
+        const models = [preferred, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+          .filter((v, i, a) => v && !/gemini-2\.0-flash/i.test(v) && a.indexOf(v) === i);
         let lastErr = null;
         for (const m of models) {
           let started = false;
@@ -6476,7 +6661,7 @@
       let cloudTtsFailUntil = 0;
       let cloudTtsModelIdx = 0;
       let _ttsToastAt = 0;
-      const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'];
+      const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts'];
 
       async function ttsFetchPcm(text, voiceName) {
         const apiKey = getGeminiKey();
@@ -6574,10 +6759,11 @@
       function startSpeaker(lang, onState) {
         stopAllSpeech();
         const apiKey = getGeminiKey();
-        const pref = storage.get('studio_ai_gemini_voice', 'browser') || 'browser';
+        const pref = storage.get('studio_ai_gemini_voice', 'Kore') || 'Kore';
         const isMl = lang === 'ml-IN';
         const hasNativeMl = Boolean(getBestVoice('ml-IN'));
-        const wantCloud = Boolean(apiKey) && Date.now() > cloudTtsFailUntil && (pref !== 'browser' || (isMl && !hasNativeMl));
+        // Always prefer Gemini Cloud TTS female voice when API key is set (works on GitHub Pages + mobile!)
+        const wantCloud = Boolean(apiKey) && Date.now() > cloudTtsFailUntil && (pref !== 'browser' || isMl);
         const rawVoice = pref !== 'browser' ? pref : 'Kore';
         const voiceName = /^(charon|puck|fenrir|orus)$/i.test(rawVoice) ? 'Kore' : rawVoice;
         let buf = '';
@@ -6588,9 +6774,15 @@
 
         async function webVoice(s) {
           const tl = /[\u0D00-\u0D7F]/.test(s) ? 'ml' : String(lang || 'en').split('-')[0];
-          for (const piece of splitForTts(s.replace(/[*#_`~>]+/g, ' '), 170)) {
+          for (const piece of splitForTts(s.replace(/[*#_`~>]+/g, ' '), 155)) {
             if (cancelled) return;
-            await playHtmlAudio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(piece)}`);
+            const q = encodeURIComponent(piece);
+            try {
+              await playHtmlAudio(`/api/tts?tl=${tl}&q=${q}`);
+            } catch (_) {
+              if (cancelled) return;
+              await playHtmlAudio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`);
+            }
           }
         }
         async function speakChunk(s, pre) {
@@ -6608,7 +6800,7 @@
             }
           }
           if (cancelled) return;
-          const needNet = /[\u0D00-\u0D7F]/.test(s) && !hasNativeMl;
+          const needNet = /[\u0D00-\u0D7F]/.test(s);
           if (needNet) {
             try { await webVoice(s); return; } catch (e) { why += ' | web voice: ' + (e?.message || e); }
             if (cancelled) return;
@@ -6616,7 +6808,7 @@
           const started = await speakBrowserPromise(s, lang);
           if (!started && !cancelled && Date.now() - _ttsToastAt > 15000) {
             _ttsToastAt = Date.now();
-            showToast('🔇 ശബ്ദം പ്ലേ ചെയ്യാനായില്ല. ' + why.slice(0, 160) + (needNet ? ' — Windows Settings → Time & language → Speech-ൽ Malayalam voice ചേർക്കൂ.' : ''), 'warn');
+            showToast('🔇 ശബ്ദം പ്ലേ ചെയ്യാനായില്ല. ' + why.slice(0, 140), 'warn');
           }
         }
         function enqueue(s) {
@@ -7663,44 +7855,129 @@
         });
 
         // AI Settings Modal
+        const setKeyTestStatus = (state, msg) => {
+          const box = document.getElementById('ai-key-test-status');
+          if (!box) return;
+          if (!msg) {
+            box.className = 'hidden text-xs font-semibold rounded-xl px-3 py-2 border';
+            box.textContent = '';
+            return;
+          }
+          const cls = state === 'ok'
+            ? 'text-xs font-semibold rounded-xl px-3 py-2 border bg-emerald-500/15 border-emerald-500/45 text-emerald-200'
+            : state === 'err'
+            ? 'text-xs font-semibold rounded-xl px-3 py-2 border bg-red-500/15 border-red-500/45 text-red-200'
+            : 'text-xs font-semibold rounded-xl px-3 py-2 border bg-amber-500/15 border-amber-500/40 text-amber-200';
+          box.className = cls;
+          box.textContent = msg;
+        };
+
+        async function testGeminiApiKey(apiKey, preferredModel) {
+          const candidates = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+            .filter((v, i, a) => v && !/gemini-2\.0-flash/i.test(v) && a.indexOf(v) === i);
+          let lastMsg = 'Connection failed';
+          for (const m of candidates) {
+            try {
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 9000);
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: ctrl.signal,
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts: [{ text: 'Reply OK' }] }],
+                  generationConfig: { maxOutputTokens: 8, temperature: 0 }
+                })
+              });
+              clearTimeout(tid);
+              const data = await res.json().catch(() => ({}));
+              if (res.ok) return { ok: true, model: m };
+              const errMsg = data?.error?.message || `HTTP ${res.status}`;
+              lastMsg = errMsg;
+              if (res.status === 404 || /not found|deprecated|no longer available/i.test(errMsg)) continue;
+              return { ok: false, error: errMsg };
+            } catch (e) {
+              lastMsg = e?.name === 'AbortError' ? 'Request timed out' : (e?.message || 'Network error');
+            }
+          }
+          return { ok: false, error: lastMsg };
+        }
+
         const openAiSettings = () => {
           const inp = document.getElementById('ai-api-key-input');
           const mod = document.getElementById('ai-model-select');
           const vc = document.getElementById('ai-voice-select');
           const gr = document.getElementById('ai-grounding-toggle');
           if (inp) inp.value = storage.get('studio_ai_gemini_key', '');
-          if (mod) mod.value = storage.get('studio_ai_gemini_model', 'gemini-3.5-flash-lite');
+          if (mod) {
+            const sm = storage.get('studio_ai_gemini_model', 'gemini-3.5-flash-lite');
+            mod.value = /gemini-2\.0-flash/i.test(String(sm)) ? 'gemini-3.5-flash-lite' : sm;
+          }
           if (vc) {
-            const savedV = storage.get('studio_ai_gemini_voice', 'browser');
+            const savedV = storage.get('studio_ai_gemini_voice', 'Kore');
             vc.value = /^(charon|puck|fenrir|orus)$/i.test(String(savedV)) ? 'Kore' : savedV;
           }
           if (gr) gr.checked = storage.get('studio_ai_grounding', true);
+          setKeyTestStatus('', '');
           document.getElementById('modal-ai-settings').classList.remove('hidden');
         };
         document.getElementById('btn-ai-settings')?.addEventListener('click', openAiSettings);
         document.getElementById('btn-ai-open-key-bar')?.addEventListener('click', openAiSettings);
         document.getElementById('btn-live-open-key')?.addEventListener('click', openAiSettings);
-        document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
+        document.getElementById('btn-save-ai-key')?.addEventListener('click', async () => {
           const val = document.getElementById('ai-api-key-input').value.trim();
           const modVal = document.getElementById('ai-model-select').value;
-          storage.set('studio_ai_gemini_key', val);
-          storage.set('studio_ai_gemini_model', modVal);
-          storage.set('studio_ai_gemini_voice', document.getElementById('ai-voice-select')?.value || 'Aoede');
-          storage.set('studio_ai_grounding', Boolean(document.getElementById('ai-grounding-toggle')?.checked));
-          document.getElementById('modal-ai-settings').classList.add('hidden');
-          updateAiApiBanner();
-          showToast(val ? 'Gemini API കീ സേവ് ചെയ്തു!' : 'Key cleared (local mode)', 'ok');
+          const voiceVal = document.getElementById('ai-voice-select')?.value || 'Kore';
+          const groundVal = Boolean(document.getElementById('ai-grounding-toggle')?.checked);
+          const saveBtn = document.getElementById('btn-save-ai-key');
+
+          if (!val) {
+            storage.remove('studio_ai_gemini_key');
+            storage.set('studio_ai_gemini_model', modVal);
+            storage.set('studio_ai_gemini_voice', voiceVal);
+            storage.set('studio_ai_grounding', groundVal);
+            setKeyTestStatus('info', 'API കീ നീക്കം ചെയ്തു (Local mode).');
+            updateAiApiBanner();
+            showToast('Key cleared (local mode)', 'info');
+            return;
+          }
+
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Checking...'; }
+          setKeyTestStatus('wait', 'API കീ പരിശോധിക്കുന്നു... / Checking...');
+
+          const check = await testGeminiApiKey(val, modVal);
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'പരിശോധിച്ച് സേവ് ചെയ്യുക'; }
+
+          if (check.ok) {
+            storage.set('studio_ai_gemini_key', val);
+            storage.set('studio_ai_gemini_model', check.model || modVal);
+            storage.set('studio_ai_gemini_voice', voiceVal);
+            storage.set('studio_ai_grounding', groundVal);
+            cloudTtsFailUntil = 0;
+            updateAiApiBanner();
+            setKeyTestStatus('ok', `✅ Successfully! API Key ശരിയാണ് (${check.model || modVal}) — സേവ് ചെയ്തു.`);
+            showToast('Successfully! Gemini API Key verified ✓', 'ok');
+            setTimeout(() => {
+              document.getElementById('modal-ai-settings')?.classList.add('hidden');
+            }, 950);
+          } else {
+            setKeyTestStatus('err', `❌ Failed! API Key ശരിയല്ല / കണക്റ്റ് ചെയ്യാനായില്ല: ${String(check.error || '').slice(0, 120)}`);
+            showToast('Failed! Invalid API Key or connection error', 'err');
+          }
         });
         document.getElementById('btn-clear-ai-key')?.addEventListener('click', () => {
           storage.remove('studio_ai_gemini_key');
           document.getElementById('ai-api-key-input').value = '';
+          setKeyTestStatus('', '');
           updateAiApiBanner();
           showToast('API കീ നീക്കം ചെയ്തു', 'info');
         });
 
         // AI Form & Mic
         document.getElementById('ai-form')?.addEventListener('submit', (e) => {
-          unlockSpeechIOS();
+          unlockSpeechIOS(true);
+          unlockMayaMlAudio();
+          liveTtsMuted = false;
           e.preventDefault();
           const inp = document.getElementById('ai-input');
           const txt = inp.value;
@@ -7708,7 +7985,12 @@
           handleAiQuery(txt);
         });
         document.querySelectorAll('.ai-chip').forEach(ch => {
-          ch.addEventListener('click', () => handleAiQuery(ch.dataset.prompt));
+          ch.addEventListener('click', () => {
+            unlockSpeechIOS(true);
+            unlockMayaMlAudio();
+            liveTtsMuted = false;
+            handleAiQuery(ch.dataset.prompt);
+          });
         });
         // Dual-engine voice input (Maya style): Web Speech API -> MediaRecorder WAV -> Gemini Audio
         let micRecording = false;
@@ -8205,7 +8487,7 @@
           stopRecNow: null,
           recording: false
         };
-        const HOME_MAY_GREETING = 'നമസ്കാരം റാഫി! ഞാൻ മായ. ലൈവ് വോയിസ് ചാറ്റ് തുടങ്ങി. എന്താണ് ചോദിക്കേണ്ടത്?';
+        const HOME_MAY_GREETING = '';
 
         function isHomeVoiceLive(sid) {
           return homeVoice.active && homeVoice.sessionId === sid;
@@ -8350,10 +8632,10 @@
           };
           if (!clean) { finish(); return; }
 
-          const pref = storage.get('studio_ai_gemini_voice', 'browser') || 'browser';
+          const pref = storage.get('studio_ai_gemini_voice', 'Kore') || 'Kore';
           const apiKey = getGeminiKey();
-          if (apiKey && pref !== 'browser' && Date.now() > cloudTtsFailUntil) {
-            const voiceName = /^(charon|puck|fenrir|orus)$/i.test(pref) ? 'Kore' : pref;
+          if (apiKey && Date.now() > cloudTtsFailUntil) {
+            const voiceName = (pref === 'browser' || /^(charon|puck|fenrir|orus)$/i.test(pref)) ? 'Kore' : pref;
             try {
               const pcm = await ttsFetchPcm(clean, voiceName);
               if (!isHomeVoiceLive(sid)) return;
@@ -8363,7 +8645,7 @@
                 return;
               }
             } catch (_) {
-              cloudTtsFailUntil = Date.now() + 60000;
+              cloudTtsFailUntil = Date.now() + 30000;
             }
           }
           if (!isHomeVoiceLive(sid)) return;
@@ -8549,7 +8831,7 @@
                 }
               }
 
-              if ((spoke && now - lastVoice > 1250) || (now - t0 > 13000) || (!spoke && now - t0 > 8500)) {
+              if ((spoke && now - lastVoice > 950) || (now - t0 > 10000) || (!spoke && now - t0 > 7500)) {
                 endNow(false);
               }
             }, 90);
@@ -8757,29 +9039,29 @@
           }
 
           const historyText = homeVoice.history.length
-            ? ('മുമ്പത്തെ സംഭാഷണം:\n' + homeVoice.history.map(m => `${m.role === 'user' ? 'റാഫി' : 'മായ'}: ${m.text}`).join('\n') + '\n\n')
+            ? ('മുമ്പത്തെ സംഭാഷണം:\n' + homeVoice.history.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Maya'}: ${m.text}`).join('\n') + '\n\n')
             : '';
           const sysPrompt =
-            'നിങ്ങൾ മായ (Maya) ആണ് — റാഫിയുടെ സ്മാർട്ട് മലയാളം പേഴ്സണൽ AI അസിസ്റ്റന്റ്. ' +
-            'നൽകിയിരിക്കുന്ന ഓഡിയോയിൽ റാഫി മലയാളത്തിലോ ഇംഗ്ലീഷിലോ മംഗ്ലീഷിലോ ചോദിക്കുന്ന ചോദ്യം ശ്രദ്ധിച്ച് മനസ്സിലാക്കുക. ' +
+            'നിങ്ങൾ മായ (Maya) ആണ് — നേരിട്ട്, വേഗത്തിൽ, വ്യക്തമായ ശുദ്ധ മലയാളത്തിൽ ഉത്തരം പറയുന്ന AI അസിസ്റ്റന്റ്. ' +
+            'നീണ്ട ആമുഖങ്ങളോ "നമസ്കാരം" പോലുള്ള അനാവശ്യ വാചകങ്ങളോ വേണ്ട. ചോദിച്ചതിന് മാത്രം കൃത്യമായി 1 മുതൽ 3 ലളിതമായ വാക്യങ്ങളിൽ മറുപടി നൽകുക. ' +
             'നിശബ്ദതയോ മനസ്സിലാകാത്ത ശബ്ദമോ മാത്രമാണെങ്കിൽ കൃത്യമായി "Q: NONE\nA: NONE" എന്ന് മാത്രം നൽകുക. ' +
             'അല്ലെങ്കിൽ കൃത്യമായി ഈ ഫോർമാറ്റിൽ മറുപടി നൽകുക:\n' +
-            'Q: <റാഫി ചോദിച്ചത് ചുരുക്കി>\n' +
-            'A: <വ്യക്തവും കൃത്യവും സ്വാഭാവികവുമായ ശുദ്ധമായ മലയാളത്തിൽ 2 മുതൽ 3 വാക്യങ്ങളിൽ മറുപടി>\n' +
-            'മാർക്ക്ഡൗൺ, നക്ഷത്രചിഹ്നങ്ങൾ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഒരിക്കലും ഉപയോഗിക്കരുത്.';
+            'Q: <ചോദ്യം ചുരുക്കി>\n' +
+            'A: <നേരിട്ടുള്ള ശുദ്ധമായ മലയാളം മറുപടി>\n' +
+            'മാർക്ക്ഡൗൺ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഉപയോഗിക്കരുത്.';
 
           const parts = [
             { inlineData: { mimeType: audioMime || 'audio/wav', data: audioB64 } },
-            { text: `${historyText}ഈ ഓഡിയോയിൽ റാഫി ചോദിച്ചത് മനസ്സിലാക്കി Q:, A: ഫോർമാറ്റിൽ മലയാളത്തിൽ മറുപടി നൽകുക.` }
+            { text: `${historyText}ചോദ്യം മനസ്സിലാക്കി Q:, A: ഫോർമാറ്റിൽ ഉടനെ മലയാളത്തിൽ ഉത്തരം നൽകുക.` }
           ];
 
           const result = await callGeminiWithFallback(
             apiKey,
-            'gemini-2.5-flash',
+            getGeminiModel(),
             parts,
             sysPrompt,
             false,
-            { temperature: 0.45, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
+            { temperature: 0.4, maxOutputTokens: 450, thinkingConfig: { thinkingBudget: 0 } }
           );
 
           if (!isHomeVoiceLive(sid)) return;
@@ -8850,25 +9132,25 @@
           }
 
           homeVoice.history.push({ role: 'user', text: q });
-          if (homeVoice.history.length > 10) homeVoice.history = homeVoice.history.slice(-10);
+          if (homeVoice.history.length > 6) homeVoice.history = homeVoice.history.slice(-6);
 
           const convoContext = homeVoice.history
-            .map(m => `${m.role === 'user' ? 'റാഫി' : 'മായ'}: ${m.text}`)
+            .map(m => `${m.role === 'user' ? 'User' : 'Maya'}: ${m.text}`)
             .join('\n');
           const sysPrompt =
-            'നിങ്ങൾ മായ (Maya) ആണ് — റാഫിയുടെ സ്മാർട്ട് മലയാളം പേഴ്സണൽ AI അസിസ്റ്റന്റ്. ' +
-            'റാഫി ചോദിക്കുന്ന ഏത് ചോദ്യത്തിനും (പൊതുവിജ്ഞാനം, വാർത്തകൾ, കാലാവസ്ഥ, കണക്ക്, സാങ്കേതികവിദ്യ, ഉപദേശങ്ങൾ, ദൈനംദിന സംഭാഷണം) ' +
-            'വ്യക്തവും കൃത്യവും സ്വാഭാവികവുമായ ശുദ്ധമായ മലയാളത്തിൽ 2 മുതൽ 3 ലളിതമായ വാക്യങ്ങളിൽ മറുപടി നൽകുക. ' +
-            'അക്ഷരവിന്യാസം കറക്റ്റ് ആയിരിക്കണം. മാർക്ക്ഡൗൺ, നക്ഷത്രചിഹ്നങ്ങൾ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഒരിക്കലും ഉപയോഗിക്കരുത്. ' +
-            'ശബ്ദമായി വായിക്കുമ്പോൾ നന്നായി കേൾക്കുന്ന സംസാരമലയാളത്തിൽ മാത്രം മറുപടി നൽകുക.';
+            'നിങ്ങൾ മായ (Maya) ആണ് — നേരിട്ട്, വേഗത്തിൽ, വ്യക്തമായ ശുദ്ധ മലയാളത്തിൽ ഉത്തരം പറയുന്ന AI അസിസ്റ്റന്റ്. ' +
+            'നീണ്ട ആമുഖങ്ങളോ "നമസ്കാരം" പോലുള്ള അനാവശ്യ വാചകങ്ങളോ വേണ്ട. Gemini പോലെ തന്നെ ചോദിക്കുന്നതിന് കൃത്യമായി 1 മുതൽ 3 ലളിതമായ വാക്യങ്ങളിൽ നേരിട്ട് മറുപടി നൽകുക. ' +
+            'മാർക്ക്ഡൗൺ, നക്ഷത്രചിഹ്നങ്ങൾ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഉപയോഗിക്കരുത്.';
 
+          // Only enable slow Google Search grounding when the question asks for live/current data!
+          const needsLiveSearch = /(ഇന്ന്|വാർത്ത|കാലാവസ്ഥ|വില|സ്വർണം|സ്കോർ|മാച്ച്|ഇപ്പോൾ|സമയം|തീയതി|ഏറ്റവും പുതിയ|latest|news|weather|price|gold|today|score|live|current|who won|result)/i.test(q);
           const result = await callGeminiWithFallback(
             apiKey,
-            'gemini-2.5-flash',
+            getGeminiModel(),
             [{ text: convoContext }],
             sysPrompt,
-            true,
-            { temperature: 0.45, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
+            needsLiveSearch,
+            { temperature: 0.4, maxOutputTokens: 450, thinkingConfig: { thinkingBudget: 0 } }
           );
 
           if (!isHomeVoiceLive(sid)) return;
@@ -8906,7 +9188,7 @@
           });
         }
 
-        function startHomeLiveVoice() {
+        async function startHomeLiveVoice() {
           unlockSpeechIOS(true);
           unlockMayaMlAudio();
           welcomeSpoken = true;
@@ -8914,37 +9196,30 @@
           liveTtsMuted = false;
 
           homeVoice.active = true;
-          homeVoice.busy = true;
+          homeVoice.busy = false;
           homeVoice.startedAt = Date.now();
           homeVoice.history = [];
           homeVoice.micAvailable = true;
           homeVoice.rapidEndCount = 0;
           const sid = ++homeVoice.sessionId;
 
-          // Trigger the browser's microphone permission popup IMMEDIATELY inside the user tap gesture!
-          const micPermPromise = requestHomeMicPermission();
-
-          setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊 · കണക്റ്റഡ്', HOME_MAY_GREETING);
-          homeSpeakNaturalMalayalam(sid, HOME_MAY_GREETING, async () => {
-            if (!isHomeVoiceLive(sid)) return;
-            const perm = await micPermPromise;
-            if (!isHomeVoiceLive(sid)) return;
-            homeVoice.busy = false;
-            if (!perm.ok && perm.reason === 'denied') {
-              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
-              return;
-            }
-            if (!perm.ok && perm.reason === 'missing') {
-              stayConnectedNoMic(sid, 'മൈക്ക് കണ്ടെത്താനായില്ല. താഴെ മലയാളത്തിൽ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
-              return;
-            }
-            if (!perm.ok && perm.reason === 'unsupported') {
-              // Fall back to SpeechRecognition if available
-              startHomeSpeechRecognition(sid);
-              return;
-            }
-            scheduleHomeListen(sid, 180);
-          });
+          // Skip long intro greeting — open mic immediately like Gemini!
+          setHomeMayaUI(true, 'listening', 'കേൾക്കുന്നു... 🎤 ചോദിക്കൂ', null);
+          const perm = await requestHomeMicPermission();
+          if (!isHomeVoiceLive(sid)) return;
+          if (!perm.ok && perm.reason === 'denied') {
+            stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
+            return;
+          }
+          if (!perm.ok && perm.reason === 'missing') {
+            stayConnectedNoMic(sid, 'മൈക്ക് കണ്ടെത്താനായില്ല. താഴെ മലയാളത്തിൽ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
+            return;
+          }
+          if (!perm.ok && perm.reason === 'unsupported') {
+            startHomeSpeechRecognition(sid);
+            return;
+          }
+          scheduleHomeListen(sid, 120);
         }
 
         function toggleHomeLiveVoice() {
@@ -8977,7 +9252,9 @@
           const txt = (input?.value || '').trim();
           if (!txt) return;
           if (input) input.value = '';
+          unlockSpeechIOS(true);
           unlockMayaMlAudio();
+          liveTtsMuted = false;
           if (!homeVoice.active) {
             homeVoice.active = true;
             homeVoice.startedAt = Date.now();
@@ -8988,7 +9265,9 @@
         document.getElementById('home-maya-mic-btn')?.addEventListener('click', async (e) => {
           e.preventDefault();
           e.stopPropagation();
+          unlockSpeechIOS(true);
           unlockMayaMlAudio();
+          liveTtsMuted = false;
           if (!homeVoice.active) { startHomeLiveVoice(); return; }
           // If already recording, send immediately!
           if (homeVoice.recording && homeVoice.stopRecNow) {
@@ -9635,6 +9914,96 @@
           e.preventDefault();
           fetchDashGoogleNews(true);
         });
+        // --- Daily Special Greeting & Automatic Festive Avatar Effects ---
+        function getTodaySpecialEvent(dateObj = new Date()) {
+          const y = dateObj.getFullYear();
+          const m = dateObj.getMonth() + 1;
+          const d = dateObj.getDate();
+          const mmdd = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const ymd = `${y}-${mmdd}`;
+
+          // Exact variable / lunar festival dates (2026–2028)
+          const exactDates = {
+            '2026-03-04': { occasion: 'newyear', emoji: '🎨', text: 'ഹാപ്പി ഹോളി! നിറങ്ങളുടെ സന്തോഷമുള്ള ദിവസം ആശംസിക്കുന്നു.' },
+            '2026-03-20': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്! സന്തോഷത്തിന്റെയും സമാധാനത്തിന്റെയും ആശംസകൾ.' },
+            '2026-03-21': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്! സന്തോഷത്തിന്റെയും സമാധാനത്തിന്റെയും ആശംസകൾ.' },
+            '2026-04-05': { occasion: 'easter', emoji: '🐰', text: 'ഹാപ്പി ഈസ്റ്റർ! പ്രതീക്ഷയുടെയും സന്തോഷത്തിന്റെയും ആശംസകൾ.' },
+            '2026-05-27': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ — ഈദ് മുബാറക്!' },
+            '2026-05-28': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ — ഈദ് മുബാറക്!' },
+            '2026-08-25': { occasion: 'onam', emoji: '🌼', text: 'ഓണാശംസകൾ! സന്തോഷവും സമൃദ്ധിയും നിറഞ്ഞ ഓണം.' },
+            '2026-08-26': { occasion: 'onam', emoji: '🌼', text: 'തിരുവോണാശംസകൾ! ഹൃദയം നിറഞ്ഞ ഓണാശംസകൾ.' },
+            '2026-08-27': { occasion: 'onam', emoji: '🌼', text: 'ഓണാശംസകൾ! സന്തോഷകരമായ ഓണദിനങ്ങൾ.' },
+            '2026-11-08': { occasion: 'diwali', emoji: '🪔', text: 'ഹാപ്പി ദീപാവലി! പ്രകാശവും സന്തോഷവും നിറയട്ടെ.' },
+            '2026-11-09': { occasion: 'diwali', emoji: '🪔', text: 'ദീപാവലി ആശംസകൾ!' },
+            '2027-03-09': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്! സന്തോഷത്തിന്റെയും സമാധാനത്തിന്റെയും ആശംസകൾ.' },
+            '2027-03-10': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്!' },
+            '2027-03-22': { occasion: 'newyear', emoji: '🎨', text: 'ഹാപ്പി ഹോളി! നിറങ്ങളുടെ ഉത്സവം.' },
+            '2027-03-28': { occasion: 'easter', emoji: '🐰', text: 'ഹാപ്പി ഈസ്റ്റർ!' },
+            '2027-05-16': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ — ഈദ് മുബാറക്!' },
+            '2027-05-17': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ!' },
+            '2027-09-12': { occasion: 'onam', emoji: '🌼', text: 'തിരുവോണാശംസകൾ!' },
+            '2027-09-13': { occasion: 'onam', emoji: '🌼', text: 'ഓണാശംസകൾ!' },
+            '2027-10-29': { occasion: 'diwali', emoji: '🪔', text: 'ഹാപ്പി ദീപാവലി!' },
+            '2028-02-26': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്!' },
+            '2028-02-27': { occasion: 'eid', emoji: '🌙', text: 'ഈദ് മുബാറക്!' },
+            '2028-03-11': { occasion: 'newyear', emoji: '🎨', text: 'ഹാപ്പി ഹോളി!' },
+            '2028-04-16': { occasion: 'easter', emoji: '🐰', text: 'ഹാപ്പി ഈസ്റ്റർ!' },
+            '2028-05-05': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ — ഈദ് മുബാറക്!' },
+            '2028-05-06': { occasion: 'eid', emoji: '🌙', text: 'ബക്രീദ് ആശംസകൾ!' },
+            '2028-09-01': { occasion: 'onam', emoji: '🌼', text: 'തിരുവോണാശംസകൾ!' },
+            '2028-09-02': { occasion: 'onam', emoji: '🌼', text: 'ഓണാശംസകൾ!' },
+            '2028-10-17': { occasion: 'diwali', emoji: '🪔', text: 'ഹാപ്പി ദീപാവലി!' }
+          };
+          if (exactDates[ymd]) return exactDates[ymd];
+
+          // Fixed annual special days & festivals
+          const fixedDates = {
+            '01-01': { occasion: 'newyear', emoji: '🎉', text: 'ഹാപ്പി ന്യൂ ഇയർ! സന്തോഷവും വിജയവും നിറഞ്ഞ പുതുവത്സരം.' },
+            '01-02': { occasion: 'newyear', emoji: '✨', text: 'പുതുവത്സരാശംസകൾ! നല്ല തുടക്കം ആശംസിക്കുന്നു.' },
+            '01-26': { occasion: 'republic', emoji: '🇮🇳', text: 'റിപ്പബ്ലിക് ദിനാശംസകൾ! ജയ് ഹിന്ദ്.' },
+            '02-14': { occasion: 'valentine', emoji: '❤️', text: 'ഹാപ്പി വാലന്റൈൻസ് ഡേ! സ്നേഹവും സന്തോഷവും ആശംസിക്കുന്നു.' },
+            '03-08': { occasion: 'womens', emoji: '🌸', text: 'അന്താരാഷ്ട്ര വനിതാ ദിനാശംസകൾ!' },
+            '04-14': { occasion: 'vishu', emoji: '🌼', text: 'വിഷു ആശംസകൾ! ഐശ്വര്യപൂർണ്ണമായ വിഷുദിനം.' },
+            '04-15': { occasion: 'vishu', emoji: '🌼', text: 'വിഷു ആശംസകൾ! സമൃദ്ധിയും സന്തോഷവും നിറയട്ടെ.' },
+            '04-22': { occasion: 'leaf', emoji: '🌍', text: 'ലോക ഭൗമദിനം — ഭൂമിയെ സംരക്ഷിക്കാം.' },
+            '06-05': { occasion: 'leaf', emoji: '🌿', text: 'ലോക പരിസ്ഥിതി ദിനം — ഹരിതഭൂമിക്കായി കൈകോർക്കാം.' },
+            '06-21': { occasion: 'default', emoji: '🧘', text: 'അന്താരാഷ്ട്ര യോഗാ ദിനാശംസകൾ!' },
+            '08-15': { occasion: 'independence', emoji: '🇮🇳', text: 'സ്വാതന്ത്ര്യ ദിനാശംസകൾ! ജയ് ഹിന്ദ്.' },
+            '09-05': { occasion: 'newyear', emoji: '📚', text: 'അധ്യാപക ദിനാശംസകൾ!' },
+            '10-02': { occasion: 'india', emoji: '🕊️', text: 'ഗാന്ധി ജയന്തി ആശംസകൾ! സമാധാനവും സ്നേഹവും.' },
+            '10-31': { occasion: 'halloween', emoji: '🎃', text: 'ഹാപ്പി ഹാലോവീൻ!' },
+            '11-01': { occasion: 'kerala', emoji: '🌴', text: 'കേരളപ്പിറവി ആശംസകൾ! എന്റെ കേരളം എത്ര സുന്ദരം.' },
+            '11-14': { occasion: 'newyear', emoji: '🎈', text: 'ശിശുദിനാശംസകൾ!' },
+            '12-24': { occasion: 'christmas', emoji: '🎄', text: 'ക്രിസ്മസ് ഈവ് ആശംസകൾ! നാളെ ക്രിസ്മസ് — ഹാപ്പി ക്രിസ്മസ്!' },
+            '12-25': { occasion: 'christmas', emoji: '🎅', text: 'ഹാപ്പി ക്രിസ്മസ്! സ്നേഹത്തിന്റെയും സന്തോഷത്തിന്റെയും ആശംസകൾ.' },
+            '12-26': { occasion: 'christmas', emoji: '❄️', text: 'ക്രിസ്മസ് സീസൺ ആശംസകൾ! സന്തോഷകരമായ അവധിദിനങ്ങൾ.' },
+            '12-31': { occasion: 'newyear', emoji: '🎆', text: 'പുതുവത്സരരാവിന്റെ ആശംസകൾ! നാളെ പുതുവത്സരം!' }
+          };
+          if (fixedDates[mmdd]) return fixedDates[mmdd];
+
+          const mlDays = ['ഞായറാഴ്ച', 'തിങ്കളാഴ്ച', 'ചൊവ്വാഴ്ച', 'ബുധനാഴ്ച', 'വ്യാഴാഴ്ച', 'വെള്ളിയാഴ്ച', 'ശനിയാഴ്ച'];
+          const dayName = mlDays[dateObj.getDay()] || '';
+          return {
+            occasion: 'default',
+            emoji: '✨',
+            text: `ശുഭ ${dayName}! സന്തോഷവും ഉന്മേഷവും നിറഞ്ഞ നല്ലൊരു ദിവസം.`
+          };
+        }
+
+        function applyDailySpecialTheme() {
+          const ev = getTodaySpecialEvent(new Date());
+          const box = document.getElementById('dash-daily-special');
+          const em = document.getElementById('dash-daily-emoji');
+          const txt = document.getElementById('dash-daily-text');
+          const bot = document.getElementById('home-maya-card');
+          if (box) box.setAttribute('data-occasion', ev.occasion);
+          if (em) em.textContent = ev.emoji;
+          if (txt) txt.textContent = ev.text;
+          if (bot) bot.setAttribute('data-occasion', ev.occasion === 'india' ? 'republic' : ev.occasion);
+        }
+        applyDailySpecialTheme();
+        setInterval(applyDailySpecialTheme, 60 * 60 * 1000);
+
         fetchDashGoogleNews(false);
         setInterval(() => fetchDashGoogleNews(false), 5 * 60 * 1000);
 

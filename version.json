@@ -1,6 +1,6 @@
 {
-  "version": "4.7.3",
-  "build": 110,
-  "updatedAt": "2026-12-24T00:34:00-08:00",
-  "note": "80/20 red-black gradient breaking news card, +2s reading time, strip URLs from headline text & prevent box overflow"
+  "version": "4.7.5",
+  "build": 112,
+  "updatedAt": "2026-12-24T00:56:00-08:00",
+  "note": "Daily special/festival greeting replacing top news ticker, plus automatic festive avatar effects (Christmas cap on Dec 24-26, Onam, Vishu, Eid, New Year, Diwali, etc.)"
 }
