@@ -1,6 +1,6 @@
 {
-  "version": "4.10.0",
-  "build": 122,
-  "updatedAt": "2026-12-24T05:48:00-08:00",
-  "note": "Removed Vault demo entries and upgraded Personal Vault with AES-GCM-256 encrypted Personal Details (name, DOB, blood group, height/weight/BMI, phone, emergency contact, address, medical notes) and real on-device IndexedDB file upload/preview/zoom/lock for Aadhaar Card, PAN Card, Driving Licence, Passport, and custom ID documents."
+  "version": "4.11.0",
+  "build": 123,
+  "updatedAt": "2026-12-24T06:12:00-08:00",
+  "note": "Added PIN-free Home Emergency Personal ID Card with Photo, Blood Group badge, one-tap Call & SOS Emergency Contact buttons, Email, Address, Height/Weight, Medical Alert, and Full Screen responder view, automatically synced from Personal Vault on save/unlock while keeping Aadhaar/PAN/DL/Passport strictly locked behind Master PIN."
 }

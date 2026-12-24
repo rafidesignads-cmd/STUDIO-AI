@@ -338,6 +338,12 @@ app.get('/personal-vault.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'personal-vault.js'));
 });
 
+app.get('/emergency-id.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'emergency-id.js'));
+});
+
 // Reverse geocode proxy (GPS coords -> readable place name) for location-tagged scheduling
 const geoCache = new Map();
 app.get('/api/reverse-geocode', async (req, res) => {
@@ -525,7 +531,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|health-dashboard\.js$|personal-assistant\.js$|personal-vault\.js$|assets\/|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|health-dashboard\.js$|personal-assistant\.js$|personal-vault\.js$|emergency-id\.js$|assets\/|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });

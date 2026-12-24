@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.10.0 — Personal Assistant: Voice Control & Location Scheduling
+/* Studio AI Hub v4.11.0 — Personal Assistant: Voice Control & Location Scheduling
  * Supports Malayalam (ml-IN) & English (en-US) voice commands across every page,
  * GPS + Saved Places location tagging for events/reminders/tasks, and spoken briefings.
  */
@@ -551,6 +551,20 @@
         : { name: placeName, address: placeName, lat: null, lon: null, source: 'manual' };
       setActiveLocation(locObj);
       const msg = isMl ? `ലൊക്കേഷൻ ${locObj.name} ആയി സെറ്റ് ചെയ്തു.` : `Scheduling location set to ${locObj.name}.`;
+      pushHistory(text, msg, true);
+      setSheetResult(msg, 'ok');
+      speakFeedback(msg);
+      renderSheetHistory();
+      return;
+    }
+
+    // 3b. Emergency Personal ID Card voice shortcut
+    if (/(emergency\s*id|my\s*id\s*card|show\s*(?:my\s*)?id|id\s*card|ഐഡി\s*കാർഡ്|എമർജൻസി\s*ഐഡി)/i.test(text)) {
+      b.switchTab('dashboard');
+      if (window.EmergencyIdCard && typeof window.EmergencyIdCard.openFullScreen === 'function') {
+        window.EmergencyIdCard.openFullScreen();
+      }
+      const msg = isMl ? 'എമർജൻസി ഐഡി കാർഡ് തുറന്നു.' : 'Opened Emergency Personal ID Card.';
       pushHistory(text, msg, true);
       setSheetResult(msg, 'ok');
       speakFeedback(msg);

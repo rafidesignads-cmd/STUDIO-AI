@@ -1608,7 +1608,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.10.0</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.11.0</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1683,7 +1683,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.10.0</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.11.0</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1716,7 +1716,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.10.0</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.11.0</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -2049,6 +2049,8 @@
           </div>
         </div>
 
+        <div id="home-emergency-id-root"></div>
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <button data-goto="reminders" class="appstore-card card-upcoming text-left cursor-pointer">
             <span class="card-3d-icon" aria-hidden="true">📅</span>
@@ -2068,11 +2070,11 @@
             <div id="dash-vault-status" class="card-title">Locked</div>
             <div class="card-sub">Private storage</div>
           </button>
-          <button data-goto="assistant" class="appstore-card card-assistant text-left cursor-pointer">
-            <span class="card-3d-icon" aria-hidden="true">✨</span>
-            <span class="card-label">Assistant</span>
-            <div class="card-title">Maya AI</div>
-            <div class="card-sub">Ready to help</div>
+          <button id="btn-dash-id-tile" type="button" class="appstore-card card-assistant text-left cursor-pointer">
+            <span class="card-3d-icon" aria-hidden="true">🪪</span>
+            <span class="card-label">Emergency ID</span>
+            <div id="dash-id-tile-name" class="card-title truncate w-full">My Profile</div>
+            <div id="dash-id-tile-sub" class="card-sub truncate w-full">Tap to view ID</div>
           </button>
         </div>
 
@@ -2676,7 +2678,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.10.0</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.11.0</span>)</span>
               </div>
             </div>
 
@@ -3190,7 +3192,7 @@
             <div class="min-w-0">
               <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
                 MobileBox PC Control
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.10.0</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.11.0</span>
               </h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-0.5">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മൗസ്, കീബോർഡ്, സ്ക്രീൻ, മീഡിയ, ആപ്പുകൾ എന്നിവ കൺട്രോൾ ചെയ്യുക.</p>
             </div>
@@ -10883,8 +10885,9 @@
 
   <script type="module" src="/google-drive.js"></script>
   <script defer src="./mobilebox.js"></script>
-  <script defer src="./health-dashboard.js?v=4.10.0"></script>
-  <script defer src="./personal-assistant.js?v=4.10.0"></script>
-  <script defer src="./personal-vault.js?v=4.10.0"></script>
+  <script defer src="./health-dashboard.js?v=4.11.0"></script>
+  <script defer src="./personal-assistant.js?v=4.11.0"></script>
+  <script defer src="./personal-vault.js?v=4.11.0"></script>
+  <script defer src="./emergency-id.js?v=4.11.0"></script>
 </body>
 </html>

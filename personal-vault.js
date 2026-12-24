@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.10.0 — Encrypted Personal Details & ID Documents Vault
+/* Studio AI Hub v4.11.0 — Encrypted Personal Details & ID Documents Vault
  * Stores Personal Details, Aadhaar, PAN, Driving Licence, Passport & custom IDs
  * plus uploaded Front/Back photos & PDFs ENCRYPTED on this device (AES-GCM-256 + IndexedDB).
  * Zero bytes are sent to any server. Locked behind the Vault Master PIN.
@@ -250,6 +250,9 @@
     } catch { docsData = { fixed: {}, custom: [] }; }
 
     if (!profileData || typeof profileData !== 'object') profileData = {};
+    if (profileData.fullName && profileData.showOnHome !== false && window.EmergencyIdCard && typeof window.EmergencyIdCard.syncFromVaultProfile === 'function') {
+      window.EmergencyIdCard.syncFromVaultProfile(profileData, true);
+    }
     profileEditing = !profileData.fullName;
     syncSubTabVisibility();
     render();
@@ -545,6 +548,10 @@
           <label class="space-y-1 text-slate-300 sm:col-span-2">Allergies / Important Medical Note
             <input name="medicalNote" type="text" value="${esc(p.medicalNote || '')}" placeholder="e.g. Post-PCI RCA stent, allergies, regular meds" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white" />
           </label>
+          <label class="sm:col-span-2 lg:col-span-3 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-950/25 px-3 py-2.5 text-xs text-rose-100 cursor-pointer">
+            <input name="showOnHome" type="checkbox" ${p.showOnHome !== false ? 'checked' : ''} class="w-4 h-4 accent-rose-500 shrink-0" />
+            <span>Show on Home Emergency ID Card (PIN ഇല്ലാതെ എമർജൻസിയിൽ കാണാം — Name, Blood Group, Phone, Emergency Contact, Email, Address, Medical Note only; Aadhaar/PAN/DL/Passport stay locked)</span>
+          </label>
           <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 pt-1">
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Encrypt &amp; Save Personal Details</button>
           </div>
@@ -748,12 +755,16 @@
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
       const obj = {};
-      fd.forEach((v, k) => { obj[k] = String(v || '').trim(); });
+      fd.forEach((v, k) => { if (k !== 'showOnHome') obj[k] = String(v || '').trim(); });
+      obj.showOnHome = fd.get('showOnHome') === 'on';
       profileData = obj;
       await saveProfileEncrypted();
+      if (window.EmergencyIdCard && typeof window.EmergencyIdCard.syncFromVaultProfile === 'function') {
+        window.EmergencyIdCard.syncFromVaultProfile(obj, obj.showOnHome);
+      }
       profileEditing = false;
       render();
-      toast('Personal details encrypted & saved!', 'ok');
+      toast(obj.showOnHome ? 'Saved & synced to Home Emergency ID Card!' : 'Personal details encrypted & saved!', 'ok');
     });
 
     // Doc card events

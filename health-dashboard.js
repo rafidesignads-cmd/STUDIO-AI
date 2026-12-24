@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.10.0 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
+/* Studio AI Hub v4.11.0 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
  * Contains ONLY health features (no network/system/PC tools).
  * Red boxes = Heavy Risk · Amber = Watch · Green boxes = Safe / Normal.
  * Non-diagnostic summary — always confirm treatment changes with cardiologist.
