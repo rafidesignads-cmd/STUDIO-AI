@@ -762,6 +762,45 @@
     #home-maya-key-btn.hidden {
       display: none;
     }
+    #home-maya-level-wrap {
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      overflow: hidden;
+    }
+    #home-maya-level-wrap.hidden {
+      display: none;
+    }
+    #home-maya-level-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10b981, #22d3ee, #c084fc);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+      transition: width 70ms linear;
+    }
+    .home-maya-ctrl-btn.mic-btn.is-rec {
+      background: rgba(16, 185, 129, 0.65);
+      border-color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+      animation: homeStatusPulse 0.9s ease-in-out infinite;
+    }
+    #home-maya-newtab-link {
+      align-self: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      text-decoration: none;
+    }
+    #home-maya-newtab-link.hidden {
+      display: none;
+    }
     #holo-ai-stage {
       background:
         radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.24), transparent 58%),
@@ -1638,13 +1677,17 @@
               <div id="home-maya-status" class="tap-hint">മായയോട് സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക</div>
               <div id="home-maya-caption" class="hidden" aria-live="polite"></div>
               <div id="home-maya-controls" class="hidden">
+                <div id="home-maya-level-wrap" class="hidden" aria-hidden="true">
+                  <div id="home-maya-level-fill"></div>
+                </div>
                 <form id="home-maya-ask-form" autocomplete="off">
                   <input id="home-maya-text-input" type="text" placeholder="മലയാളത്തിൽ ചോദിക്കൂ..." aria-label="മായയോട് ചോദിക്കൂ" />
                   <button type="submit" id="home-maya-send-btn" class="home-maya-ctrl-btn" title="അയയ്ക്കുക" aria-label="അയയ്ക്കുക">➤</button>
-                  <button type="button" id="home-maya-mic-btn" class="home-maya-ctrl-btn mic-btn" title="മൈക്ക്" aria-label="മൈക്ക് വീണ്ടും തുടങ്ങുക">🎤</button>
+                  <button type="button" id="home-maya-mic-btn" class="home-maya-ctrl-btn mic-btn" title="മൈക്ക്" aria-label="മൈക്ക് തുടങ്ങുക / അയയ്ക്കുക">🎤</button>
                   <button type="button" id="home-maya-stop-btn" class="home-maya-ctrl-btn stop-btn" title="നിർത്തുക" aria-label="ലൈവ് ചാറ്റ് നിർത്തുക">✕</button>
                 </form>
                 <button type="button" id="home-maya-key-btn" class="hidden">🔑 API കീ ചേർക്കുക</button>
+                <a id="home-maya-newtab-link" class="hidden" href="#" target="_blank" rel="noopener noreferrer">പുതിയ ടാബിൽ തുറന്ന് മൈക്ക് ഉപയോഗിക്കൂ ↗</a>
               </div>
             </div>
           </div>
@@ -7668,13 +7711,51 @@
           busy: false,
           startedAt: 0,
           micAvailable: true,
+          micPermission: 'unknown', // unknown | granted | denied | missing | unsupported
           rapidEndCount: 0,
-          lastListenStart: 0
+          lastListenStart: 0,
+          micStream: null,
+          recorder: null,
+          meterTimer: null,
+          meterCtx: null,
+          stopRecNow: null,
+          recording: false
         };
         const HOME_MAY_GREETING = 'നമസ്കാരം റാഫി! ഞാൻ മായ. ലൈവ് വോയിസ് ചാറ്റ് തുടങ്ങി. എന്താണ് ചോദിക്കേണ്ടത്?';
 
         function isHomeVoiceLive(sid) {
           return homeVoice.active && homeVoice.sessionId === sid;
+        }
+
+        function cleanupHomeMicRecorder() {
+          if (homeVoice.meterTimer) {
+            clearInterval(homeVoice.meterTimer);
+            homeVoice.meterTimer = null;
+          }
+          if (homeVoice.recorder) {
+            try {
+              homeVoice.recorder.ondataavailable = null;
+              homeVoice.recorder.onstop = null;
+              if (homeVoice.recorder.state !== 'inactive') homeVoice.recorder.stop();
+            } catch (_) {}
+            homeVoice.recorder = null;
+          }
+          if (homeVoice.micStream) {
+            try { homeVoice.micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            homeVoice.micStream = null;
+          }
+          if (homeVoice.meterCtx) {
+            try { homeVoice.meterCtx.close(); } catch (_) {}
+            homeVoice.meterCtx = null;
+          }
+          homeVoice.recording = false;
+          homeVoice.stopRecNow = null;
+          const wrap = document.getElementById('home-maya-level-wrap');
+          const fill = document.getElementById('home-maya-level-fill');
+          const micBtn = document.getElementById('home-maya-mic-btn');
+          if (wrap) wrap.classList.add('hidden');
+          if (fill) fill.style.width = '4%';
+          if (micBtn) micBtn.classList.remove('is-rec');
         }
 
         function setHomeMayaUI(live, state, statusText, captionText = undefined) {
@@ -7683,6 +7764,7 @@
           const capEl = document.getElementById('home-maya-caption');
           const ctrls = document.getElementById('home-maya-controls');
           const keyBtn = document.getElementById('home-maya-key-btn');
+          const newTabLink = document.getElementById('home-maya-newtab-link');
           if (card) {
             card.setAttribute('data-live', live ? 'true' : 'false');
             card.setAttribute('data-state', state || 'idle');
@@ -7708,6 +7790,15 @@
             if (live && !getGeminiKey()) keyBtn.classList.remove('hidden');
             else keyBtn.classList.add('hidden');
           }
+          if (newTabLink) {
+            const inIframe = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+            if (live && inIframe && (homeVoice.micPermission === 'denied' || homeVoice.micPermission === 'unsupported')) {
+              newTabLink.href = window.location.href;
+              newTabLink.classList.remove('hidden');
+            } else {
+              newTabLink.classList.add('hidden');
+            }
+          }
         }
 
         function stopHomeLiveVoice() {
@@ -7722,10 +7813,43 @@
             try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
             homeVoice.recognition = null;
           }
+          cleanupHomeMicRecorder();
           stopMayaMlAudio();
           try { if (currentAudioSrc) { currentAudioSrc.stop(); currentAudioSrc = null; } } catch (_) {}
           try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
           setHomeMayaUI(false, 'idle', 'മായയോട് സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക', null);
+        }
+
+        async function requestHomeMicPermission() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            homeVoice.micPermission = 'unsupported';
+            return { ok: false, reason: 'unsupported' };
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              }
+            });
+            homeVoice.micPermission = 'granted';
+            // Release immediately so speaker greeting plays loud & clear with zero echo.
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            return { ok: true };
+          } catch (err) {
+            const name = err?.name || '';
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+              homeVoice.micPermission = 'denied';
+              return { ok: false, reason: 'denied', name };
+            }
+            if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+              homeVoice.micPermission = 'missing';
+              return { ok: false, reason: 'missing', name };
+            }
+            homeVoice.micPermission = 'denied';
+            return { ok: false, reason: 'error', name };
+          }
         }
 
         async function homeSpeakNaturalMalayalam(sid, text, onDone) {
@@ -7742,7 +7866,6 @@
           };
           if (!clean) { finish(); return; }
 
-          // If user chose Gemini Cloud female voice (Aoede / Kore) and has an API key, try it first.
           const pref = storage.get('studio_ai_gemini_voice', 'browser') || 'browser';
           const apiKey = getGeminiKey();
           if (apiKey && pref !== 'browser' && Date.now() > cloudTtsFailUntil) {
@@ -7761,7 +7884,6 @@
           }
           if (!isHomeVoiceLive(sid)) return;
 
-          // Default & guaranteed crystal-clear authentic Malayalam female audio via /api/tts
           speakMalayalam(clean, finish, { preferNaturalAudio: true });
         }
 
@@ -7776,12 +7898,237 @@
 
         function stayConnectedNoMic(sid, msg) {
           if (!isHomeVoiceLive(sid)) return;
+          cleanupHomeMicRecorder();
           homeVoice.micAvailable = false;
           homeVoice.busy = false;
-          setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · താഴെ ചോദിക്കൂ അല്ലെങ്കിൽ മൈക്ക് അമർത്തൂ', msg);
+          setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · മൈക്ക് ബ്ലോക്കാണ് / താഴെ ചോദിക്കൂ', msg);
         }
 
-        function startHomeListening(sid) {
+        function blobToBase64(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const res = String(reader.result || '');
+              const idx = res.indexOf(',');
+              resolve(idx >= 0 ? res.slice(idx + 1) : res);
+            };
+            reader.onerror = () => reject(new Error('blob read failed'));
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        function pickSupportedAudioMime() {
+          if (typeof MediaRecorder === 'undefined') return '';
+          const opts = [
+            'audio/webm;codecs=opus',
+            'audio/webm',
+            'audio/mp4',
+            'audio/ogg;codecs=opus',
+            'audio/ogg'
+          ];
+          for (const t of opts) {
+            try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (_) {}
+          }
+          return '';
+        }
+
+        async function startHomeRecorderListen(sid) {
+          if (!isHomeVoiceLive(sid)) return false;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            return false;
+          }
+          cleanupHomeMicRecorder();
+          if (homeVoice.recognition) {
+            try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
+            homeVoice.recognition = null;
+          }
+
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              }
+            });
+            homeVoice.micPermission = 'granted';
+          } catch (err) {
+            const name = err?.name || '';
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+              homeVoice.micPermission = 'denied';
+              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
+            } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+              homeVoice.micPermission = 'missing';
+              stayConnectedNoMic(sid, 'മൈക്ക് കണ്ടെത്താനായില്ല. താഴെ മലയാളത്തിൽ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
+            } else {
+              stayConnectedNoMic(sid, 'മൈക്ക് തുറക്കാനായില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ, അല്ലെങ്കിൽ 🎤 അമർത്തൂ.');
+            }
+            return true;
+          }
+
+          if (!isHomeVoiceLive(sid)) {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            return true;
+          }
+
+          homeVoice.micStream = stream;
+          const wrap = document.getElementById('home-maya-level-wrap');
+          const fill = document.getElementById('home-maya-level-fill');
+          const micBtn = document.getElementById('home-maya-mic-btn');
+          if (wrap) wrap.classList.remove('hidden');
+          if (micBtn) micBtn.classList.add('is-rec');
+
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const ac = AC ? new AC() : null;
+          homeVoice.meterCtx = ac;
+          if (ac && ac.state === 'suspended') {
+            try { await ac.resume(); } catch (_) {}
+          }
+          let analyser = null;
+          let pcmBuf = null;
+          if (ac) {
+            try {
+              analyser = ac.createAnalyser();
+              analyser.fftSize = 1024;
+              ac.createMediaStreamSource(stream).connect(analyser);
+              pcmBuf = new Float32Array(analyser.fftSize);
+            } catch (_) { analyser = null; }
+          }
+
+          const mime = pickSupportedAudioMime();
+          let mr;
+          try {
+            mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          } catch (_) {
+            try { mr = new MediaRecorder(stream); } catch (_2) {
+              cleanupHomeMicRecorder();
+              return false;
+            }
+          }
+          homeVoice.recorder = mr;
+          homeVoice.recording = true;
+          const chunks = [];
+          mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+          const stopped = new Promise((res) => { mr.onstop = res; });
+          try {
+            mr.start(250);
+          } catch (_) {
+            cleanupHomeMicRecorder();
+            return false;
+          }
+
+          setHomeMayaUI(true, 'listening', 'കേൾക്കുന്നു... 🎤 സംസാരിക്കൂ');
+
+          let spoke = false;
+          let manualSend = false;
+          let noiseFloor = 0.008;
+          let samplesCal = 0;
+          const t0 = Date.now();
+          let lastVoice = t0;
+
+          await new Promise((resolve) => {
+            let done = false;
+            const endNow = (forceSend = false) => {
+              if (done) return;
+              done = true;
+              if (forceSend) { spoke = true; manualSend = true; }
+              if (homeVoice.meterTimer) { clearInterval(homeVoice.meterTimer); homeVoice.meterTimer = null; }
+              resolve();
+            };
+            homeVoice.stopRecNow = (send = true) => endNow(send);
+
+            homeVoice.meterTimer = setInterval(() => {
+              if (!isHomeVoiceLive(sid)) { endNow(false); return; }
+              const now = Date.now();
+              let rms = 0;
+              if (analyser && pcmBuf) {
+                analyser.getFloatTimeDomainData(pcmBuf);
+                let sum = 0;
+                for (let i = 0; i < pcmBuf.length; i++) sum += pcmBuf[i] * pcmBuf[i];
+                rms = Math.sqrt(sum / pcmBuf.length);
+                const pct = Math.min(100, Math.max(4, Math.round(rms * 650)));
+                if (fill) fill.style.width = pct + '%';
+
+                if (!spoke && now - t0 < 500) {
+                  noiseFloor = ((noiseFloor * samplesCal) + rms) / (samplesCal + 1);
+                  samplesCal++;
+                }
+                const threshold = Math.max(0.014, Math.min(0.055, noiseFloor * 2.2));
+                if (rms > threshold) {
+                  if (!spoke) {
+                    spoke = true;
+                    setHomeMayaUI(true, 'listening', 'ശബ്ദം കേൾക്കുന്നു... 🗣️ · അയയ്ക്കാൻ 🎤 അമർത്തൂ');
+                  }
+                  lastVoice = now;
+                }
+              }
+
+              if ((spoke && now - lastVoice > 1250) || (now - t0 > 13000) || (!spoke && now - t0 > 8500)) {
+                endNow(false);
+              }
+            }, 90);
+          });
+
+          homeVoice.stopRecNow = null;
+          homeVoice.recording = false;
+          try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
+          try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+          if (homeVoice.micStream === stream) homeVoice.micStream = null;
+          if (wrap) wrap.classList.add('hidden');
+          if (fill) fill.style.width = '4%';
+          if (micBtn) micBtn.classList.remove('is-rec');
+
+          await stopped;
+          if (homeVoice.recorder === mr) homeVoice.recorder = null;
+
+          if (!isHomeVoiceLive(sid)) {
+            if (ac) { try { ac.close(); } catch (_) {} }
+            homeVoice.meterCtx = null;
+            return true;
+          }
+
+          if ((!spoke && !manualSend) || !chunks.length) {
+            if (ac) { try { ac.close(); } catch (_) {} }
+            homeVoice.meterCtx = null;
+            scheduleHomeListen(sid, 260);
+            return true;
+          }
+
+          const rawBlob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/webm' });
+          let audioDataB64 = '';
+          let audioMime = rawBlob.type || 'audio/webm';
+
+          if (ac && rawBlob.size > 400) {
+            try {
+              const arrBuf = await rawBlob.arrayBuffer();
+              const decoded = await ac.decodeAudioData(arrBuf.slice(0));
+              audioDataB64 = encodeLiveWav16k(decoded.getChannelData(0), decoded.sampleRate);
+              audioMime = 'audio/wav';
+            } catch (_) {
+              audioDataB64 = '';
+            }
+          }
+          if (ac) { try { ac.close(); } catch (_) {} }
+          homeVoice.meterCtx = null;
+
+          if (!audioDataB64) {
+            try {
+              audioDataB64 = await blobToBase64(rawBlob);
+              audioMime = (rawBlob.type || 'audio/webm').split(';')[0];
+            } catch (_) {
+              scheduleHomeListen(sid, 300);
+              return true;
+            }
+          }
+
+          if (!isHomeVoiceLive(sid) || !audioDataB64) return true;
+          await handleHomeVoiceAudioTurn(sid, audioDataB64, audioMime);
+          return true;
+        }
+
+        function startHomeSpeechRecognition(sid) {
           if (!isHomeVoiceLive(sid)) return;
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
@@ -7833,7 +8180,8 @@
             if (!isHomeVoiceLive(sid) || handledTurn) return;
             const err = event?.error || '';
             if (err === 'not-allowed' || err === 'service-not-allowed') {
-              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം ലഭിച്ചില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ, അല്ലെങ്കിൽ മൈക്ക് ബട്ടൺ അമർത്തൂ.');
+              homeVoice.micPermission = 'denied';
+              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
               return;
             }
             if (err === 'audio-capture') {
@@ -7853,13 +8201,13 @@
               return;
             }
             const ranMs = Date.now() - homeVoice.lastListenStart;
-            if (ranMs < 350) {
+            if (ranMs < 400) {
               homeVoice.rapidEndCount++;
-              if (homeVoice.rapidEndCount >= 3) {
-                stayConnectedNoMic(sid, 'മൈക്ക് താൽക്കാലികമായി നിർത്തി. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ, അല്ലെങ്കിൽ 🎤 അമർത്തൂ.');
+              if (homeVoice.rapidEndCount >= 2) {
+                stayConnectedNoMic(sid, 'മൈക്ക് റെക്കഗ്നിഷൻ ലഭ്യമല്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം, അല്ലെങ്കിൽ API കീ ചേർത്താൽ വോയിസ് മൈക്ക് നേരിട്ട് പ്രവർത്തിക്കും.');
                 return;
               }
-              scheduleHomeListen(sid, 900);
+              scheduleHomeListen(sid, 700);
             } else {
               homeVoice.rapidEndCount = 0;
               scheduleHomeListen(sid, 320);
@@ -7870,14 +8218,126 @@
             rec.start();
           } catch (_) {
             if (isHomeVoiceLive(sid)) {
-              homeVoice.rapidEndCount++;
-              if (homeVoice.rapidEndCount >= 3) {
-                stayConnectedNoMic(sid, 'മൈക്ക് തുടങ്ങാനായില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
-              } else {
-                scheduleHomeListen(sid, 600);
-              }
+              stayConnectedNoMic(sid, 'മൈക്ക് തുടങ്ങാനായില്ല. താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
             }
           }
+        }
+
+        async function startHomeListening(sid) {
+          if (!isHomeVoiceLive(sid) || homeVoice.busy) return;
+          homeVoice.micAvailable = true;
+
+          // Prefer MediaRecorder + Gemini native Malayalam audio when API key is configured
+          // (far more reliable than SpeechRecognition ml-IN on mobile/iOS/desktop/iframes!)
+          if (getGeminiKey() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+            const usedRecorder = await startHomeRecorderListen(sid);
+            if (usedRecorder) return;
+          }
+          startHomeSpeechRecognition(sid);
+        }
+
+        function parseHomeQaReply(rawText) {
+          const cleaned = String(rawText || '')
+            .replace(/https?:\/\/\S+/g, ' ')
+            .replace(/[*#_`~>\[\]]+/g, ' ')
+            .trim();
+          const qMatch = cleaned.match(/(?:^|\n)\s*Q\s*[:\-]\s*(.+)/i);
+          const aMatch = cleaned.match(/(?:^|\n)\s*A\s*[:\-]\s*([\s\S]+)/i);
+          if (aMatch && aMatch[1].trim()) {
+            return {
+              heard: qMatch ? qMatch[1].trim() : '',
+              answer: aMatch[1].replace(/\s+/g, ' ').trim()
+            };
+          }
+          return {
+            heard: '',
+            answer: cleaned.replace(/\s+/g, ' ').trim()
+          };
+        }
+
+        async function handleHomeVoiceAudioTurn(sid, audioB64, audioMime) {
+          if (!isHomeVoiceLive(sid)) return;
+          homeVoice.busy = true;
+          setHomeMayaUI(true, 'thinking', 'കേട്ടത് മനസ്സിലാക്കുന്നു... ✨', 'ശബ്ദം വിശകലനം ചെയ്യുന്നു...');
+
+          const apiKey = getGeminiKey();
+          if (!apiKey) {
+            const msg = 'ജെമിനി എപിഐ കീ നൽകിയാൽ നിങ്ങളുടെ ശബ്ദത്തിന് ഞാൻ ഉടനെ മലയാളത്തിൽ മറുപടി പറയും.';
+            setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', msg);
+            homeSpeakNaturalMalayalam(sid, msg, () => {
+              if (!isHomeVoiceLive(sid)) return;
+              homeVoice.busy = false;
+              setHomeMayaUI(true, 'ready', 'കണക്റ്റഡ് · API കീ ചേർക്കൂ', msg);
+            });
+            return;
+          }
+
+          const historyText = homeVoice.history.length
+            ? ('മുമ്പത്തെ സംഭാഷണം:\n' + homeVoice.history.map(m => `${m.role === 'user' ? 'റാഫി' : 'മായ'}: ${m.text}`).join('\n') + '\n\n')
+            : '';
+          const sysPrompt =
+            'നിങ്ങൾ മായ (Maya) ആണ് — റാഫിയുടെ സ്മാർട്ട് മലയാളം പേഴ്സണൽ AI അസിസ്റ്റന്റ്. ' +
+            'നൽകിയിരിക്കുന്ന ഓഡിയോയിൽ റാഫി മലയാളത്തിലോ ഇംഗ്ലീഷിലോ മംഗ്ലീഷിലോ ചോദിക്കുന്ന ചോദ്യം ശ്രദ്ധിച്ച് മനസ്സിലാക്കുക. ' +
+            'നിശബ്ദതയോ മനസ്സിലാകാത്ത ശബ്ദമോ മാത്രമാണെങ്കിൽ കൃത്യമായി "Q: NONE\nA: NONE" എന്ന് മാത്രം നൽകുക. ' +
+            'അല്ലെങ്കിൽ കൃത്യമായി ഈ ഫോർമാറ്റിൽ മറുപടി നൽകുക:\n' +
+            'Q: <റാഫി ചോദിച്ചത് ചുരുക്കി>\n' +
+            'A: <വ്യക്തവും കൃത്യവും സ്വാഭാവികവുമായ ശുദ്ധമായ മലയാളത്തിൽ 2 മുതൽ 3 വാക്യങ്ങളിൽ മറുപടി>\n' +
+            'മാർക്ക്ഡൗൺ, നക്ഷത്രചിഹ്നങ്ങൾ, ബുള്ളറ്റുകൾ, ഇമോജികൾ, വെബ് ലിങ്കുകൾ എന്നിവ ഒരിക്കലും ഉപയോഗിക്കരുത്.';
+
+          const parts = [
+            { inlineData: { mimeType: audioMime || 'audio/wav', data: audioB64 } },
+            { text: `${historyText}ഈ ഓഡിയോയിൽ റാഫി ചോദിച്ചത് മനസ്സിലാക്കി Q:, A: ഫോർമാറ്റിൽ മലയാളത്തിൽ മറുപടി നൽകുക.` }
+          ];
+
+          const result = await callGeminiWithFallback(
+            apiKey,
+            'gemini-2.5-flash',
+            parts,
+            sysPrompt,
+            false,
+            { temperature: 0.45, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
+          );
+
+          if (!isHomeVoiceLive(sid)) return;
+
+          if (!result.ok || !result.text) {
+            const rawErr = String(result.error || '');
+            const isKeyErr = /api key|invalid|permission|401|403/i.test(rawErr);
+            const errReply = isKeyErr
+              ? 'എപിഐ കീ ശരിയല്ലെന്ന് തോന്നുന്നു. താഴെയുള്ള API കീ ബട്ടൺ അമർത്തി പരിശോധിക്കൂ.'
+              : 'ക്ഷമിക്കണം, ശബ്ദം ഇപ്പോൾ മനസ്സിലാക്കാനായില്ല. ഒന്ന് കൂടി ചോദിക്കാമോ?';
+            setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', errReply);
+            homeSpeakNaturalMalayalam(sid, errReply, () => {
+              if (!isHomeVoiceLive(sid)) return;
+              homeVoice.busy = false;
+              scheduleHomeListen(sid, 260);
+            });
+            return;
+          }
+
+          const parsed = parseHomeQaReply(result.text);
+          if (!parsed.answer || /^NONE$/i.test(parsed.answer)) {
+            homeVoice.busy = false;
+            setHomeMayaUI(true, 'listening', 'കേൾക്കുന്നു... 🎤 ഒന്നുകൂടി സംസാരിക്കൂ');
+            scheduleHomeListen(sid, 240);
+            return;
+          }
+
+          if (parsed.heard && !/^NONE$/i.test(parsed.heard)) {
+            homeVoice.history.push({ role: 'user', text: parsed.heard });
+          }
+          homeVoice.history.push({ role: 'ai', text: parsed.answer });
+          if (homeVoice.history.length > 10) homeVoice.history = homeVoice.history.slice(-10);
+
+          const captionDisplay = parsed.heard && !/^NONE$/i.test(parsed.heard)
+            ? `നിങ്ങൾ: ${parsed.heard}\nമായ: ${parsed.answer}`
+            : parsed.answer;
+          setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊', captionDisplay);
+          homeSpeakNaturalMalayalam(sid, parsed.answer, () => {
+            if (!isHomeVoiceLive(sid)) return;
+            homeVoice.busy = false;
+            scheduleHomeListen(sid, 220);
+          });
         }
 
         async function handleHomeVoiceTurn(sid, userText) {
@@ -7885,6 +8345,7 @@
           const q = String(userText || '').trim();
           if (!q) return;
 
+          cleanupHomeMicRecorder();
           if (homeVoice.recognition) {
             try { homeVoice.recognition.onresult = null; homeVoice.recognition.onerror = null; homeVoice.recognition.onend = null; homeVoice.recognition.abort(); } catch (_) {}
             homeVoice.recognition = null;
@@ -7976,17 +8437,34 @@
           homeVoice.rapidEndCount = 0;
           const sid = ++homeVoice.sessionId;
 
+          // Trigger the browser's microphone permission popup IMMEDIATELY inside the user tap gesture!
+          const micPermPromise = requestHomeMicPermission();
+
           setHomeMayaUI(true, 'speaking', 'സംസാരിക്കുന്നു... 🔊 · കണക്റ്റഡ്', HOME_MAY_GREETING);
-          homeSpeakNaturalMalayalam(sid, HOME_MAY_GREETING, () => {
+          homeSpeakNaturalMalayalam(sid, HOME_MAY_GREETING, async () => {
+            if (!isHomeVoiceLive(sid)) return;
+            const perm = await micPermPromise;
             if (!isHomeVoiceLive(sid)) return;
             homeVoice.busy = false;
-            scheduleHomeListen(sid, 220);
+            if (!perm.ok && perm.reason === 'denied') {
+              stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
+              return;
+            }
+            if (!perm.ok && perm.reason === 'missing') {
+              stayConnectedNoMic(sid, 'മൈക്ക് കണ്ടെത്താനായില്ല. താഴെ മലയാളത്തിൽ ടൈപ്പ് ചെയ്ത് ചോദിക്കാം.');
+              return;
+            }
+            if (!perm.ok && perm.reason === 'unsupported') {
+              // Fall back to SpeechRecognition if available
+              startHomeSpeechRecognition(sid);
+              return;
+            }
+            scheduleHomeListen(sid, 180);
           });
         }
 
         function toggleHomeLiveVoice() {
           if (homeVoice.active) {
-            // Debounce accidental double-tap right after connecting
             if (Date.now() - homeVoice.startedAt < 700) return;
             stopHomeLiveVoice();
           } else {
@@ -8023,16 +8501,29 @@
           }
           handleHomeVoiceTurn(homeVoice.sessionId, txt);
         });
-        document.getElementById('home-maya-mic-btn')?.addEventListener('click', (e) => {
+        document.getElementById('home-maya-mic-btn')?.addEventListener('click', async (e) => {
           e.preventDefault();
           e.stopPropagation();
           unlockMayaMlAudio();
           if (!homeVoice.active) { startHomeLiveVoice(); return; }
+          // If already recording, send immediately!
+          if (homeVoice.recording && homeVoice.stopRecNow) {
+            homeVoice.stopRecNow(true);
+            return;
+          }
           stopMayaMlAudio();
+          cleanupHomeMicRecorder();
           homeVoice.busy = false;
           homeVoice.micAvailable = true;
           homeVoice.rapidEndCount = 0;
-          startHomeListening(homeVoice.sessionId);
+          const sid = homeVoice.sessionId;
+          const perm = await requestHomeMicPermission();
+          if (!isHomeVoiceLive(sid)) return;
+          if (!perm.ok && perm.reason === 'denied') {
+            stayConnectedNoMic(sid, 'മൈക്ക് അനുവാദം (Allow) ബ്ലോക്കാണ്. അഡ്രസ് ബാറിലെ 🔒 ഐക്കണിൽ മൈക്ക് Allow നൽകുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്ത് ചോദിക്കൂ.');
+            return;
+          }
+          startHomeListening(sid);
         });
         document.getElementById('home-maya-stop-btn')?.addEventListener('click', (e) => {
           e.preventDefault();
