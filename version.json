@@ -1,6 +1,6 @@
 {
-  "version": "4.8.2",
-  "build": 119,
-  "updatedAt": "2026-12-24T04:12:00-08:00",
-  "note": "Added full TMT stress test report (27 Nov 2026) including Bruce protocol speed/grade/ST slope table, full doctor interpretation, Malayalam summary, recovery BP watch note, and both original uploaded TMT report scans with full-screen zoom viewer."
+  "version": "4.8.3",
+  "build": 120,
+  "updatedAt": "2026-12-24T04:22:30-08:00",
+  "note": "Added cache-busting query for health-dashboard.js so the updated TMT report & scans load immediately on all devices, switched TMT scan previews to eager async load, and renamed the sidebar link to My Health."
 }

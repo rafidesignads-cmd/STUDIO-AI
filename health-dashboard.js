@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.8.2 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
+/* Studio AI Hub v4.8.3 — Health-Only Medical Report & WHOOP Bluetooth HR/Strain
  * Contains ONLY health features (no network/system/PC tools).
  * Red boxes = Heavy Risk · Amber = Watch · Green boxes = Safe / Normal.
  * Non-diagnostic summary — always confirm treatment changes with cardiologist.
@@ -475,7 +475,7 @@
         ${TMT_SCANS.map((sc, idx) => `
           <button type="button" data-tmt-scan="${idx}" class="hd-tmt-scan-btn group text-left rounded-xl border border-emerald-500/40 bg-slate-950/75 hover:border-emerald-400 overflow-hidden transition-colors flex flex-col">
             <div class="relative w-full ${compact ? 'h-40' : 'aspect-[4/3] sm:aspect-[3/4] max-h-[380px]'} bg-slate-900 flex items-center justify-center overflow-hidden">
-              <img src="${esc(sc.src)}" alt="${esc(sc.title)}" referrerpolicy="no-referrer" loading="lazy"
+              <img src="${esc(sc.src)}" alt="${esc(sc.title)}" referrerpolicy="no-referrer" decoding="async"
                 class="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-200"
                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
               <div class="hidden absolute inset-0 flex-col items-center justify-center gap-1.5 text-slate-400 text-xs p-4 text-center">
