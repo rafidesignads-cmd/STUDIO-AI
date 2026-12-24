@@ -1,4 +1,4 @@
-/* Studio AI Hub v4.9.0 — Personal Assistant: Voice Control & Location Scheduling
+/* Studio AI Hub v4.10.0 — Personal Assistant: Voice Control & Location Scheduling
  * Supports Malayalam (ml-IN) & English (en-US) voice commands across every page,
  * GPS + Saved Places location tagging for events/reminders/tasks, and spoken briefings.
  */
@@ -427,7 +427,7 @@
     if (/(assistant|chat|ai|അസിസ്റ്റന്റ്|ചാറ്റ്)/.test(t)) return { tab: 'assistant', label: 'AI Assistant' };
     if (/(camera|webcam|ക്യാമറ)/.test(t)) return { tab: 'camera', label: 'Camera' };
     if (/(ledger|expense|money|debit|credit|കണക്ക്|ചിലവ്|വരുമാനം)/.test(t)) return { tab: 'ledger', label: 'Debit / Credit' };
-    if (/(vault|password|വാൾട്ട്|പാസ്വേഡ്)/.test(t)) return { tab: 'vault', label: 'Personal Vault' };
+    if (/(vault|password|aadhaar|aadhar|pan|passport|licen[cs]e|personal\s*details|id\s*card|വാൾട്ട്|പാസ്വേഡ്|ആധാർ|പാൻ|പാസ്‌പോർട്ട്|ലൈസൻസ്|പേഴ്സണൽ)/.test(t)) return { tab: 'vault', label: 'Personal Details & ID Vault' };
     if (/(drive|ഡ്രൈവ്)/.test(t)) return { tab: 'drive', label: 'Google Drive' };
     if (/(mobilebox|pc|remote|മൊബൈൽബോക്സ്|കമ്പ്യൂട്ടർ)/.test(t)) return { tab: 'mobilebox', label: 'MobileBox' };
     if (/(home|dashboard|ഹോം|ഡാഷ്ബോർഡ്)/.test(t)) return { tab: 'dashboard', label: 'Dashboard' };

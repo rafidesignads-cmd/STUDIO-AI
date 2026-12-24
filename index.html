@@ -1608,7 +1608,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.9.0</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.10.0</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1683,7 +1683,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.9.0</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.10.0</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1716,7 +1716,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.9.0</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.10.0</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -2299,8 +2299,8 @@
       <section id="tab-vault" class="tab-panel hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold tracking-tight">Personal Vault</h2>
-            <p class="text-sm text-slate-400 mt-0.5">ആധാർ, പാൻ കാർഡ്, പാസ്‌വേർഡുകൾ എന്നിവ <strong>AES-256</strong> എൻക്രിപ്ഷനോടുകൂടി ലോക്കലായി സുരക്ഷിതമായി സൂക്ഷിക്കാം.</p>
+            <h2 class="text-2xl font-bold tracking-tight">Personal Details &amp; ID Vault</h2>
+            <p class="text-sm text-slate-400 mt-0.5">പേഴ്സണൽ വിവരങ്ങൾ, ആധാർ, പാൻ, ഡ്രൈവിംഗ് ലൈസൻസ്, പാസ്‌പോർട്ട് എന്നിവ <strong>AES-256</strong> എൻക്രിപ്ഷനോടെ നിങ്ങളുടെ ഫോണിൽ/PC-യിൽ തന്നെ ലോക്ക് ചെയ്ത് സൂക്ഷിക്കാം.</p>
           </div>
           <div id="vault-unlocked-actions" class="hidden flex items-center gap-2 flex-wrap">
             <button id="btn-vault-export" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-studio-card hover:bg-studio-card2 border border-studio-border text-xs font-medium transition">
@@ -2314,11 +2314,11 @@
           </div>
         </div>
 
-        <!-- Security Warning Banner -->
-        <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-amber-200">
-          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+        <!-- On-Device Encryption Info Banner -->
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-emerald-100">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
           <div>
-            <strong>Security Tip:</strong> This browser preview encrypts items with Web Crypto (PBKDF2 + AES-GCM-256) using your Master PIN. For testing, please use <strong>sample/demo data</strong> first. For real Aadhaar/PAN &amp; passwords in production, pair this with an encrypted cloud backup or DigiLocker / Bitwarden.
+            <strong>100% On-Device Encrypted Storage:</strong> നിങ്ങളുടെ പേഴ്സണൽ ഡീറ്റെയിൽസും അപ്‌ലോഡ് ചെയ്യുന്ന ആധാർ / പാൻ / ലൈസൻസ് / പാസ്‌പോർട്ട് ഫോട്ടോകളും PDF-കളും <strong>ഈ ഫോണിൽ/PC-യിൽ മാത്രം</strong> (Web Crypto PBKDF2 + AES-GCM-256 + IndexedDB) എൻക്രിപ്റ്റ് ചെയ്താണ് സൂക്ഷിക്കുന്നത് — ഒരു സെർവറിലേക്കും പോകില്ല. <strong>Lock Vault</strong> അമർത്തുമ്പോൾ എല്ലാം Master PIN ഉപയോഗിച്ച് ലോക്കാവും.
           </div>
         </div>
 
@@ -2329,7 +2329,7 @@
           </div>
           <div>
             <h3 id="vault-lock-title" class="text-lg font-bold">Unlock Your Vault</h3>
-            <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Enter your Master PIN (4+ digits) to decrypt your items.</p>
+            <p id="vault-lock-subtitle" class="text-xs text-slate-400 mt-1">Enter your Master PIN (4+ digits) to decrypt your personal details &amp; ID documents.</p>
           </div>
           <form id="vault-pin-form" class="space-y-3">
             <input id="vault-pin-input" type="password" inputmode="numeric" minlength="4" maxlength="16" placeholder="Enter Master PIN" class="w-full text-center tracking-widest text-lg bg-studio-card2 border border-studio-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" required />
@@ -2337,53 +2337,57 @@
             <button type="submit" id="vault-pin-submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">Unlock Vault</button>
           </form>
           <p id="vault-pin-error" class="text-xs text-red-400 hidden"></p>
-          <button id="btn-vault-reset" class="text-[11px] text-slate-500 hover:text-red-400 underline hidden">Reset vault (erases encrypted items)</button>
+          <button id="btn-vault-reset" class="text-[11px] text-slate-500 hover:text-red-400 underline hidden">Reset vault (erases all encrypted data &amp; uploaded files)</button>
         </div>
 
         <!-- Unlocked View -->
         <div id="vault-unlocked-screen" class="hidden space-y-5">
-          <!-- Add Item Form -->
-          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 md:p-5 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h3 class="font-semibold text-sm flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-4 h-4 text-blue-400"></i>
-                Add Encrypted Item
-              </h3>
-              <button id="btn-vault-demo" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium">+ Load Demo Entries</button>
-            </div>
-            <form id="vault-add-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <select id="vault-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
-                <option value="Password">Password / Login</option>
-                <option value="ID Card">Aadhaar / ID Card</option>
-                <option value="Financial">PAN / Financial</option>
-                <option value="Note">Secure Note</option>
-              </select>
-              <input id="vault-title" type="text" placeholder="Title (e.g. Demo Email)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
-              <input id="vault-identifier" type="text" placeholder="ID / Username / Ref" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
-              <input id="vault-secret" type="password" placeholder="Password / Number" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
-              <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center gap-2 transition">
-                  <i data-lucide="shield-plus" class="w-4 h-4"></i>
-                  Encrypt &amp; Save
-                </button>
+          <!-- Dynamic Personal Details + ID Cards & Encrypted File Uploads -->
+          <div id="vault-personal-docs-root" class="space-y-4"></div>
+
+          <!-- Passwords & Other Encrypted Items (visible under "Passwords & Other Items" tab) -->
+          <div id="vault-legacy-items-pane" class="hidden space-y-4">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 md:p-5 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="font-semibold text-sm flex items-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4 text-blue-400"></i>
+                  Add Encrypted Password / Note
+                </h3>
               </div>
-            </form>
-          </div>
-
-          <!-- Filter & Search -->
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="vault-search" type="text" placeholder="Search vault items..." class="flex-1 bg-studio-card border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
-            <div class="flex gap-1.5 overflow-x-auto pb-1">
-              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-600/20 text-blue-300 border border-blue-500/30 shrink-0" data-cat="ALL">All</button>
-              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Password">Passwords</button>
-              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="ID Card">ID Cards</button>
-              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Financial">Financial</button>
-              <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Note">Notes</button>
+              <form id="vault-add-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <select id="vault-cat" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                  <option value="Password">Password / Login</option>
+                  <option value="ID Card">ID / Reference</option>
+                  <option value="Financial">Bank / Financial</option>
+                  <option value="Note">Secure Note</option>
+                </select>
+                <input id="vault-title" type="text" placeholder="Title (e.g. Gmail Login)" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+                <input id="vault-identifier" type="text" placeholder="Username / Account / Ref" class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+                <input id="vault-secret" type="password" placeholder="Password / PIN / Secret" required class="bg-studio-card2 border border-studio-border rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+                <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium flex items-center gap-2 transition">
+                    <i data-lucide="shield-plus" class="w-4 h-4"></i>
+                    Encrypt &amp; Save
+                  </button>
+                </div>
+              </form>
             </div>
-          </div>
 
-          <!-- Vault List -->
-          <div id="vault-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <!-- Filter & Search -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="vault-search" type="text" placeholder="Search saved passwords &amp; notes..." class="flex-1 bg-studio-card border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500" />
+              <div class="flex gap-1.5 overflow-x-auto pb-1">
+                <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-600/20 text-blue-300 border border-blue-500/30 shrink-0" data-cat="ALL">All</button>
+                <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Password">Passwords</button>
+                <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="ID Card">ID / Ref</button>
+                <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Financial">Financial</button>
+                <button class="vault-filter px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card text-slate-300 border border-studio-border shrink-0" data-cat="Note">Notes</button>
+              </div>
+            </div>
+
+            <!-- Vault List -->
+            <div id="vault-items-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </div>
       </section>
 
@@ -2672,7 +2676,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.9.0</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.10.0</span>)</span>
               </div>
             </div>
 
@@ -3186,7 +3190,7 @@
             <div class="min-w-0">
               <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
                 MobileBox PC Control
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.9.0</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.10.0</span>
               </h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-0.5">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മൗസ്, കീബോർഡ്, സ്ക്രീൻ, മീഡിയ, ആപ്പുകൾ എന്നിവ കൺട്രോൾ ചെയ്യുക.</p>
             </div>
@@ -4475,7 +4479,7 @@
         });
 
         if (filtered.length === 0) {
-          list.innerHTML = `<div class="md:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-6 text-center text-sm text-slate-400">Your encrypted vault is empty. Add an item above or click <strong>+ Load Demo Entries</strong>.</div>`;
+          list.innerHTML = `<div class="md:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-6 text-center text-sm text-slate-400">No saved passwords or notes yet. Add one above — everything is encrypted with your Master PIN.</div>`;
           return;
         }
 
@@ -8997,6 +9001,7 @@
             document.getElementById('vault-pin-confirm').value = '';
             showToast('Encrypted vault created!', 'ok');
             refreshVaultUI();
+            if (window.PersonalVaultDocs) await window.PersonalVaultDocs.onUnlocked();
           } else {
             try {
               const key = await deriveAesKey(pin, b64ToBuf(meta.salt));
@@ -9007,6 +9012,7 @@
               document.getElementById('vault-pin-input').value = '';
               showToast('Vault unlocked', 'ok');
               refreshVaultUI();
+              if (window.PersonalVaultDocs) await window.PersonalVaultDocs.onUnlocked();
             } catch (_) {
               errEl.textContent = 'Incorrect Master PIN. Try again.';
               errEl.classList.remove('hidden');
@@ -9018,20 +9024,28 @@
           vaultKey = null;
           vaultItems = [];
           vaultRevealedIds.clear();
+          if (window.PersonalVaultDocs) window.PersonalVaultDocs.onLocked();
           refreshVaultUI();
           showToast('Vault locked', 'info');
         });
-        document.getElementById('btn-vault-reset')?.addEventListener('click', () => {
+        document.getElementById('btn-vault-reset')?.addEventListener('click', async () => {
           storage.remove(VAULT_META_KEY);
           storage.remove(VAULT_DATA_KEY);
           vaultKey = null;
           vaultItems = [];
           vaultRevealedIds.clear();
+          if (window.PersonalVaultDocs) await window.PersonalVaultDocs.onReset();
           refreshVaultUI();
           showToast('Vault reset complete', 'warn');
         });
         document.getElementById('btn-vault-export')?.addEventListener('click', () => {
-          const backup = { meta: storage.get(VAULT_META_KEY), data: storage.get(VAULT_DATA_KEY) };
+          const backup = {
+            meta: storage.get(VAULT_META_KEY),
+            data: storage.get(VAULT_DATA_KEY),
+            profileEnc: storage.get('studio_ai_vault_profile_enc', null),
+            docsEnc: storage.get('studio_ai_vault_docs_enc', null),
+            note: 'Uploaded image/PDF blobs remain encrypted in on-device IndexedDB (studio_ai_vault_files_db).'
+          };
           const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -9054,19 +9068,6 @@
           renderVaultItems();
           updateDashboard();
           showToast('Encrypted & saved to vault', 'ok');
-        });
-        document.getElementById('btn-vault-demo')?.addEventListener('click', async () => {
-          if (!vaultKey) return;
-          const demos = [
-            { id: 'v_d1_' + Date.now(), category: 'ID Card', title: 'Sample Aadhaar Card', identifier: 'XXXX-XXXX-0000 (Demo)', secret: '0000 0000 0000' },
-            { id: 'v_d2_' + Date.now(), category: 'Financial', title: 'Sample PAN Card', identifier: 'ABCDE0000F (Demo)', secret: 'ABCDE0000F' },
-            { id: 'v_d3_' + Date.now(), category: 'Password', title: 'Sample Studio Login', identifier: 'demo@studio.local', secret: 'DemoPass#2026' }
-          ];
-          vaultItems = [...demos, ...vaultItems];
-          await saveVaultEncrypted();
-          renderVaultItems();
-          updateDashboard();
-          showToast('Demo entries added', 'ok');
         });
         document.getElementById('vault-search')?.addEventListener('input', renderVaultItems);
         document.querySelectorAll('.vault-filter').forEach(btn => {
@@ -10539,6 +10540,16 @@
           ensureNotifyPermission
         };
 
+        // Expose encrypted vault bridge for Personal Details & ID Document Uploads module
+        window.StudioVaultBridge = {
+          getKey: () => vaultKey,
+          encryptJson,
+          decryptJson,
+          storage,
+          showToast,
+          copyText
+        };
+
         renderReminders();
         switchTab('dashboard');
         initSavedDashTvM3u8();
@@ -10872,7 +10883,8 @@
 
   <script type="module" src="/google-drive.js"></script>
   <script defer src="./mobilebox.js"></script>
-  <script defer src="./health-dashboard.js?v=4.9.0"></script>
-  <script defer src="./personal-assistant.js?v=4.9.0"></script>
+  <script defer src="./health-dashboard.js?v=4.10.0"></script>
+  <script defer src="./personal-assistant.js?v=4.10.0"></script>
+  <script defer src="./personal-vault.js?v=4.10.0"></script>
 </body>
 </html>

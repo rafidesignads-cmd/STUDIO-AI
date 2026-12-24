@@ -1,6 +1,6 @@
 {
-  "version": "4.9.0",
-  "build": 121,
-  "updatedAt": "2026-12-24T04:42:00-08:00",
-  "note": "Added Personal Assistant Voice Control (Malayalam & English) across all pages with floating mic button (Alt+V), natural language scheduling for events/tasks/notes/navigation/daily briefing, GPS reverse-geocoding (/api/reverse-geocode), saved places manager, and event + scheduling-origin location tagging with Google Maps links."
+  "version": "4.10.0",
+  "build": 122,
+  "updatedAt": "2026-12-24T05:48:00-08:00",
+  "note": "Removed Vault demo entries and upgraded Personal Vault with AES-GCM-256 encrypted Personal Details (name, DOB, blood group, height/weight/BMI, phone, emergency contact, address, medical notes) and real on-device IndexedDB file upload/preview/zoom/lock for Aadhaar Card, PAN Card, Driving Licence, Passport, and custom ID documents."
 }
