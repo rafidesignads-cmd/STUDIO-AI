@@ -1,6 +1,6 @@
 {
-  "version": "4.7.6",
-  "build": 113,
-  "updatedAt": "2026-12-24T01:05:00-08:00",
-  "note": "Fixed Live Voice Chat mic capture, seamless stream handoff, adaptive silence detection, pre-unlocked mobile audio playback, and fast female Malayalam replies across both Live AI Modal and Home Maya."
+  "version": "4.7.7",
+  "build": 114,
+  "updatedAt": "2026-12-24T02:18:00-08:00",
+  "note": "Added MobileBox PC Remote Control page for connecting an Android phone to control your PC (live screen/web panel, multi-touch trackpad, keyboard, media/power controls, QR Android link, GitHub PhoneBox/MobileBox links, and downloadable Python PC bridge)."
 }

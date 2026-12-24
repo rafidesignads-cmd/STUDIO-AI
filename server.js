@@ -314,6 +314,12 @@ app.get('/google-drive.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'google-drive.js'));
 });
 
+app.get('/mobilebox.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'mobilebox.js'));
+});
+
 app.get('/firebase-applet-config.json', (_req, res) => {
   try {
     const raw = require('./firebase-applet-config.json');
@@ -344,7 +350,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
+app.get(/^\/(?!manifest\.json$|version\.json$|google-drive\.js$|mobilebox\.js$|firebase-applet-config\.json$|favicon\.ico$|health$|api\/).*/, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });

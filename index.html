@@ -1542,6 +1542,11 @@
       background: rgba(56, 189, 248, 0.16);
       filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
     }
+    .icon-mobilebox {
+      color: #2dd4bf;
+      background: rgba(20, 184, 166, 0.18);
+      filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.65));
+    }
 
     /* Official-style Sign in with Google Button */
     .gsi-material-button {
@@ -1603,7 +1608,7 @@
           <i data-lucide="radio" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.6</span></h1>
+          <h1 class="font-bold text-base leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.7</span></h1>
           <p class="text-xs text-slate-400 truncate">Personal &amp; Broadcast PWA</p>
         </div>
       </div>
@@ -1646,6 +1651,11 @@
           <span>Google Drive</span>
           <span id="sidebar-drive-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/70 text-slate-300 font-semibold">OFF</span>
         </button>
+        <button data-tab="mobilebox" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
+          <span class="icon-colorful icon-mobilebox shrink-0"><i data-lucide="monitor-smartphone" class="w-4 h-4"></i></span>
+          <span>MobileBox PC</span>
+          <span id="sidebar-mobilebox-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/70 text-slate-300 font-semibold">OFF</span>
+        </button>
       </nav>
     </div>
 
@@ -1673,7 +1683,7 @@
           <i data-lucide="radio" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.6</span></div>
+          <div class="font-bold text-sm leading-tight truncate">Studio AI Hub <span class="text-[10px] font-semibold text-cyan-400 ml-1" data-app-version>v4.7.7</span></div>
           <div id="mobile-clock" class="text-[11px] text-slate-400 tabular-nums">--:--</div>
         </div>
       </div>
@@ -1706,7 +1716,7 @@
                 <span id="dash-weather-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/10 text-sky-200 border border-sky-400/20">🌤 --°C</span>
                 <span id="dash-live-clock" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-500/15 text-slate-200 border border-slate-400/20 tabular-nums">🕒 --:--</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-200 border border-emerald-400/20" id="dash-version-pill">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.6</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Maya Aurora <span data-app-version>v4.7.7</span>
                 </span>
                 <button id="btn-dash-live-maya" class="home-live-assistant rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-left transition text-[11px] font-semibold text-cyan-100">
                   <span class="relative w-5 h-5 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center">
@@ -2206,6 +2216,9 @@
           <button data-goto="drive" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-sky-400/50">
             <span class="icon-colorful icon-drive shrink-0"><i data-lucide="hard-drive" class="w-4 h-4"></i></span><span class="text-xs font-medium">Google Drive</span>
           </button>
+          <button data-goto="mobilebox" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-teal-400/50">
+            <span class="icon-colorful icon-mobilebox shrink-0"><i data-lucide="monitor-smartphone" class="w-4 h-4"></i></span><span class="text-xs font-medium">MobileBox PC</span>
+          </button>
         </div>
 
         <div class="bg-studio-card border border-studio-border rounded-2xl p-4">
@@ -2621,7 +2634,7 @@
               <!-- Always-visible Camera Status / Diagnostic Banner -->
               <div id="cam-status-banner" class="px-3.5 py-2.5 border-t border-studio-border bg-studio-card2/80 text-xs text-slate-300 flex items-center gap-2">
                 <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.6</span>)</span>
+                <span id="cam-status-banner-text">Status: Waiting — tap <strong>Start Camera</strong> to connect. (Version <span data-app-version>v4.7.7</span>)</span>
               </div>
             </div>
 
@@ -2843,6 +2856,16 @@
 
       <!-- TAB 7: HEALTH (WHOOP/HR), NETWORK TOOLS, FAMILY MAP & SYSTEM DOCTOR -->
       <section id="tab-tools" class="tab-panel hidden space-y-5">
+        <button type="button" data-goto="mobilebox" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-teal-950/70 via-cyan-950/60 to-slate-900 border border-teal-400/35 hover:border-teal-300/60 text-left transition shadow-lg">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="icon-colorful icon-mobilebox shrink-0"><i data-lucide="monitor-smartphone" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-white truncate">MobileBox — PC Remote Control</div>
+              <div class="text-[11px] text-teal-200/85 truncate">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മുഴുവൻ കൺട്രോൾ ചെയ്യാം</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-teal-300 shrink-0"></i>
+        </button>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold tracking-tight">Health Monitor</h2>
@@ -3186,6 +3209,310 @@
             </div>
 
             <div id="drive-files-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: MOBILEBOX — ANDROID TO PC REMOTE CONTROL -->
+      <section id="tab-mobilebox" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="icon-colorful icon-mobilebox shrink-0"><i data-lucide="monitor-smartphone" class="w-5 h-5"></i></span>
+            <div class="min-w-0">
+              <h2 class="text-2xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
+                MobileBox PC Control
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-200 border border-teal-400/30" data-app-version>v4.7.7</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">ആൻഡ്രോയിഡ് ഫോണിൽ നിന്ന് പിസി മൗസ്, കീബോർഡ്, സ്ക്രീൻ, മീഡിയ, ആപ്പുകൾ എന്നിവ കൺട്രോൾ ചെയ്യുക.</p>
+            </div>
+          </div>
+          <div id="mb-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border bg-slate-800/80 text-slate-300 border-slate-600/50 self-start sm:self-center">
+            <span class="w-2 h-2 rounded-full bg-current"></span>
+            <span id="mb-status-text">Disconnected</span>
+          </div>
+        </div>
+
+        <!-- Connection & Android QR Link -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+                <i data-lucide="link" class="w-4 h-4 text-teal-400"></i>
+                PC Connection Settings
+              </h3>
+              <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <button type="button" id="mb-mode-bridge" class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold border transition bg-cyan-500/20 border-cyan-400/50 text-cyan-100">PC Bridge + Touchpad</button>
+                <button type="button" id="mb-mode-panel" class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold border transition bg-slate-900/60 border-slate-700/70 text-slate-400 hover:text-slate-200">Web Panel (PhoneBox / noVNC)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="mb-host-input" class="block text-[11px] font-medium text-slate-400 mb-1">PC Host / MobileBox URL</label>
+                <input id="mb-host-input" type="url" placeholder="http://192.168.1.50:8765  അല്ലെങ്കിൽ  https://your-pc.trycloudflare.com" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400" />
+              </div>
+              <div>
+                <label for="mb-token-input" class="block text-[11px] font-medium text-slate-400 mb-1">Pairing PIN (Bridge)</label>
+                <div class="relative flex items-center">
+                  <input id="mb-token-input" type="password" placeholder="6-digit PIN" autocomplete="off" class="w-full bg-studio-bg border border-studio-border rounded-xl pl-3.5 pr-9 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400" />
+                  <button type="button" id="mb-btn-toggle-tok" class="absolute right-2.5 text-slate-400 hover:text-white" title="Show/Hide PIN"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div id="mb-mixed-warning" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/35 px-3.5 py-2.5 text-[11px] text-amber-200 leading-relaxed">
+              <strong>ശ്രദ്ധിക്കുക:</strong> ഈ പേജ് <code>https://</code> ലാണ് തുറന്നിരിക്കുന്നത്, അതിനാൽ ലോക്കൽ <code>http://</code> PC ലിങ്ക് ബ്രൗസർ സുരക്ഷാ കാരണങ്ങളാൽ ബ്ലോക്ക് ചെയ്യാം. ഇന്റർനെറ്റ് വഴി HTTPS ലഭിക്കാൻ PC-യിൽ <code>cloudflared tunnel --url http://localhost:8765</code> (അല്ലെങ്കിൽ Tailscale) ഉപയോഗിക്കൂ, അല്ലെങ്കിൽ താഴെ "Open Direct" അമർത്തൂ.
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="mb-btn-connect" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition">
+                <i data-lucide="plug" class="w-4 h-4"></i> Connect PC
+              </button>
+              <button type="button" id="mb-btn-disconnect" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition">
+                <i data-lucide="unplug" class="w-4 h-4"></i> Disconnect
+              </button>
+              <a id="mb-open-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Open Direct
+              </a>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-studio-bg border border-studio-border/80">
+              <span class="text-[11px] text-slate-400 shrink-0">Status:</span>
+              <span id="mb-last-action" class="text-[11px] text-slate-300 truncate">Ready — PC URL നൽകി Connect അമർത്തൂ.</span>
+            </div>
+          </div>
+
+          <!-- Android Connect Link & QR Code -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+                <i data-lucide="qr-code" class="w-4 h-4 text-cyan-400"></i>
+                Android Connect Link
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">ഈ QR സ്കാൻ ചെയ്തോ ലിങ്ക് അയച്ചോ ആൻഡ്രോയിഡ് ഫോണിൽ നേരിട്ട് ഈ MobileBox പേജ് തുറക്കാം (PIN സുരക്ഷയ്ക്കായി ലിങ്കിൽ ചേർക്കില്ല).</p>
+            </div>
+            <div id="mb-qr-wrap" class="flex justify-center py-2">
+              <img id="mb-qr-img" src="" alt="Android MobileBox Connect QR Code" class="w-36 h-36 rounded-xl bg-white p-1.5 shadow-lg object-contain" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="mb-share-url" type="text" readonly class="flex-1 min-w-0 bg-studio-bg border border-studio-border rounded-xl px-3 py-2 text-[11px] text-cyan-200 truncate" />
+              <button type="button" id="mb-btn-copy-link" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0 inline-flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live PC Screen (Bridge Mode) -->
+        <div id="mb-bridge-screen-wrap" class="bg-studio-card border border-studio-border rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+              <i data-lucide="monitor" class="w-4 h-4 text-emerald-400"></i>
+              Live PC Screen (Tap image to click!)
+            </h3>
+            <div class="flex items-center gap-2">
+              <select id="mb-auto-refresh" class="bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none">
+                <option value="0">Auto: Off</option>
+                <option value="1500">Auto: 1.5s</option>
+                <option value="3000">Auto: 3s</option>
+                <option value="5000">Auto: 5s</option>
+              </select>
+              <button type="button" id="mb-btn-refresh-screen" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Capture
+              </button>
+            </div>
+          </div>
+          <div class="bg-[#050810] min-h-[180px] flex items-center justify-center relative">
+            <div id="mb-screen-placeholder" class="text-center p-6 space-y-1.5">
+              <i data-lucide="monitor-off" class="w-8 h-8 text-slate-600 mx-auto"></i>
+              <p class="text-xs text-slate-400">PC കണക്റ്റ് ചെയ്യുമ്പോൾ നിങ്ങളുടെ പിസി സ്ക്രീൻ ഇവിടെ കാണാം. സ്ക്രീനിൽ ടാപ്പ് ചെയ്ത് നേരിട്ട് ക്ലിക്ക് ചെയ്യാം.</p>
+            </div>
+            <img id="mb-screen-img" alt="Live PC screen" class="hidden w-full max-h-[420px] object-contain cursor-crosshair select-none" />
+          </div>
+        </div>
+
+        <!-- Embedded Web Panel (PhoneBox / noVNC / MeshCentral Mode) -->
+        <div id="mb-panel-frame-wrap" class="hidden bg-studio-card border border-studio-border rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-studio-border flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+              <i data-lucide="app-window" class="w-4 h-4 text-sky-400"></i>
+              Remote Web Panel
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="mb-btn-reload-panel" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium">Reload</button>
+              <button type="button" id="mb-btn-fullscreen-panel" class="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">Fullscreen</button>
+            </div>
+          </div>
+          <div class="bg-[#050810] min-h-[460px] flex items-center justify-center relative">
+            <div id="mb-panel-placeholder" class="text-center p-6 space-y-1.5">
+              <i data-lucide="globe" class="w-8 h-8 text-slate-600 mx-auto"></i>
+              <p class="text-xs text-slate-400">നിങ്ങളുടെ PhoneBox / noVNC / Remote PC വെബ് URL മുകളിൽ നൽകി Connect അമർത്തൂ.</p>
+            </div>
+            <iframe id="mb-panel-iframe" title="MobileBox Remote PC Panel" class="hidden w-full h-[520px] border-0 bg-black" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+          </div>
+        </div>
+
+        <!-- Touchpad + Keyboard + Media/Power Deck -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Multi-touch Trackpad -->
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-teal-400"></i>
+                Touchpad Mouse
+              </h3>
+              <label class="flex items-center gap-2 text-[11px] text-slate-400">
+                Speed
+                <input id="mb-sens-slider" type="range" min="1" max="5" step="0.2" value="2.2" class="w-20 accent-teal-400" />
+              </label>
+            </div>
+            <div id="mb-touchpad" class="w-full h-52 sm:h-60 rounded-2xl bg-[#07101c] border-2 border-dashed border-slate-700 hover:border-teal-500/40 select-none touch-none flex flex-col items-center justify-center text-center p-4 transition cursor-grab active:cursor-grabbing">
+              <i data-lucide="hand" class="w-7 h-7 text-teal-400/60 mb-2"></i>
+              <p class="text-xs font-medium text-slate-300">വിരൽ നീക്കി മൗസ് ചലിപ്പിക്കൂ</p>
+              <p class="text-[11px] text-slate-500 mt-1">1 Tap: Left Click · 2x Tap: Double Click · 2 Finger Tap: Right Click · 2 Finger Drag: Scroll</p>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" data-mb-click="left" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-teal-500/20 border border-studio-border text-xs font-semibold text-slate-100">Left</button>
+              <button type="button" data-mb-click="middle" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-teal-500/20 border border-studio-border text-xs font-semibold text-slate-100">Middle</button>
+              <button type="button" data-mb-click="right" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-teal-500/20 border border-studio-border text-xs font-semibold text-slate-100">Right</button>
+              <button type="button" data-mb-scroll="260" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-cyan-500/20 border border-studio-border text-xs font-semibold text-slate-100">Scroll ↑</button>
+              <button type="button" data-mb-scroll="-260" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-cyan-500/20 border border-studio-border text-xs font-semibold text-slate-100">Scroll ↓</button>
+              <button type="button" id="mb-btn-drag-lock" class="px-2 py-2.5 rounded-xl bg-studio-card2 hover:bg-amber-500/20 border border-studio-border text-xs font-semibold text-slate-100">Drag</button>
+            </div>
+          </div>
+
+          <!-- Keyboard + Media + Power -->
+          <div class="space-y-4">
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+              <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+                <i data-lucide="keyboard" class="w-4 h-4 text-sky-400"></i>
+                Keyboard &amp; Shortcuts
+              </h3>
+              <form id="mb-text-form" class="flex items-center gap-2">
+                <input id="mb-text-input" type="text" placeholder="PC-യിൽ ടൈപ്പ് ചെയ്യാനുള്ള ടെക്സ്റ്റ്..." class="flex-1 min-w-0 bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shrink-0">Type</button>
+              </form>
+              <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                <button type="button" data-mb-key="enter" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">Enter</button>
+                <button type="button" data-mb-key="backspace" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">⌫</button>
+                <button type="button" data-mb-key="tab" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">Tab</button>
+                <button type="button" data-mb-key="esc" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">Esc</button>
+                <button type="button" data-mb-key="space" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">Space</button>
+                <button type="button" data-mb-key="win" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">Win</button>
+                <button type="button" data-mb-hotkey="ctrl+c" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">Ctrl+C</button>
+                <button type="button" data-mb-hotkey="ctrl+v" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">Ctrl+V</button>
+                <button type="button" data-mb-hotkey="ctrl+z" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">Ctrl+Z</button>
+                <button type="button" data-mb-hotkey="alt+tab" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">Alt+Tab</button>
+                <button type="button" data-mb-hotkey="win+d" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">Win+D</button>
+                <button type="button" data-mb-hotkey="ctrl+shift+esc" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-indigo-500/20 border border-studio-border text-[11px] font-semibold">TaskMgr</button>
+                <button type="button" data-mb-key="up" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">↑</button>
+                <button type="button" data-mb-key="down" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">↓</button>
+                <button type="button" data-mb-key="left" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">←</button>
+                <button type="button" data-mb-key="right" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">→</button>
+                <button type="button" data-mb-key="f5" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">F5</button>
+                <button type="button" data-mb-key="f11" class="px-2 py-2 rounded-lg bg-studio-card2 hover:bg-sky-500/20 border border-studio-border text-[11px] font-semibold">F11</button>
+              </div>
+            </div>
+
+            <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+              <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-400"></i>
+                Media &amp; System Power
+              </h3>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <button type="button" data-mb-media="vol_down" class="px-2 py-2 rounded-xl bg-studio-card2 hover:bg-purple-500/20 border border-studio-border text-[11px] font-semibold">Vol −</button>
+                <button type="button" data-mb-media="mute" class="px-2 py-2 rounded-xl bg-studio-card2 hover:bg-purple-500/20 border border-studio-border text-[11px] font-semibold">Mute</button>
+                <button type="button" data-mb-media="vol_up" class="px-2 py-2 rounded-xl bg-studio-card2 hover:bg-purple-500/20 border border-studio-border text-[11px] font-semibold">Vol +</button>
+                <button type="button" data-mb-media="prev" class="px-2 py-2 rounded-xl bg-studio-card2 hover:bg-purple-500/20 border border-studio-border text-[11px] font-semibold">Prev</button>
+                <button type="button" data-mb-media="play_pause" class="px-2 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-400/40 text-purple-100 text-[11px] font-semibold">Play/⏸</button>
+                <button type="button" data-mb-media="next" class="px-2 py-2 rounded-xl bg-studio-card2 hover:bg-purple-500/20 border border-studio-border text-[11px] font-semibold">Next</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-mb-power="lock" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-100">Lock PC</button>
+                <button type="button" data-mb-power="sleep" class="px-3 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-400/40 text-xs font-semibold text-amber-200">Sleep</button>
+                <button type="button" data-mb-power="restart" class="px-3 py-2 rounded-xl bg-orange-600/20 hover:bg-orange-600/30 border border-orange-400/40 text-xs font-semibold text-orange-200">Restart</button>
+                <button type="button" data-mb-power="shutdown" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-400/40 text-xs font-semibold text-rose-200">Shutdown</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick App Launchers -->
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+              <i data-lucide="rocket" class="w-4 h-4 text-amber-400"></i>
+              Quick PC App Launchers
+            </h3>
+            <form id="mb-macro-form" class="flex items-center gap-2 w-full sm:w-auto">
+              <input id="mb-macro-label" type="text" placeholder="Label" class="w-24 sm:w-28 bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500" />
+              <input id="mb-macro-cmd" type="text" placeholder="https://... or preset" class="flex-1 sm:w-40 bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0">+ Add</button>
+            </form>
+          </div>
+          <div id="mb-macros-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- GitHub MobileBox / PhoneBox Setup Guide + Downloadable Bridge Script -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+              PC Bridge Setup (2 മിനിറ്റിൽ തയ്യാർ)
+            </h3>
+            <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>താഴെയുള്ള <strong class="text-white">Download mobilebox_bridge.py</strong> അമർത്തി പിസിയിൽ സേവ് ചെയ്യുക.</li>
+              <li>പിസിയിൽ Command Prompt / Terminal തുറന്ന് റൺ ചെയ്യുക:<br/><code class="inline-block mt-1 px-2 py-1 rounded bg-studio-bg border border-studio-border text-emerald-300">pip install pyautogui pillow</code></li>
+              <li>ശേഷം ബ്രിഡ്ജ് സ്റ്റാർട്ട് ചെയ്യുക:<br/><code class="inline-block mt-1 px-2 py-1 rounded bg-studio-bg border border-studio-border text-cyan-300">python mobilebox_bridge.py</code></li>
+              <li>ടെർമിനലിൽ കാണിക്കുന്ന <strong class="text-white">PC URL</strong> &amp; <strong class="text-white">Pairing PIN</strong> മുകളിൽ നൽകി <strong class="text-teal-300">Connect PC</strong> അമർത്തുക.</li>
+              <li>വേറെ നെറ്റ്‌വർക്കിൽ നിന്ന് (4G/5G) കൺട്രോൾ ചെയ്യാൻ:<br/><code class="inline-block mt-1 px-2 py-1 rounded bg-studio-bg border border-studio-border text-amber-200">cloudflared tunnel --url http://localhost:8765</code></li>
+            </ol>
+            <div class="flex items-center gap-2 flex-wrap pt-1">
+              <button type="button" id="mb-btn-download-script" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="file-code" class="w-4 h-4"></i> Download mobilebox_bridge.py
+              </button>
+              <button type="button" id="mb-btn-copy-script" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-4 h-4"></i> Copy Script
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+              <i data-lucide="github" class="w-4 h-4 text-slate-200"></i>
+              GitHub Remote Control Projects
+            </h3>
+            <p class="text-xs text-slate-400 leading-relaxed">GitHub-ലെ ഓപ്പൺ സോഴ്സ് ടൂളുകൾ ഉപയോഗിച്ചും Web Panel മോഡിൽ നേരിട്ട് പിസി ഇവിടെ കണക്റ്റ് ചെയ്യാം:</p>
+            <div class="space-y-2">
+              <a href="https://github.com/ersinkoc/phonebox" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg hover:bg-studio-card2 border border-studio-border transition">
+                <div>
+                  <div class="text-xs font-semibold text-white">ersinkoc/phonebox</div>
+                  <div class="text-[11px] text-slate-400">Android Phone PC Desk Panel &amp; Controller (USB / Wi-Fi / Tailscale)</div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </a>
+              <a href="https://github.com/mobilebox-dev/mobilebox" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg hover:bg-studio-card2 border border-studio-border transition">
+                <div>
+                  <div class="text-xs font-semibold text-white">mobilebox-dev/mobilebox</div>
+                  <div class="text-[11px] text-slate-400">MobileBox Cloud Device &amp; Remote Automation</div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </a>
+              <a href="https://github.com/varunon9/Remote-Control-PC" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg hover:bg-studio-card2 border border-studio-border transition">
+                <div>
+                  <div class="text-xs font-semibold text-white">varunon9/Remote-Control-PC</div>
+                  <div class="text-[11px] text-slate-400">Android → Windows/Linux Mouse, Keyboard &amp; File Control</div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </a>
+              <a href="https://github.com/novnc/noVNC" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-studio-bg hover:bg-studio-card2 border border-studio-border transition">
+                <div>
+                  <div class="text-xs font-semibold text-white">novnc/noVNC</div>
+                  <div class="text-[11px] text-slate-400">Full PC Desktop Control directly inside Web Browser</div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -10543,5 +10870,6 @@
   </div>
 
   <script type="module" src="/google-drive.js"></script>
+  <script defer src="./mobilebox.js"></script>
 </body>
 </html>
