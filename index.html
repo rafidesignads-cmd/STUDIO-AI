@@ -482,6 +482,226 @@
     #holo-ai-stage[data-state="speaking"] .nova-antenna-tip { animation-duration: 0.45s; }
     #holo-ai-stage[data-state="speaking"] .holo-eq-bar { opacity: 1; animation-duration: 0.42s; }
 
+    /* ---- 1. COLORFUL ICON GLOW BASE ---- */
+    .icon-colorful {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      border-radius: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .icon-colorful:active {
+      transform: scale(0.92);
+    }
+
+    /* ---- 2. INDIVIDUAL NEON & GRADIENT COLORS ---- */
+    /* Home - Cyan/Blue */
+    .icon-home {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+
+    /* AI / Sparkle - Purple/Pink */
+    .icon-ai {
+      color: #c084fc;
+      background: rgba(192, 132, 252, 0.16);
+      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.65));
+    }
+
+    /* Tasks - Emerald Green */
+    .icon-tasks {
+      color: #34d399;
+      background: rgba(52, 211, 153, 0.15);
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+    }
+
+    /* Cam / Studio Camera - Rose/Red */
+    .icon-cam, .icon-camera {
+      color: #fb7185;
+      background: rgba(251, 113, 133, 0.15);
+      filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.6));
+    }
+
+    .icon-more {
+      color: #f472b6;
+      background: rgba(244, 114, 182, 0.15);
+      filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.6));
+    }
+
+    /* Card Icons Colorful & Glowing Style */
+    .icon-maya {
+      color: #22d3ee !important;
+      background: rgba(34, 211, 238, 0.15);
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+    }
+
+    .icon-schedule {
+      color: #60a5fa !important;
+      background: rgba(96, 165, 250, 0.15);
+      filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.55));
+    }
+
+    .icon-face-ai {
+      color: #34d399 !important;
+      background: rgba(52, 211, 153, 0.15);
+      filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.55));
+    }
+
+    .icon-ledger {
+      color: #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.15);
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+    }
+
+    .icon-tools {
+      color: #c084fc !important;
+      background: rgba(192, 132, 252, 0.15);
+      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.55));
+    }
+
+    .icon-upcoming {
+      color: #38bdf8 !important;
+      background: rgba(56, 189, 248, 0.15);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+
+    .icon-studio-cam {
+      color: #fb7185 !important;
+      background: rgba(251, 113, 133, 0.15);
+      filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.55));
+    }
+
+    .icon-vault {
+      color: #f59e0b !important;
+      background: rgba(245, 158, 11, 0.15);
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
+    }
+
+    .icon-assistant {
+      color: #e879f9 !important;
+      background: rgba(232, 121, 249, 0.15);
+      filter: drop-shadow(0 0 8px rgba(232, 121, 249, 0.6));
+    }
+
+    /* Compact badge fit inside top desktop nav and 7-item mobile bottom nav */
+    #desktop-nav .icon-colorful,
+    #mobile-nav .icon-colorful {
+      padding: 6px;
+      border-radius: 10px;
+    }
+    #desktop-nav .nav-btn:hover .icon-colorful,
+    #mobile-nav .nav-btn-m:hover .icon-colorful,
+    .home-stat:hover .icon-colorful,
+    .home-quick-link:hover .icon-colorful {
+      transform: scale(1.06);
+    }
+    #mobile-nav .nav-btn-m {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+      gap: 0.2rem;
+    }
+    #mobile-nav .nav-btn-m.tab-active-mobile .icon-colorful {
+      box-shadow: 0 0 12px currentColor;
+    }
+    #desktop-nav .nav-btn.tab-active-desktop .icon-colorful {
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Apple App Store Category Card Style */
+    .appstore-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end; /* ടെക്സ്റ്റ് താഴെ ഇടതുവശത്ത് */
+      align-items: flex-start;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .appstore-card:active {
+      transform: scale(0.96);
+    }
+
+    /* 1. UPCOMING (Blue / Cyan) */
+    .card-upcoming {
+      background: linear-gradient(160deg, #93c5fd 0%, #3b82f6 100%);
+    }
+
+    /* 2. STUDIO (Fresh Green) */
+    .card-studio {
+      background: linear-gradient(160deg, #86efac 0%, #22c55e 100%);
+    }
+
+    /* 3. VAULT (Golden Amber / Orange) */
+    .card-vault {
+      background: linear-gradient(160deg, #fde047 0%, #f59e0b 100%);
+    }
+
+    /* 4. ASSISTANT / Maya AI (Lavender / Purple) */
+    .card-assistant {
+      background: linear-gradient(160deg, #d8b4fe 0%, #9333ea 100%);
+    }
+
+    /* Title & Text (Bottom-Left) */
+    .appstore-card .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .appstore-card .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .appstore-card .card-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+      margin-top: 2px;
+    }
+
+    /* 3D Icon / Emoji (Top-Right) */
+    .appstore-card .card-3d-icon {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 38px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+      pointer-events: none;
+    }
+
+    .appstore-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .appstore-card:hover {
+      transform: translateY(-2px);
+    }
+    .appstore-card:hover:active {
+      transform: scale(0.96);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row bg-studio-bg text-slate-100 overflow-x-hidden">
@@ -503,34 +723,34 @@
       <!-- Nav -->
       <nav class="space-y-1.5" id="desktop-nav">
         <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-home shrink-0"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
           <span>Dashboard</span>
         </button>
         <button data-tab="assistant" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-ai shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
           <span>AI Assistant</span>
         </button>
         <button data-tab="vault" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-vault shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
           <span>Personal Vault</span>
           <span id="sidebar-vault-badge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">LOCKED</span>
         </button>
         <button data-tab="reminders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-tasks shrink-0"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
           <span>Reminders &amp; Apps</span>
           <span id="sidebar-rem-count" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">0</span>
         </button>
         <button data-tab="camera" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="video" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-cam shrink-0"><i data-lucide="video" class="w-4 h-4"></i></span>
           <span>Studio Webcam</span>
           <span id="sidebar-cam-dot" class="ml-auto w-2 h-2 rounded-full bg-slate-500"></span>
         </button>
         <button data-tab="ledger" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-ledger shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
           <span>Debit / Credit</span>
         </button>
         <button data-tab="tools" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent text-slate-300 hover:bg-studio-card2 transition">
-          <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i>
+          <span class="icon-colorful icon-tools shrink-0"><i data-lucide="heart-pulse" class="w-4 h-4"></i></span>
           <span>Health, Net &amp; Map</span>
         </button>
       </nav>
@@ -700,37 +920,29 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <button data-goto="reminders" class="home-stat rounded-2xl p-3.5 text-left hover:border-blue-400/40">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Upcoming</span>
-              <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-400"></i>
-            </div>
-            <div id="dash-rem-count" class="text-2xl font-bold mt-2">0</div>
-            <div id="dash-next-rem" class="text-[11px] text-slate-400 truncate mt-1">No upcoming tasks</div>
+          <button data-goto="reminders" class="appstore-card card-upcoming text-left cursor-pointer">
+            <span class="card-3d-icon" aria-hidden="true">📅</span>
+            <span class="card-label">Upcoming</span>
+            <div id="dash-rem-count" class="card-title">0</div>
+            <div id="dash-next-rem" class="card-sub truncate w-full">No upcoming tasks</div>
           </button>
-          <button data-goto="camera" class="home-stat rounded-2xl p-3.5 text-left hover:border-cyan-400/40">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Studio</span>
-              <i data-lucide="video" class="w-4 h-4 text-cyan-400"></i>
-            </div>
-            <div id="dash-cam-status" class="text-lg font-bold mt-3 text-slate-300">Standby</div>
-            <div class="text-[11px] text-slate-400 mt-1">Camera status</div>
+          <button data-goto="camera" class="appstore-card card-studio text-left cursor-pointer">
+            <span class="card-3d-icon" aria-hidden="true">🎥</span>
+            <span class="card-label">Studio</span>
+            <div id="dash-cam-status" class="card-title">Standby</div>
+            <div class="card-sub">Camera status</div>
           </button>
-          <button data-goto="vault" class="home-stat rounded-2xl p-3.5 text-left hover:border-amber-400/40">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Vault</span>
-              <i data-lucide="lock-keyhole" id="dash-vault-icon" class="w-4 h-4 text-amber-400"></i>
-            </div>
-            <div id="dash-vault-status" class="text-lg font-bold mt-3 text-amber-300">Locked</div>
-            <div class="text-[11px] text-slate-400 mt-1">Private storage</div>
+          <button data-goto="vault" class="appstore-card card-vault text-left cursor-pointer">
+            <span id="dash-vault-icon" class="card-3d-icon" aria-hidden="true">🔒</span>
+            <span class="card-label">Vault</span>
+            <div id="dash-vault-status" class="card-title">Locked</div>
+            <div class="card-sub">Private storage</div>
           </button>
-          <button data-goto="assistant" class="home-stat rounded-2xl p-3.5 text-left hover:border-purple-400/40">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Assistant</span>
-              <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-            </div>
-            <div class="text-lg font-bold mt-3 text-purple-300">Maya AI</div>
-            <div class="text-[11px] text-slate-400 mt-1">Ready to help</div>
+          <button data-goto="assistant" class="appstore-card card-assistant text-left cursor-pointer">
+            <span class="card-3d-icon" aria-hidden="true">✨</span>
+            <span class="card-label">Assistant</span>
+            <div class="card-title">Maya AI</div>
+            <div class="card-sub">Ready to help</div>
           </button>
         </div>
 
@@ -771,12 +983,36 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.7fr)_minmax(220px,0.8fr)]">
-              <div class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
+              <div id="dash-preview-box" class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
                 <video id="dash-preview-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover hidden"></video>
+                <iframe id="dash-preview-iframe" title="Live Stream Embed" class="w-full h-full border-0 hidden" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <div id="dash-preview-news" class="hidden w-full h-full overflow-y-auto scrollbar-thin bg-gradient-to-br from-[#0b1526] via-[#0f1d35] to-[#08111f] p-4 flex flex-col gap-3 text-left">
+                  <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-700/60 pb-2.5">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">NEWS AI</span>
+                        <span id="dash-news-source" class="text-xs font-semibold text-slate-200 truncate">Website Summary</span>
+                      </div>
+                      <div id="dash-news-meta" class="text-[10px] text-slate-400 mt-0.5">Ready</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button id="btn-dash-news-speak" type="button" class="px-2.5 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-[11px] font-semibold flex items-center gap-1">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Read Aloud</span>
+                      </button>
+                      <button id="btn-dash-news-stop" type="button" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[11px] font-semibold" title="Stop Reading">
+                        <i data-lucide="square" class="w-3 h-3"></i>
+                      </button>
+                      <button id="btn-dash-news-refresh" type="button" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold flex items-center gap-1" title="Refresh Headlines">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
+                      </button>
+                    </div>
+                  </div>
+                  <ul id="dash-news-list" class="space-y-2 text-[13px] leading-relaxed text-slate-100 list-none flex-1"></ul>
+                </div>
                 <div id="dash-preview-placeholder" class="text-center p-5 space-y-2">
                   <i data-lucide="video-off" class="w-8 h-8 text-slate-600 mx-auto"></i>
                   <div class="text-xs font-medium text-slate-300">No Live Feed Yet</div>
-                  <p class="text-[11px] text-slate-500 max-w-xs mx-auto">Start the camera here, or connect another device with a shared channel ID.</p>
+                  <p class="text-[11px] text-slate-500 max-w-xs mx-auto">Start the camera, or paste an M3U8, YouTube, or News website URL.</p>
                 </div>
               </div>
               <div class="p-4 border-t lg:border-t-0 lg:border-l border-studio-border/80 flex flex-col gap-4 bg-studio-bg/40">
@@ -789,13 +1025,14 @@
                   <div class="text-[10px] text-slate-400">Status: <span id="dash-sync-state" class="font-semibold text-slate-300">Not connected</span></div>
                 </div>
                 <div class="space-y-2">
-                  <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">TV Channel (M3U8)</label>
+                  <label class="text-[11px] font-semibold text-cyan-300 uppercase tracking-wider block">Smart Live / News URL</label>
                   <div class="flex gap-1.5">
-                    <input id="dash-tv-url" type="url" placeholder="https://example.com/channel.m3u8" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
-                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0" title="Save &amp; play M3U8 stream">Save</button>
-                    <button id="btn-dash-tv-clear" class="px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold shrink-0" title="Remove saved M3U8 link">✕</button>
+                    <input id="dash-tv-url" type="url" placeholder="M3U8, YouTube, or News website URL" class="flex-1 min-w-0 bg-studio-card2 border border-studio-border rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
+                    <button id="btn-dash-tv-play" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shrink-0" title="Save &amp; load M3U8, YouTube, or News link">Save</button>
+                    <button id="btn-dash-tv-clear" class="px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold shrink-0" title="Clear saved link">✕</button>
                   </div>
                   <div class="text-[10px] text-slate-400">Status: <span id="dash-tv-status" class="font-semibold text-slate-300">ലിങ്ക് നൽകിയിട്ടില്ല</span></div>
+                  <div class="text-[10px] text-slate-500">Auto-detects .m3u8 live TV, YouTube embeds, and website news (Malayalam AI bullets).</div>
                 </div>
                 <div class="space-y-2 flex-1 min-h-0">
                   <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Recent Room Alerts</div>
@@ -827,19 +1064,19 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <button data-goto="assistant" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-cyan-400/50">
-            <i data-lucide="bot" class="w-4 h-4 text-cyan-300 shrink-0"></i><span class="text-xs font-medium">Talk to Maya</span>
+            <span class="icon-colorful icon-maya shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></span><span class="text-xs font-medium">Talk to Maya</span>
           </button>
           <button data-goto="reminders" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-blue-400/50">
-            <i data-lucide="bell" class="w-4 h-4 text-blue-300 shrink-0"></i><span class="text-xs font-medium">Open Schedule</span>
+            <span class="icon-colorful icon-schedule shrink-0"><i data-lucide="bell" class="w-4 h-4"></i></span><span class="text-xs font-medium">Open Schedule</span>
           </button>
           <button data-goto="camera" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-teal-400/50">
-            <i data-lucide="scan-face" class="w-4 h-4 text-teal-300 shrink-0"></i><span class="text-xs font-medium">Face AI &amp; Camera</span>
+            <span class="icon-colorful icon-face-ai shrink-0"><i data-lucide="scan-face" class="w-4 h-4"></i></span><span class="text-xs font-medium">Face AI &amp; Camera</span>
           </button>
           <button data-goto="ledger" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-amber-400/50">
-            <i data-lucide="wallet" class="w-4 h-4 text-amber-300 shrink-0"></i><span class="text-xs font-medium">Debit / Credit</span>
+            <span class="icon-colorful icon-ledger shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span><span class="text-xs font-medium">Debit / Credit</span>
           </button>
           <button data-goto="tools" class="home-quick-link rounded-xl px-3 py-3 flex items-center gap-2.5 text-left hover:border-purple-400/50 col-span-2 sm:col-span-1">
-            <i data-lucide="settings" class="w-4 h-4 text-purple-300 shrink-0"></i><span class="text-xs font-medium">Studio Tools</span>
+            <span class="icon-colorful icon-tools shrink-0"><i data-lucide="settings" class="w-4 h-4"></i></span><span class="text-xs font-medium">Studio Tools</span>
           </button>
         </div>
 
@@ -1731,31 +1968,31 @@
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass border-t border-studio-border flex items-center justify-around px-1 pt-2 pb-2 safe-pb" id="mobile-nav">
     <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-home"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></span>
       <span>Home</span>
     </button>
     <button data-tab="assistant" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-ai"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
       <span>AI</span>
     </button>
     <button data-tab="vault" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="shield-check" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-vault"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
       <span>Vault</span>
     </button>
     <button data-tab="reminders" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-tasks"><i data-lucide="calendar-clock" class="w-5 h-5"></i></span>
       <span>Tasks</span>
     </button>
     <button data-tab="camera" class="nav-btn-m flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="video" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-cam"><i data-lucide="video" class="w-5 h-5"></i></span>
       <span>Cam</span>
     </button>
     <button data-tab="ledger" class="nav-btn-m flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="wallet" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-ledger"><i data-lucide="wallet" class="w-5 h-5"></i></span>
       <span>Ledger</span>
     </button>
     <button data-tab="tools" class="nav-btn-m flex flex-col items-center gap-0.5 px-1.5 py-1 text-[10px] font-medium text-slate-400">
-      <i data-lucide="grid" class="w-5 h-5"></i>
+      <span class="icon-colorful icon-more"><i data-lucide="grid" class="w-5 h-5"></i></span>
       <span>More</span>
     </button>
   </nav>
@@ -1812,11 +2049,9 @@
         <div>
           <label class="text-xs text-slate-300 font-medium block mb-1">Gemini Natural Voice (TTS)</label>
           <select id="ai-voice-select" class="w-full bg-studio-card2 border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
-            <option value="browser">Native Malayalam (മായ വോയിസ് (Female Malayalam) — ശുപാർശ ചെയ്യുന്നത്)</option>
-            <option value="Aoede">Aoede (Gemini Cloud TTS)</option>
-            <option value="Kore">Kore (Gemini Cloud TTS — Clear)</option>
-            <option value="Puck">Puck (Gemini Cloud TTS — Bright)</option>
-            <option value="Charon">Charon (Gemini Cloud TTS — Deep)</option>
+            <option value="browser">Native Malayalam (Female Only — Locked)</option>
+            <option value="Aoede">Aoede (Gemini Cloud TTS — Female)</option>
+            <option value="Kore">Kore (Gemini Cloud TTS — Female Clear)</option>
           </select>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
@@ -2122,22 +2357,144 @@
         setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
       }
 
-      if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } catch (_) {} }
+      // STRICT FEMALE MALAYALAM VOICE ONLY
+      const VOICE_LOCK_KEY = 'maya_strict_female_voice_only';
+      try { localStorage.setItem(VOICE_LOCK_KEY, 'true'); } catch (_) {}
+
+      let cachedVoices = [];
+      let welcomeSpoken = false;
+      let welcomeActuallyStarted = false;
+
+      function loadVoices() {
+        try {
+          if ('speechSynthesis' in window) {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          }
+        } catch (_) {}
+      }
+      loadVoices();
+      if ('speechSynthesis' in window) {
+        try {
+          if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+          }
+        } catch (_) {}
+      }
+
+      function getStrictFemaleMalayalamVoice() {
+        try {
+          if (!cachedVoices.length && 'speechSynthesis' in window) {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          }
+        } catch (_) {}
+
+        // Filter out all known male voice names strictly
+        const malePatterns = /male|midhun|prabhat|ravi|george|david|daniel|mark|alex|arjun|rahul|suresh|man/i;
+        const femalePatterns = /female|sobhana|lekha|neerja|swara|heera|kalpana|priya|ananya|woman|siri|veena|vani|sangeeta|arya|maya/i;
+
+        // 1. Best match: Malayalam + Female name
+        let voice = cachedVoices.find(v =>
+          v.lang && v.lang.toLowerCase().includes('ml') &&
+          femalePatterns.test(v.name || '') &&
+          !malePatterns.test(v.name || '')
+        );
+
+        // 2. Second match: Any Malayalam voice that is NOT labeled male
+        if (!voice) {
+          voice = cachedVoices.find(v =>
+            v.lang && v.lang.toLowerCase().includes('ml') &&
+            !malePatterns.test(v.name || '')
+          );
+        }
+
+        // 3. Fallback: Indian English/Hindi Female voice if OS has no ml-IN female voice installed
+        if (!voice) {
+          voice = cachedVoices.find(v =>
+            v.lang && (v.lang.toLowerCase().includes('en-in') || v.lang.toLowerCase().includes('hi-in')) &&
+            femalePatterns.test(v.name || '') &&
+            !malePatterns.test(v.name || '')
+          );
+        }
+
+        return voice || null;
+      }
+
+      function speakMalayalam(text, onDone = null) {
+        try {
+          if (typeof liveTtsMuted !== 'undefined' && liveTtsMuted) { if (onDone) onDone(); return; }
+          if (typeof isMuted !== 'undefined' && isMuted) { if (onDone) onDone(); return; }
+          if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
+
+          const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!cleanText) { if (onDone) onDone(); return; }
+
+          window.speechSynthesis.cancel();
+
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = 'ml-IN';
+          utter.rate = 0.96;
+
+          const femaleVoice = getStrictFemaleMalayalamVoice();
+          if (femaleVoice) {
+            utter.voice = femaleVoice;
+            utter.pitch = 1.08;
+          } else {
+            // Raise pitch slightly so fallback never sounds deep/male
+            utter.pitch = 1.22;
+          }
+
+          const statusEl = document.getElementById('maya-status');
+          utter.onstart = () => {
+            welcomeActuallyStarted = true;
+            if (statusEl) statusEl.textContent = 'Maya സംസാരിക്കുന്നു... 🔊';
+          };
+          utter.onend = () => {
+            if (statusEl) statusEl.textContent = 'തയ്യാറാണ്...';
+            if (onDone) onDone();
+          };
+          utter.onerror = () => {
+            if (statusEl) statusEl.textContent = 'തയ്യാറാണ്...';
+            if (onDone) onDone();
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          if (onDone) onDone();
+        }
+      }
+
+      function playWelcomeGreeting(fromGesture = false) {
+        if (welcomeActuallyStarted) return;
+        if (welcomeSpoken && !fromGesture) return;
+        welcomeSpoken = true;
+        const welcomeMsg = 'നമസ്കാരം റാഫി! ഞാൻ മായ. സ്റ്റുഡിയോ എഐ ഹബ്ബ് തയ്യാറാണ്. എന്ത് സഹായമാണ് വേണ്ടത്?';
+        const chatEl = document.getElementById('chat-text');
+        if (chatEl) chatEl.innerText = welcomeMsg;
+        speakMalayalam(welcomeMsg);
+      }
 
       function speakText(text, lang = 'ml-IN') {
         try {
           if (!('speechSynthesis' in window)) return;
           const cleanText = String(text || '').replace(/[*#_`~>]+/g, ' ').replace(/\s+/g, ' ').trim();
           if (!cleanText) return;
-          window.speechSynthesis.cancel();
           const hasMalayalam = /[\u0D00-\u0D7F]/.test(cleanText);
           const targetLang = hasMalayalam ? 'ml-IN' : lang;
+          if (targetLang === 'ml-IN') {
+            speakMalayalam(cleanText);
+            return;
+          }
+          window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(cleanText);
           u.lang = targetLang;
-          u.rate = 1.04;
-          u.pitch = 1.07;
+          u.rate = 0.96;
           const match = getBestVoice(targetLang);
-          if (match) u.voice = match;
+          if (match) {
+            u.voice = match;
+            u.pitch = 1.08;
+          } else {
+            u.pitch = 1.22;
+          }
           window.speechSynthesis.speak(u);
         } catch (_) {}
       }
@@ -2744,6 +3101,54 @@
         }
       }
 
+      const SMART_NEWS_CACHE_KEY = 'studio_ai_news_cache';
+      let currentDashNewsBullets = [];
+
+      function setDashPreviewMode(mode) {
+        const box = document.getElementById('dash-preview-box');
+        const v = document.getElementById('dash-preview-video');
+        const ifr = document.getElementById('dash-preview-iframe');
+        const news = document.getElementById('dash-preview-news');
+        const ph = document.getElementById('dash-preview-placeholder');
+        if (box) {
+          if (mode === 'news') {
+            box.classList.remove('aspect-video');
+            box.classList.add('min-h-[270px]', 'max-h-[420px]');
+          } else {
+            box.classList.add('aspect-video');
+            box.classList.remove('min-h-[270px]', 'max-h-[420px]');
+          }
+        }
+        if (v) v.classList.toggle('hidden', mode !== 'video');
+        if (ifr) ifr.classList.toggle('hidden', mode !== 'youtube');
+        if (news) news.classList.toggle('hidden', mode !== 'news');
+        if (ph) ph.classList.toggle('hidden', mode !== 'placeholder');
+      }
+
+      function extractYouTubeVideoId(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+          if (host === 'youtu.be') {
+            const id = u.pathname.split('/').filter(Boolean)[0];
+            return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+          }
+          if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+            const v = u.searchParams.get('v');
+            if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+            const m = u.pathname.match(/^\/(embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/);
+            if (m) return m[2];
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function detectSmartLiveType(url) {
+        if (/\.m3u8(\?|#|$)/i.test(url) || url.toLowerCase().includes('.m3u8')) return 'm3u8';
+        if (extractYouTubeVideoId(url)) return 'youtube';
+        return 'news';
+      }
+
       function stopDashTv(clearStatus = true) {
         if (window.dashTvHls) {
           window.dashTvHls.destroy();
@@ -2754,8 +3159,12 @@
           v.pause();
           v.removeAttribute('src');
           v.load();
-          v.classList.add('hidden');
         }
+        const ifr = document.getElementById('dash-preview-iframe');
+        if (ifr) {
+          ifr.removeAttribute('src');
+        }
+        setDashPreviewMode('placeholder');
         if (clearStatus) {
           const status = document.getElementById('dash-tv-status');
           if (status) {
@@ -2763,22 +3172,170 @@
             status.className = 'font-semibold text-slate-300';
           }
         }
-        const ph = document.getElementById('dash-preview-placeholder');
-        if (ph) ph.classList.remove('hidden');
       }
 
       function clearDashTvM3u8() {
         storage.remove('studio_ai_tv_m3u8');
+        storage.remove(SMART_NEWS_CACHE_KEY);
+        currentDashNewsBullets = [];
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
         const input = document.getElementById('dash-tv-url');
         if (input) input.value = '';
         stopDashTv(false);
+        const list = document.getElementById('dash-news-list');
+        if (list) list.innerHTML = '';
         const status = document.getElementById('dash-tv-status');
         if (status) {
           status.textContent = 'നീക്കം ചെയ്തു';
           status.className = 'font-semibold text-slate-300';
         }
         setStreamPill('STREAM OFF', 'idle');
-        showToast('Saved M3U8 link removed', 'info');
+        showToast('Saved link cleared', 'info');
+      }
+
+      function renderDashNewsBullets(sourceLabel, bullets, metaText) {
+        const srcEl = document.getElementById('dash-news-source');
+        const metaEl = document.getElementById('dash-news-meta');
+        const list = document.getElementById('dash-news-list');
+        if (srcEl) srcEl.textContent = sourceLabel || 'Website Summary';
+        if (metaEl) metaEl.textContent = metaText || '';
+        if (list) {
+          list.innerHTML = '';
+          bullets.forEach((line) => {
+            const clean = String(line || '').replace(/^[-*•\d.)\s]+/, '').trim();
+            if (!clean) return;
+            const li = document.createElement('li');
+            li.className = 'flex items-start gap-2.5 bg-slate-900/60 border border-slate-700/50 rounded-xl px-3 py-2';
+            const dot = document.createElement('span');
+            dot.className = 'w-2 h-2 rounded-full bg-cyan-400 shrink-0 mt-1.5';
+            const txt = document.createElement('span');
+            txt.textContent = clean;
+            li.appendChild(dot);
+            li.appendChild(txt);
+            list.appendChild(li);
+          });
+        }
+        currentDashNewsBullets = bullets.map(b => String(b || '').replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean);
+        setDashPreviewMode('news');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function stripHtmlClientSide(rawHtml) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(String(rawHtml || ''), 'text/html');
+        doc.querySelectorAll('script,style,noscript,svg,iframe,nav,footer,header,aside').forEach(el => el.remove());
+        const title = (doc.title || '').trim();
+        const headlines = [];
+        const seen = new Set();
+        const addH = (t) => {
+          const c = String(t || '').replace(/\s+/g, ' ').trim();
+          if (c.length < 18 || c.length > 220) return;
+          const k = c.toLowerCase();
+          if (seen.has(k)) return;
+          seen.add(k);
+          headlines.push(c);
+        };
+        doc.querySelectorAll('h1,h2,h3').forEach(el => { if (headlines.length < 14) addH(el.textContent); });
+        const text = (doc.body?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 12000);
+        return { title, headlines, text };
+      }
+
+      async function fetchNewsPageText(url) {
+        // 1. Primary: local Express proxy (reliable, no CORS limits)
+        try {
+          const r = await fetch(`/api/fetch-page?url=${encodeURIComponent(url)}`);
+          if (r.ok) {
+            const data = await r.json();
+            if (data && data.ok && (data.text || (data.headlines && data.headlines.length))) {
+              return data;
+            }
+          }
+        } catch (_) {}
+
+        // 2. Fallback: CORS-safe AllOrigins proxy
+        const aoUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+        const aoRes = await fetch(aoUrl);
+        if (!aoRes.ok) throw new Error('Proxy unavailable');
+        const aoData = await aoRes.json();
+        if (!aoData || !aoData.contents) throw new Error('Empty webpage response');
+        return stripHtmlClientSide(aoData.contents);
+      }
+
+      async function loadDashWebsiteNews(url, silent = false, forceRefresh = false) {
+        const status = document.getElementById('dash-tv-status');
+        let domain = 'Website';
+        try { domain = new URL(url).hostname.replace(/^www\./i, ''); } catch (_) {}
+
+        const cached = storage.get(SMART_NEWS_CACHE_KEY, null);
+        if (!forceRefresh && cached && cached.url === url && Array.isArray(cached.bullets) && cached.bullets.length) {
+          renderDashNewsBullets(domain, cached.bullets, `Cached • ${cached.timeLabel || ''}`);
+          if (status) {
+            status.textContent = 'സേവ് ചെയ്ത വാർത്ത ✓';
+            status.className = 'font-semibold text-emerald-400';
+          }
+          setStreamPill('NEWS READY', 'live');
+          if (silent) return;
+        }
+
+        renderDashNewsBullets(domain, ['വാർത്തകൾ ശേഖരിക്കുന്നു...'], 'Fetching webpage & summarizing...');
+        if (status) {
+          status.textContent = 'വാർത്തകൾ ലോഡ് ചെയ്യുന്നു...';
+          status.className = 'font-semibold text-amber-300';
+        }
+        setStreamPill('LOADING NEWS', 'wait');
+
+        try {
+          const page = await fetchNewsPageText(url);
+          const sourceSnippet = [
+            page.title ? `Page Title: ${page.title}` : '',
+            page.headlines && page.headlines.length ? `Headlines:\n${page.headlines.slice(0, 14).join('\n')}` : '',
+            page.text ? `Page Text:\n${String(page.text).slice(0, 7500)}` : ''
+          ].filter(Boolean).join('\n\n');
+
+          let bullets = [];
+          let metaNote = '';
+          const apiKey = getGeminiKey();
+          if (apiKey && sourceSnippet) {
+            try {
+              const model = getGeminiModel();
+              const prompt = `Extract and summarize the top 5 to 7 latest news headlines from this webpage into short, clear Malayalam bullet points. Reply ONLY with one short Malayalam bullet per line starting with "• ". Do not add intro text or English headings.\n\n${sourceSnippet}`;
+              const out = await callGeminiWithFallback(apiKey, model, [{ text: prompt }], 'You are Maya, a Malayalam news editor. Output concise factual Malayalam bullet headlines only.', false, { temperature: 0.25, maxOutputTokens: 512 });
+              bullets = String(out.text || '')
+                .split(/\r?\n/)
+                .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
+                .filter(l => l.length > 6)
+                .slice(0, 8);
+              metaNote = `Malayalam AI Summary • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            } catch (_) {
+              metaNote = 'Headlines only (Gemini unavailable)';
+            }
+          }
+
+          if (!bullets.length) {
+            bullets = (page.headlines && page.headlines.length)
+              ? page.headlines.slice(0, 7)
+              : [page.title || 'Could not extract headlines from this page.'];
+            if (!apiKey) metaNote = 'Add Gemini API key for Malayalam summary';
+          }
+
+          const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          storage.set(SMART_NEWS_CACHE_KEY, { url, bullets, timeLabel });
+          renderDashNewsBullets(domain, bullets, metaNote || `Updated • ${timeLabel}`);
+          if (status) {
+            status.textContent = 'സേവ് ചെയ്ത വാർത്ത ✓ Ready';
+            status.className = 'font-semibold text-emerald-400';
+          }
+          setStreamPill('NEWS READY', 'live');
+          if (!silent) showToast('News summary updated', 'ok');
+        } catch (err) {
+          renderDashNewsBullets(domain, ['ഈ വെബ്സൈറ്റ് ഇപ്പോൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. Refresh ശ്രമിക്കുകയോ മറ്റൊരു വാർത്താ ലിങ്ക് നൽകുകയോ ചെയ്യുക.'], `Error: ${err?.message || 'failed'}`);
+          if (status) {
+            status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓ (Retry)' : 'Failed to load website';
+            status.className = silent ? 'font-semibold text-amber-300' : 'font-semibold text-red-400';
+          }
+          setStreamPill('STREAM OFF', silent ? 'idle' : 'err');
+          if (!silent) showToast('Could not fetch news from that URL', 'err');
+        }
       }
 
       function initSavedDashTvM3u8() {
@@ -2800,32 +3357,52 @@
         playDashTvM3u8(true);
       }
 
-      function playDashTvM3u8(silent = false) {
+      function playDashTvM3u8(silent = false, forceRefresh = false) {
         const input = document.getElementById('dash-tv-url');
         const status = document.getElementById('dash-tv-status');
         const v = document.getElementById('dash-preview-video');
-        const ph = document.getElementById('dash-preview-placeholder');
+        const ifr = document.getElementById('dash-preview-iframe');
         if (!input || !v) return;
 
         const url = input.value.trim();
         if (!/^https?:\/\//i.test(url)) {
-          if (!silent) showToast('Enter a valid M3U8 link starting with http:// or https://', 'err');
+          if (!silent) showToast('Enter a valid link starting with http:// or https://', 'err');
           if (status) {
-            status.textContent = url ? 'Invalid channel link' : 'ലിങ്ക് നൽകുക!';
+            status.textContent = url ? 'Invalid URL' : 'ലിങ്ക് നൽകുക!';
             status.className = 'font-semibold text-red-400';
           }
           return;
         }
 
-        if (window.dashTvHls) {
-          window.dashTvHls.destroy();
-          window.dashTvHls = null;
-        }
+        stopDashTv(false);
         v.srcObject = null;
-        v.removeAttribute('src');
-        v.load();
-
         storage.set('studio_ai_tv_m3u8', url);
+
+        const kind = detectSmartLiveType(url);
+
+        if (kind === 'youtube') {
+          const ytId = extractYouTubeVideoId(url);
+          if (!ytId || !ifr) {
+            if (!silent) showToast('Invalid YouTube URL', 'err');
+            return;
+          }
+          ifr.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0&playsinline=1`;
+          setDashPreviewMode('youtube');
+          if (status) {
+            status.textContent = 'സേവ് ചെയ്ത YouTube ✓ Playing';
+            status.className = 'font-semibold text-emerald-400';
+          }
+          setStreamPill('YOUTUBE LIVE', 'live');
+          if (!silent) showToast('YouTube link saved & playing', 'ok');
+          return;
+        }
+
+        if (kind === 'news') {
+          loadDashWebsiteNews(url, silent, forceRefresh);
+          return;
+        }
+
+        // Default: .m3u8 HLS live stream (with iPhone Safari native fallback)
         if (status) {
           status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓' : 'സേവ് ചെയ്തു ✓ Loading...';
           status.className = 'font-semibold text-amber-300';
@@ -2833,8 +3410,7 @@
         setStreamPill('CONNECTING', 'wait');
 
         const onPlaying = () => {
-          v.classList.remove('hidden');
-          if (ph) ph.classList.add('hidden');
+          setDashPreviewMode('video');
           if (status) {
             status.textContent = 'സേവ് ചെയ്ത ലിങ്ക് ✓ Live';
             status.className = 'font-semibold text-emerald-400';
@@ -2842,6 +3418,7 @@
           setStreamPill('STREAM LIVE', 'live');
         };
         const onError = () => {
+          setDashPreviewMode('placeholder');
           if (status) {
             status.textContent = silent ? 'സേവ് ചെയ്ത ലിങ്ക് ✓ (Offline)' : 'Unable to play this channel';
             status.className = silent ? 'font-semibold text-amber-300' : 'font-semibold text-red-400';
@@ -2861,6 +3438,7 @@
           window.dashTvHls.loadSource(url);
           window.dashTvHls.attachMedia(v);
           window.dashTvHls.on(Hls.Events.MANIFEST_PARSED, () => {
+            setDashPreviewMode('video');
             v.play().catch(() => {});
           });
           window.dashTvHls.on(Hls.Events.ERROR, (_, data) => {
@@ -2868,6 +3446,7 @@
           });
         } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
           v.src = url;
+          setDashPreviewMode('video');
           v.play().catch(() => {});
         } else {
           onError();
@@ -3424,21 +4003,24 @@
 
       function getBestVoice(lang = 'ml-IN') {
         if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
+        loadVoices();
+        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
         const norm = (s) => String(s || '').replace(/_/g, '-').toLowerCase();
         const target = norm(lang);
         const prefix = target.split('-')[0];
-        const femaleRe = /female|lekha|veena|vani|sangeeta|arya|maya|priya|ananya|google/i;
-        const exact = voices.filter(v => norm(v.lang) === target);
-        const byPrefix = voices.filter(v => norm(v.lang).startsWith(prefix));
-        const mlByName = prefix === 'ml' ? voices.filter(v => /malayalam|മലയാളം/i.test(v.name || '')) : [];
+        if (prefix === 'ml') {
+          return getStrictFemaleMalayalamVoice();
+        }
+        const malePatterns = /male|midhun|prabhat|ravi|george|david|daniel|mark|alex|arjun|rahul|suresh|man/i;
+        const femalePatterns = /female|sobhana|lekha|neerja|swara|heera|kalpana|priya|ananya|woman|siri|veena|vani|sangeeta|arya|maya/i;
+        const exact = voices.filter(v => norm(v.lang) === target && !malePatterns.test(v.name || ''));
+        const byPrefix = voices.filter(v => norm(v.lang).startsWith(prefix) && !malePatterns.test(v.name || ''));
         return (
-          exact.find(v => femaleRe.test(v.name || '')) ||
+          exact.find(v => femalePatterns.test(v.name || '')) ||
           exact[0] ||
-          byPrefix.find(v => femaleRe.test(v.name || '')) ||
+          byPrefix.find(v => femalePatterns.test(v.name || '')) ||
           byPrefix[0] ||
-          mlByName.find(v => femaleRe.test(v.name || '')) ||
-          mlByName[0] ||
+          getStrictFemaleMalayalamVoice() ||
           null
         );
       }
@@ -4363,7 +4945,8 @@
         const isMl = lang === 'ml-IN';
         const hasNativeMl = Boolean(getBestVoice('ml-IN'));
         const wantCloud = Boolean(apiKey) && Date.now() > cloudTtsFailUntil && (pref !== 'browser' || (isMl && !hasNativeMl));
-        const voiceName = pref !== 'browser' ? pref : 'Kore';
+        const rawVoice = pref !== 'browser' ? pref : 'Kore';
+        const voiceName = /^(charon|puck|fenrir|orus)$/i.test(rawVoice) ? 'Kore' : rawVoice;
         let buf = '';
         let cancelled = false;
         let spoke = false;
@@ -4524,7 +5107,8 @@
         stopAllSpeech();
         const apiKey = (storage.get('studio_ai_gemini_key', '') || '').trim();
         const rawVoicePref = storage.get('studio_ai_gemini_voice', 'browser');
-        const voiceName = (forceCloud && rawVoicePref === 'browser') ? 'Kore' : rawVoicePref;
+        const pickedVoice = (forceCloud && rawVoicePref === 'browser') ? 'Kore' : rawVoicePref;
+        const voiceName = /^(charon|puck|fenrir|orus)$/i.test(pickedVoice) ? 'Kore' : pickedVoice;
         if (onStateChange) onStateChange('speaking');
 
         if (!apiKey || (!forceCloud && voiceName === 'browser')) {
@@ -4597,10 +5181,14 @@
             const hasMalayalam = /[\u0D00-\u0D7F]/.test(cleanText);
             const targetLang = hasMalayalam ? 'ml-IN' : lang;
             u.lang = targetLang;
-            u.rate = 1.04;
-            u.pitch = 1.07;
+            u.rate = 0.96;
             const match = getBestVoice(targetLang);
-            if (match) u.voice = match;
+            if (match) {
+              u.voice = match;
+              u.pitch = 1.08;
+            } else {
+              u.pitch = 1.22;
+            }
             let started = false;
             u.onstart = () => { started = true; };
             u.onend = () => resolve(started);
@@ -5096,6 +5684,8 @@
         setLiveVisualState('idle');
         if (window.lucide) lucide.createIcons();
         if (!autoStart) return;
+        welcomeSpoken = true;
+        welcomeActuallyStarted = true;
 
         const lang = document.getElementById('ai-lang-select')?.value || 'ml-IN';
         const welcome = lang === 'ml-IN'
@@ -5149,18 +5739,22 @@
         const vIcon = document.getElementById('dash-vault-icon');
         if (vStatus) {
           vStatus.textContent = vaultKey ? `Open (${vaultItems.length})` : 'Locked';
-          vStatus.className = `text-lg font-bold ${vaultKey ? 'text-emerald-300' : 'text-amber-300'}`;
+          vStatus.className = 'card-title';
         }
         if (vIcon) {
-          vIcon.setAttribute('data-lucide', vaultKey ? 'unlock' : 'lock');
-          vIcon.setAttribute('class', `w-4 h-4 ${vaultKey ? 'text-emerald-400' : 'text-amber-400'}`);
+          if (vIcon.classList.contains('card-3d-icon')) {
+            vIcon.textContent = vaultKey ? '🔓' : '🔒';
+          } else {
+            vIcon.setAttribute('data-lucide', vaultKey ? 'unlock' : 'lock');
+            vIcon.setAttribute('class', `w-4 h-4 ${vaultKey ? 'text-emerald-400' : 'text-amber-400'}`);
+          }
         }
 
         const cStatus = document.getElementById('dash-cam-status');
         const cAlerts = document.getElementById('dash-cam-alerts');
         if (cStatus) {
           cStatus.textContent = camStream ? 'LIVE' : 'Standby';
-          cStatus.className = `text-lg font-bold ${camStream ? 'text-red-400' : 'text-slate-300'}`;
+          cStatus.className = 'card-title';
         }
         if (cAlerts) cAlerts.textContent = `${camAlerts.length} entry alert${camAlerts.length === 1 ? '' : 's'} logged`;
 
@@ -5442,7 +6036,10 @@
           const gr = document.getElementById('ai-grounding-toggle');
           if (inp) inp.value = storage.get('studio_ai_gemini_key', '');
           if (mod) mod.value = storage.get('studio_ai_gemini_model', 'gemini-3.5-flash-lite');
-          if (vc) vc.value = storage.get('studio_ai_gemini_voice', 'browser');
+          if (vc) {
+            const savedV = storage.get('studio_ai_gemini_voice', 'browser');
+            vc.value = /^(charon|puck|fenrir|orus)$/i.test(String(savedV)) ? 'Kore' : savedV;
+          }
           if (gr) gr.checked = storage.get('studio_ai_grounding', true);
           document.getElementById('modal-ai-settings').classList.remove('hidden');
         };
@@ -5893,13 +6490,29 @@
         };
         document.getElementById('btn-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('cam-sync-channel')?.value));
         document.getElementById('btn-dash-sync-save')?.addEventListener('click', () => saveSharedChannel(document.getElementById('dash-sync-channel')?.value));
-        document.getElementById('btn-dash-tv-play')?.addEventListener('click', () => playDashTvM3u8(false));
+        document.getElementById('btn-dash-tv-play')?.addEventListener('click', () => playDashTvM3u8(false, true));
         document.getElementById('btn-dash-tv-clear')?.addEventListener('click', clearDashTvM3u8);
         document.getElementById('dash-tv-url')?.addEventListener('keydown', (event) => {
           if (event.key === 'Enter') {
             event.preventDefault();
-            playDashTvM3u8(false);
+            playDashTvM3u8(false, true);
           }
+        });
+        document.getElementById('btn-dash-news-refresh')?.addEventListener('click', () => {
+          const url = (document.getElementById('dash-tv-url')?.value || '').trim();
+          if (url) loadDashWebsiteNews(url, false, true);
+        });
+        document.getElementById('btn-dash-news-speak')?.addEventListener('click', () => {
+          unlockSpeechIOS();
+          if (!currentDashNewsBullets.length) {
+            showToast('No news headlines loaded yet', 'info');
+            return;
+          }
+          const speechText = 'പ്രധാന വാർത്തകൾ. ' + currentDashNewsBullets.join('. ');
+          speakMalayalam(speechText);
+        });
+        document.getElementById('btn-dash-news-stop')?.addEventListener('click', () => {
+          try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
         });
         document.getElementById('btn-dash-watch-remote')?.addEventListener('click', watchRemotePcCamera);
         document.getElementById('btn-dash-cctv-dim')?.addEventListener('click', openCctvDimMode);
@@ -6379,7 +6992,21 @@
         renderFamPins();
         switchTab('dashboard');
         initSavedDashTvM3u8();
-        // Keep Home robot card visible on startup; tap card to unlock mobile audio & open Maya AI Live
+
+        // Auto Welcome in Female Malayalam on App Open (with instant mobile first-tap unlock)
+        loadVoices();
+        setTimeout(() => playWelcomeGreeting(false), 400);
+        ['touchstart', 'click'].forEach(evt => {
+          window.addEventListener(evt, (ev) => {
+            unlockSpeechIOS();
+            if (ev.target && ev.target.closest && (ev.target.closest('#home-maya-card') || ev.target.closest('#btn-live-mute-tts'))) {
+              welcomeSpoken = true;
+              welcomeActuallyStarted = true;
+              return;
+            }
+            if (!welcomeActuallyStarted) playWelcomeGreeting(true);
+          }, { once: true });
+        });
       });
     })();
   </script>
